@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+
 import '../../../../app/theme/app_colors.dart';
 import '../../../habits/domain/models/habit.dart';
 import '../../../habits/data/datasources/habit_progress_local_data_source.dart';
 import '../../../habits/domain/models/habit_progress.dart';
 import '../../../../core/utils/calendar_dates.dart';
+import '../../../../core/utils/streak_math.dart';
 import '../../../habits/presentation/screens/habit_details_screen.dart';
+import '../widgets/home_habit_tile.dart';
+import '../widgets/streak_chip.dart';
 import '../widgets/today_progress_card.dart';
-import '../../../habits/domain/models/habit_icon.dart';
 
 class HomeScreen extends StatefulWidget {
   final List<Habit> habits;
@@ -33,6 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final Map<String, int> _weeklyCounts = {};
   final Map<String, int> _weeklyTargetCounts = {};
   int _progressRequestId = 0;
+  int _overallStreak = 0;
   late String _habitConfigurationSignature;
 
   @override
@@ -120,7 +124,53 @@ class _HomeScreenState extends State<HomeScreen> {
           );
         }
       }
+
+      _overallStreak = _computeOverallStreak();
     });
+  }
+
+  /// Weekly-target and weekly-goal habits aren't due every day, so they
+  /// don't take part in the overall daily streak.
+  bool _countsTowardOverallStreak(Habit habit) {
+    if (habit.scheduleType == HabitScheduleType.weeklyTarget) return false;
+    return !(habit.trackingType == TrackingType.counter &&
+        habit.counterGoalPeriod == CounterGoalPeriod.weekly);
+  }
+
+  int _computeOverallStreak() {
+    final habits = widget.habits.where(_countsTowardOverallStreak).toList();
+    if (habits.isEmpty) return 0;
+
+    final progressByHabit = <String, Map<DateTime, HabitProgress>>{};
+    for (final item in _activityProgress) {
+      (progressByHabit[item.habitId] ??= {})[_dateOnly(item.date)] = item;
+    }
+
+    var firstDay = _dateOnly(habits.first.createdAt);
+    for (final habit in habits) {
+      final created = _dateOnly(habit.createdAt);
+      if (created.isBefore(firstDay)) firstDay = created;
+    }
+
+    return calculateOverallStreak(
+      today: _today,
+      firstDay: firstDay,
+      outcomeFor: (day) {
+        var due = 0;
+        var met = 0;
+        for (final habit in habits) {
+          if (day.isBefore(_dateOnly(habit.createdAt)) ||
+              !habit.isScheduledFor(day)) {
+            continue;
+          }
+          due++;
+          if (_isSuccessfulSession(habit, progressByHabit[habit.id]?[day])) {
+            met++;
+          }
+        }
+        return DayOutcome(due: due, met: met);
+      },
+    );
   }
 
   Habit? _habitById(String habitId) {
@@ -179,14 +229,124 @@ class _HomeScreenState extends State<HomeScreen> {
     return currentCount >= habit.counterGoal!;
   }
 
-  bool _isWeeklyTargetReached(Habit habit) {
-    if (habit.scheduleType != HabitScheduleType.weeklyTarget) {
-      return false;
+  /// Whether the habit counts as done for today (drives strikethrough and
+  /// the move-to-bottom ordering).
+  bool _isHabitDone(Habit habit) {
+    if (habit.trackingType == TrackingType.counter) {
+      if (habit.counterGoal == null) return _getTodayCount(habit.id) > 0;
+      return _isCounterGoalReached(habit);
+    }
+    return _isCompleted(habit.id);
+  }
+
+  /// Unfinished habits first, finished ones last. Each group keeps its
+  /// original relative order.
+  List<Habit> get _orderedHabits {
+    final habits = _todaysHabits;
+    return [
+      ...habits.where((habit) => !_isHabitDone(habit)),
+      ...habits.where(_isHabitDone),
+    ];
+  }
+
+  String? _subtitleFor(Habit habit, bool isDone) {
+    final parts = <String>[];
+
+    if (habit.trackingType == TrackingType.counter) {
+      final isWeekly = habit.counterGoalPeriod == CounterGoalPeriod.weekly;
+      final current = isWeekly
+          ? _weeklyCounts[habit.id] ?? 0
+          : _getTodayCount(habit.id);
+      final unit = habit.counterUnit.trim();
+      final goal = habit.counterGoal;
+      final amount = goal == null ? '$current' : '$current / $goal';
+      parts.add(
+        '$amount${unit.isEmpty ? '' : ' $unit'}${isWeekly ? ' this week' : ''}',
+      );
+    } else if (isDone) {
+      parts.add('Done today');
     }
 
-    final completedOccurrences = _weeklyTargetCounts[habit.id] ?? 0;
+    if (habit.scheduleType == HabitScheduleType.weeklyTarget) {
+      parts.add(
+        '${_weeklyTargetCounts[habit.id] ?? 0} / ${habit.weeklyTarget} this week',
+      );
+    }
 
-    return completedOccurrences >= habit.weeklyTarget;
+    if (habit.description.isNotEmpty) parts.add(habit.description);
+
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+
+  Future<void> _openHabitDetails(Habit habit) async {
+    final updatedHabit = await Navigator.push<Habit>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => HabitDetailsScreen(
+          habit: habit,
+          onHabitDeleted: widget.onHabitDeleted,
+        ),
+      ),
+    );
+
+    if (updatedHabit != null) {
+      await widget.onHabitUpdated?.call(updatedHabit);
+    }
+
+    if (!mounted) return;
+    await _refreshProgressData();
+  }
+
+  static const double _tileGap = 12;
+
+  /// Rows are fixed-height and absolutely positioned by index, so when a habit
+  /// is completed it slides to the bottom while the others slide up.
+  Widget _buildHabitList() {
+    final ordered = _orderedHabits;
+    const stride = HomeHabitTile.height + _tileGap;
+    final duration = MediaQuery.of(context).disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: 380);
+
+    return SizedBox(
+      height: ordered.length * stride - _tileGap,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          for (var i = 0; i < ordered.length; i++)
+            AnimatedPositioned(
+              key: ValueKey(ordered[i].id),
+              duration: duration,
+              curve: Curves.easeInOutCubic,
+              top: i * stride,
+              left: 0,
+              right: 0,
+              height: HomeHabitTile.height,
+              child: _buildHabitTile(ordered[i]),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHabitTile(Habit habit) {
+    final isDone = _isHabitDone(habit);
+    final isCounter = habit.trackingType == TrackingType.counter;
+    final displayCount = habit.counterGoalPeriod == CounterGoalPeriod.weekly
+        ? _weeklyCounts[habit.id] ?? 0
+        : _getTodayCount(habit.id);
+
+    return HomeHabitTile(
+      habit: habit,
+      subtitle: _subtitleFor(habit, isDone),
+      isDone: isDone,
+      displayCount: isCounter ? displayCount : 0,
+      canDecrement: _getTodayCount(habit.id) > 0,
+      onTap: () => _openHabitDetails(habit),
+      onToggle: () => _toggleCompletion(habit),
+      onIncrement: () => _updateCounter(habit, 1),
+      onDecrement: () => _updateCounter(habit, -1),
+    );
   }
 
   Widget _buildTodayProgressCard() {
@@ -268,11 +428,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Icon(
-                  Icons.spa_outlined,
-                  color: AppColors.primary,
-                  size: 32,
-                ),
+                if (_overallStreak > 0)
+                  StreakChip(days: _overallStreak)
+                else
+                  const Icon(
+                    Icons.spa_outlined,
+                    color: AppColors.primary,
+                    size: 32,
+                  ),
               ],
             ),
 
@@ -347,137 +510,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               )
             else
-              ..._todaysHabits.map((habit) {
-                return GestureDetector(
-                  onTap: () async {
-                    final updatedHabit = await Navigator.push<Habit>(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => HabitDetailsScreen(
-                          habit: habit,
-                          onHabitDeleted: widget.onHabitDeleted,
-                        ),
-                      ),
-                    );
-
-                    if (updatedHabit != null) {
-                      await widget.onHabitUpdated?.call(updatedHabit);
-                    }
-
-                    if (!mounted) return;
-                    await _refreshProgressData();
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 48,
-                          height: 48,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: habit.color.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Icon(
-                            HabitIconCatalog.getByKey(habit.iconKey).icon,
-                            color: habit.color,
-                            size: 24,
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                habit.name,
-                                style: const TextStyle(
-                                  color: AppColors.textPrimary,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 15,
-                                ),
-                              ),
-                              if (habit.description.isNotEmpty) ...[
-                                const SizedBox(height: 4),
-                                Text(
-                                  habit.description,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
-                              if (habit.scheduleType ==
-                                  HabitScheduleType.weeklyTarget) ...[
-                                const SizedBox(height: 6),
-                                Text(
-                                  '${_weeklyTargetCounts[habit.id] ?? 0} / ${habit.weeklyTarget} times this week',
-                                  style: TextStyle(
-                                    color: _isWeeklyTargetReached(habit)
-                                        ? AppColors.primary
-                                        : AppColors.textSecondary,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                        if (habit.trackingType == TrackingType.counter) ...[
-                          IconButton(
-                            onPressed: _getTodayCount(habit.id) > 0
-                                ? () => _updateCounter(habit, -1)
-                                : null,
-                            icon: const Icon(Icons.remove_circle_outline),
-                            color: AppColors.textSecondary,
-                          ),
-                          Text(
-                            '${habit.counterGoalPeriod == CounterGoalPeriod.weekly ? _weeklyCounts[habit.id] ?? 0 : _getTodayCount(habit.id)}',
-                            style: const TextStyle(
-                              color: AppColors.textPrimary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          IconButton(
-                            onPressed: () => _updateCounter(habit, 1),
-                            icon: const Icon(Icons.add_circle_outline),
-                            color: AppColors.primary,
-                          ),
-                          if (_isCounterGoalReached(habit))
-                            const Icon(
-                              Icons.check_circle,
-                              color: AppColors.primary,
-                            ),
-                        ] else
-                          IconButton(
-                            onPressed: () => _toggleCompletion(habit),
-                            icon: Icon(
-                              _isCompleted(habit.id)
-                                  ? Icons.check_circle
-                                  : Icons.circle_outlined,
-                              color: _isCompleted(habit.id)
-                                  ? AppColors.primary
-                                  : AppColors.textMuted,
-                            ),
-                            tooltip: _isCompleted(habit.id)
-                                ? 'Mark as incomplete'
-                                : 'Mark as complete',
-                          ),
-                      ],
-                    ),
-                  ),
-                );
-              }),
+              _buildHabitList(),
           ],
         ),
       ),
