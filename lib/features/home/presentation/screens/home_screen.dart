@@ -15,12 +15,14 @@ class HomeScreen extends StatefulWidget {
   final List<Habit> habits;
   final Future<void> Function(Habit habit)? onHabitUpdated;
   final Future<bool> Function(String id)? onHabitDeleted;
+  final VoidCallback? onAddHabit;
 
   const HomeScreen({
     super.key,
     required this.habits,
     this.onHabitUpdated,
     this.onHabitDeleted,
+    this.onAddHabit,
   });
 
   @override
@@ -404,7 +406,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -446,22 +448,40 @@ class _HomeScreenState extends State<HomeScreen> {
 
             // Habits Section Header
             Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Expanded(
-                  child: Text(
-                    'Your habits',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
+                Text(
+                  'Your habits',
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
+                const SizedBox(width: 10),
                 Text(
                   '${_todaysHabits.length} ${_todaysHabits.length == 1 ? 'habit' : 'habits'}',
                   maxLines: 1,
                   style: const TextStyle(
-                    color: AppColors.primary,
+                    color: AppColors.textMuted,
                     fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
+                const Spacer(),
+                if (widget.onAddHabit != null)
+                  FilledButton.icon(
+                    onPressed: widget.onAddHabit,
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: const Text('Add habit'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.background,
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      shape: const StadiumBorder(),
+                      textStyle: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
               ],
             ),
 
@@ -506,6 +526,17 @@ class _HomeScreenState extends State<HomeScreen> {
                         height: 1.5,
                       ),
                     ),
+                    if (widget.onAddHabit != null) ...[
+                      const SizedBox(height: 16),
+                      TextButton.icon(
+                        onPressed: widget.onAddHabit,
+                        icon: const Icon(Icons.add_rounded, size: 18),
+                        label: const Text('Add your first habit'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               )

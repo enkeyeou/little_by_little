@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'theme/app_colors.dart';
 import '../features/home/presentation/screens/home_screen.dart';
 import '../features/habits/presentation/screens/add_habit_screen.dart';
@@ -31,6 +32,7 @@ class _AppShellState extends State<AppShell> {
       habits: _habits,
       onHabitUpdated: _updateHabit,
       onHabitDeleted: _deleteHabit,
+      onAddHabit: _openAddHabitScreen,
     ),
     DailyTasksScreen(
       tasks: _dailyTasks,
@@ -60,6 +62,34 @@ class _AppShellState extends State<AppShell> {
     setState(() {
       _habits.addAll(savedHabits);
     });
+  }
+
+  Future<void> _openAddHabitScreen() async {
+    final habit = await Navigator.push<Habit>(
+      context,
+      MaterialPageRoute(builder: (context) => const AddHabitScreen()),
+    );
+
+    if (habit == null) return;
+
+    try {
+      await _habitDataSource.insertHabit(habit);
+
+      if (!mounted) return;
+
+      setState(() {
+        _habits.add(habit);
+      });
+    } catch (error, stackTrace) {
+      debugPrint('Failed to save habit: $error');
+      debugPrintStack(stackTrace: stackTrace);
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Could not save habit: $error')));
+    }
   }
 
   Future<void> _selectTaskDate(DateTime date) async {
@@ -227,43 +257,11 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(index: _selectedIndex, children: _pages),
-      floatingActionButton: _selectedIndex == 0 || _selectedIndex == 1
+      floatingActionButton: _selectedIndex == 1
           ? FloatingActionButton.extended(
-              onPressed: _selectedIndex == 0
-                  ? () async {
-                      final habit = await Navigator.push<Habit>(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const AddHabitScreen(),
-                        ),
-                      );
-
-                      if (habit != null) {
-                        try {
-                          await _habitDataSource.insertHabit(habit);
-
-                          if (!mounted) return;
-
-                          setState(() {
-                            _habits.add(habit);
-                          });
-                        } catch (error, stackTrace) {
-                          debugPrint('Failed to save habit: $error');
-                          debugPrintStack(stackTrace: stackTrace);
-
-                          if (!context.mounted) return;
-
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('Could not save habit: $error'),
-                            ),
-                          );
-                        }
-                      }
-                    }
-                  : _openAddTaskScreen,
+              onPressed: _openAddTaskScreen,
               icon: const Icon(Icons.add),
-              label: Text(_selectedIndex == 0 ? 'Add Habit' : 'Add Task'),
+              label: const Text('Add Task'),
             )
           : null,
       bottomNavigationBar: NavigationBar(
