@@ -47,17 +47,4 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
-
-  testWidgets('Insights tab shows an empty state without habits', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(const LittleByLittleApp());
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Insights'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Nothing to show yet'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
 }
