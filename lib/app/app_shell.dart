@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'theme/app_colors.dart';
 import '../features/history/presentation/screens/history_screen.dart';
 import '../features/home/presentation/screens/home_screen.dart';
+import '../features/settings/presentation/screens/settings_screen.dart';
 import '../features/insights/presentation/screens/insights_screen.dart';
 import '../features/habits/presentation/screens/add_habit_screen.dart';
 import '../features/habits/domain/models/habit.dart';
@@ -21,6 +22,7 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
+  int _dataVersion = 0;
   final List<Habit> _habits = [];
   final HabitLocalDataSource _habitDataSource = HabitLocalDataSource();
   final List<DailyTask> _dailyTasks = [];
@@ -31,6 +33,7 @@ class _AppShellState extends State<AppShell> {
 
   List<Widget> get _pages => [
     HomeScreen(
+      key: ValueKey('home-$_dataVersion'),
       habits: _habits,
       onHabitUpdated: _updateHabit,
       onHabitDeleted: _deleteHabit,
@@ -46,7 +49,7 @@ class _AppShellState extends State<AppShell> {
     ),
     InsightsScreen(habits: _habits, isActive: _selectedIndex == 2),
     HistoryScreen(habits: _habits, isActive: _selectedIndex == 3),
-    const Center(child: Text('Settings')),
+    SettingsScreen(onDataRestored: _reloadAllData),
   ];
 
   @override
@@ -64,6 +67,22 @@ class _AppShellState extends State<AppShell> {
     setState(() {
       _habits.addAll(savedHabits);
     });
+  }
+
+  /// Reloads everything from the database (used after restoring a backup).
+  Future<void> _reloadAllData() async {
+    final savedHabits = await _habitDataSource.getAllHabits();
+    if (!mounted) return;
+
+    setState(() {
+      _habits
+        ..clear()
+        ..addAll(savedHabits);
+      // A new key makes Home rebuild its state and re-read progress.
+      _dataVersion++;
+    });
+
+    await _loadDailyTasks(_selectedTaskDate);
   }
 
   Future<void> _openAddHabitScreen() async {
