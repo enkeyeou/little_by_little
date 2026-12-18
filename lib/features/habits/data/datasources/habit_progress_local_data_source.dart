@@ -19,6 +19,22 @@ class HabitProgressLocalDataSource {
     );
   }
 
+  /// Saves many records in a single transaction (used when restoring backups).
+  Future<void> saveProgressBatch(List<HabitProgress> items) async {
+    if (items.isEmpty) return;
+
+    final db = await _appDatabase.database;
+    final batch = db.batch();
+    for (final item in items) {
+      batch.insert(
+        'habit_logs',
+        item.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    }
+    await batch.commit(noResult: true);
+  }
+
   Future<HabitProgress?> getProgress(String habitId, DateTime date) async {
     final db = await _appDatabase.database;
 

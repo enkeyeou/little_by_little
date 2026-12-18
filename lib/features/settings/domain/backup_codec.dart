@@ -1,0 +1,119 @@
+import 'dart:convert';
+
+import '../../daily_tasks/domain/models/daily_task.dart';
+import '../../habits/domain/models/habit.dart';
+import '../../habits/domain/models/habit_progress.dart';
+
+/// Everything the app stores, in one bundle.
+class BackupData {
+  final List<Habit> habits;
+  final List<HabitProgress> progress;
+  final List<DailyTask> tasks;
+
+  const BackupData({
+    required this.habits,
+    required this.progress,
+    required this.tasks,
+  });
+}
+
+/// Thrown when pasted text isn't a usable backup. [message] is safe to show.
+class BackupFormatException implements Exception {
+  final String message;
+
+  const BackupFormatException(this.message);
+
+  @override
+  String toString() => message;
+}
+
+/// Turns [BackupData] into text and back.
+///
+/// The format is a single JSON object, so it can be pasted into a note or an
+/// email and restored later.
+class BackupCodec {
+  static const String appId = 'little_by_little';
+  static const int currentVersion = 1;
+
+  static const String notABackupMessage =
+      "That doesn't look like a Little by Little backup.";
+  static const String newerVersionMessage =
+      'This backup was made by a newer version of the app. '
+      'Update the app and try again.';
+
+  static String encode(BackupData data, {DateTime? exportedAt}) {
+    return jsonEncode({
+      'app': appId,
+      'version': currentVersion,
+      'exported_at': (exportedAt ?? DateTime.now()).toIso8601String(),
+      'habits': [for (final habit in data.habits) habit.toMap()],
+      'progress': [for (final item in data.progress) item.toMap()],
+      'tasks': [for (final task in data.tasks) task.toMap()],
+    });
+  }
+
+  /// Reads a backup, or throws [BackupFormatException] with a friendly reason.
+  ///
+  /// It is all-or-nothing: one unreadable entry rejects the whole backup, so a
+  /// restore never half-applies a damaged file.
+  static BackupData decode(String text) {
+    final Object? root;
+    try {
+      root = jsonDecode(text.trim());
+    } on FormatException {
+      throw const BackupFormatException(notABackupMessage);
+    }
+
+    if (root is! Map<String, dynamic> || root['app'] != appId) {
+      throw const BackupFormatException(notABackupMessage);
+    }
+
+    final version = root['version'];
+    if (version is! int) {
+      throw const BackupFormatException(notABackupMessage);
+    }
+    if (version > currentVersion) {
+      throw const BackupFormatException(newerVersionMessage);
+    }
+
+    final habits = _readList(root, 'habits', Habit.fromMap);
+    final progress = _readList(root, 'progress', HabitProgress.fromMap);
+    final tasks = _readList(root, 'tasks', DailyTask.fromMap);
+
+    // A log for a habit that isn't in the backup would be an orphan.
+    final habitIds = {for (final habit in habits) habit.id};
+
+    return BackupData(
+      habits: habits,
+      progress: progress
+          .where((item) => habitIds.contains(item.habitId))
+          .toList(),
+      tasks: tasks,
+    );
+  }
+
+  static List<T> _readList<T>(
+    Map<String, dynamic> root,
+    String key,
+    T Function(Map<String, dynamic> map) parse,
+  ) {
+    final raw = root[key];
+    if (raw is! List) {
+      throw BackupFormatException('The backup is missing its "$key" list.');
+    }
+
+    final result = <T>[];
+    for (var i = 0; i < raw.length; i++) {
+      try {
+        final item = raw[i];
+        if (item is! Map) throw const FormatException();
+        result.add(parse(Map<String, dynamic>.from(item)));
+      } on Object {
+        throw BackupFormatException(
+          'Entry ${i + 1} in "$key" could not be read.',
+        );
+      }
+    }
+    return result;
+  }
+}
