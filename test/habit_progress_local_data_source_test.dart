@@ -150,4 +150,44 @@ void main() {
     final allProgress = await dataSource.getProgressForHabit('habit-1');
     expect(allProgress.length, 2);
   });
+
+  test(
+    'saves many progress records in one batch, replacing duplicates',
+    () async {
+      await dataSource.saveProgress(
+        HabitProgress(
+          habitId: 'habit-1',
+          date: DateTime(2026, 10, 15),
+          isCompleted: false,
+          count: 1,
+        ),
+      );
+
+      await dataSource.saveProgressBatch([
+        HabitProgress(
+          habitId: 'habit-1',
+          date: DateTime(2026, 10, 15),
+          isCompleted: true,
+          count: 5,
+        ),
+        HabitProgress(
+          habitId: 'habit-1',
+          date: DateTime(2026, 10, 16),
+          isCompleted: true,
+          count: 2,
+        ),
+      ]);
+
+      final saved = await dataSource.getProgressForHabit('habit-1');
+      expect(saved.length, 2);
+      expect(saved.first.count, 5);
+      expect(saved.last.count, 2);
+    },
+  );
+
+  test('saving an empty batch does nothing', () async {
+    await dataSource.saveProgressBatch([]);
+
+    expect(await dataSource.getProgressForHabit('habit-1'), isEmpty);
+  });
 }
