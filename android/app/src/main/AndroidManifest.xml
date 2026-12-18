@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="little_by_little"
+        android:label="Little by Little"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

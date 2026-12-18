@@ -6,6 +6,7 @@ import '../../../habits/domain/models/habit.dart';
 import '../../../habits/data/datasources/habit_progress_local_data_source.dart';
 import '../../../habits/domain/models/habit_progress.dart';
 import '../../../../core/utils/calendar_dates.dart';
+import '../../../../core/utils/greeting.dart';
 import '../../../../core/utils/streak_math.dart';
 import '../../../habits/presentation/screens/habit_details_screen.dart';
 import '../widgets/home_habit_tile.dart';
@@ -381,7 +382,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Good afternoon.',
+                        greetingFor(DateTime.now()),
                         style: Theme.of(context).textTheme.headlineMedium,
                       ),
                       const SizedBox(height: 6),
