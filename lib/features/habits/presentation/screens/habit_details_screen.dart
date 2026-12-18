@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/utils/calendar_dates.dart';
+import '../../domain/habit_outcome_calculator.dart';
 import '../../domain/models/habit.dart';
 import 'add_habit_screen.dart';
 import '../../data/datasources/habit_progress_local_data_source.dart';
@@ -566,49 +567,17 @@ class _HabitDetailsScreenState extends State<HabitDetailsScreen> {
 
       return streak;
     }
-    final today = DateTime.now();
-    final createdDate = DateTime(
-      widget.habit.createdAt.year,
-      widget.habit.createdAt.month,
-      widget.habit.createdAt.day,
+
+    return _dailyStreaks().currentStreak(today: DateTime.now());
+  }
+
+  /// Daily-style habits use the shared calculator, so this screen agrees with
+  /// Home and Insights, and an unfinished today doesn't reset the streak.
+  HabitOutcomeCalculator _dailyStreaks() {
+    return HabitOutcomeCalculator(
+      habits: [widget.habit],
+      progress: _progressHistory,
     );
-
-    final progressByDate = {
-      for (final progress in _progressHistory)
-        DateTime(progress.date.year, progress.date.month, progress.date.day):
-            progress,
-    };
-
-    bool isSuccessful(DateTime date) {
-      final progress = progressByDate[date];
-
-      if (progress == null) return false;
-
-      if (widget.habit.trackingType == TrackingType.completion) {
-        return progress.isCompleted;
-      }
-
-      final goal = widget.habit.counterGoal;
-
-      return goal == null ? progress.count > 0 : progress.count >= goal;
-    }
-
-    int streak = 0;
-    DateTime date = DateTime(today.year, today.month, today.day);
-
-    while (!date.isBefore(createdDate)) {
-      if (widget.habit.isScheduledFor(date)) {
-        if (!isSuccessful(date)) {
-          break;
-        }
-
-        streak++;
-      }
-
-      date = date.subtract(const Duration(days: 1));
-    }
-
-    return streak;
   }
 
   int _getBestStreak() {
@@ -647,50 +616,8 @@ class _HabitDetailsScreenState extends State<HabitDetailsScreen> {
 
       return bestStreak;
     }
-    final createdDate = DateTime(
-      widget.habit.createdAt.year,
-      widget.habit.createdAt.month,
-      widget.habit.createdAt.day,
-    );
 
-    final today = DateTime.now();
-    int currentStreak = 0;
-    int bestStreak = 0;
-
-    final progressByDate = {
-      for (final progress in _progressHistory)
-        DateTime(progress.date.year, progress.date.month, progress.date.day):
-            progress,
-    };
-
-    DateTime date = createdDate;
-
-    while (!date.isAfter(today)) {
-      if (widget.habit.isScheduledFor(date)) {
-        final progress = progressByDate[date];
-
-        final isSuccessful =
-            progress != null &&
-            (widget.habit.trackingType == TrackingType.completion
-                ? progress.isCompleted
-                : widget.habit.counterGoal == null
-                ? progress.count > 0
-                : progress.count >= widget.habit.counterGoal!);
-
-        if (isSuccessful) {
-          currentStreak++;
-          if (currentStreak > bestStreak) {
-            bestStreak = currentStreak;
-          }
-        } else {
-          currentStreak = 0;
-        }
-      }
-
-      date = date.add(const Duration(days: 1));
-    }
-
-    return bestStreak;
+    return _dailyStreaks().bestStreak(today: DateTime.now());
   }
 
   String _getScheduleDescription() {

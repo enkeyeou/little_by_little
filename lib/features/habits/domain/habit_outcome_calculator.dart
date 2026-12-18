@@ -145,6 +145,29 @@ class HabitOutcomeCalculator {
     return DayOutcome(due: due, met: met);
   }
 
+  /// Current run of fully-met days across the daily habits, using the gentle
+  /// rule that an unfinished [today] doesn't reset it.
+  int currentStreak({required DateTime today}) {
+    final first = firstDay;
+    if (first == null) return 0;
+    return calculateOverallStreak(
+      today: today,
+      firstDay: first,
+      outcomeFor: outcomeFor,
+    );
+  }
+
+  /// Longest run of fully-met days across the daily habits.
+  int bestStreak({required DateTime today}) {
+    final first = firstDay;
+    if (first == null) return 0;
+    return calculateBestStreak(
+      today: today,
+      firstDay: first,
+      outcomeFor: outcomeFor,
+    );
+  }
+
   /// Performance of one habit over the last [days] days ending [today].
   HabitRangeStat statFor(
     Habit habit, {
