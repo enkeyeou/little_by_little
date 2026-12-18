@@ -26,6 +26,23 @@ class HabitRangeStat {
   double get rate => due == 0 ? 0 : met / due;
 }
 
+/// One habit's status on one day, for history views.
+class HabitDayEntry {
+  final Habit habit;
+
+  /// True when the habit was due that day. False for weekly habits that
+  /// aren't due on any particular day but were done on this one.
+  final bool isDue;
+
+  final bool isDone;
+
+  const HabitDayEntry({
+    required this.habit,
+    required this.isDue,
+    required this.isDone,
+  });
+}
+
 /// Turns habits plus their logged progress into per-day outcomes.
 ///
 /// Shared by the home screen (overall streak) and the insights screen so both
@@ -77,6 +94,39 @@ class HabitOutcomeCalculator {
       if (first == null || created.isBefore(first)) first = created;
     }
     return first;
+  }
+
+  /// Earliest day any habit (daily or weekly) existed, or null if none.
+  DateTime? get firstHabitDay {
+    DateTime? first;
+    for (final habit in habits) {
+      final created = _dateOnly(habit.createdAt);
+      if (first == null || created.isBefore(first)) first = created;
+    }
+    return first;
+  }
+
+  /// What happened with each habit on [day].
+  ///
+  /// Daily habits appear whenever they were due, done or not. Weekly habits
+  /// appear only on days they were actually done.
+  List<HabitDayEntry> entriesFor(DateTime day) {
+    final date = _dateOnly(day);
+    final entries = <HabitDayEntry>[];
+
+    for (final habit in habits) {
+      if (date.isBefore(_dateOnly(habit.createdAt))) continue;
+      final done = isSuccessful(habit, _progressByHabit[habit.id]?[date]);
+
+      if (countsTowardDailyStreak(habit)) {
+        if (!habit.isScheduledFor(date)) continue;
+        entries.add(HabitDayEntry(habit: habit, isDue: true, isDone: done));
+      } else if (done) {
+        entries.add(HabitDayEntry(habit: habit, isDue: false, isDone: true));
+      }
+    }
+
+    return entries;
   }
 
   /// How many daily habits were due on [day] and how many were met.

@@ -413,22 +413,36 @@ class _HomeScreenState extends State<HomeScreen> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Text(
-                  'Your habits',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  '${_todaysHabits.length} ${_todaysHabits.length == 1 ? 'habit' : 'habits'}',
-                  maxLines: 1,
-                  style: const TextStyle(
-                    color: AppColors.textMuted,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+                // The title and count scale down together if the line gets
+                // tight, so the button never gets squeezed off a narrow screen.
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Your habits',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          '${_todaysHabits.length} ${_todaysHabits.length == 1 ? 'habit' : 'habits'}',
+                          maxLines: 1,
+                          style: const TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                const Spacer(),
-                if (widget.onAddHabit != null)
+                if (widget.onAddHabit != null) ...[
+                  const SizedBox(width: 12),
                   FilledButton.icon(
                     onPressed: widget.onAddHabit,
                     icon: const Icon(Icons.add_rounded, size: 18),
@@ -445,6 +459,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ),
+                ],
               ],
             ),
 
