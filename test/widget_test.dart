@@ -23,7 +23,7 @@ void main() {
     await tester.pumpWidget(const LittleByLittleApp());
     await tester.pumpAndSettle();
 
-    expect(find.text("Today's Progress"), findsOneWidget);
+    expect(find.text("Today's progress"), findsOneWidget);
     expect(find.text('Your habits'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -39,7 +39,7 @@ void main() {
     await tester.pumpWidget(const LittleByLittleApp());
     await tester.pumpAndSettle();
 
-    expect(find.text("Today's Progress"), findsOneWidget);
+    expect(find.text("Today's progress"), findsOneWidget);
 
     // Expand the calendar from its month selector.
     await tester.tap(find.textContaining(DateTime.now().year.toString()).first);

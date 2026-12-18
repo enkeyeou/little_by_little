@@ -1,0 +1,130 @@
+import '../../../core/utils/streak_math.dart';
+import 'models/habit.dart';
+import 'models/habit_progress.dart';
+
+/// How one habit performed over a date range.
+class HabitRangeStat {
+  final Habit habit;
+
+  /// Days the habit was due in the range (only meaningful when [hasRate]).
+  final int due;
+
+  /// Days met (when [hasRate]) or successful sessions (when not).
+  final int met;
+
+  /// False for weekly-target and weekly-goal habits, which aren't due every
+  /// day, so a per-day rate doesn't make sense for them.
+  final bool hasRate;
+
+  const HabitRangeStat({
+    required this.habit,
+    required this.due,
+    required this.met,
+    required this.hasRate,
+  });
+
+  double get rate => due == 0 ? 0 : met / due;
+}
+
+/// Turns habits plus their logged progress into per-day outcomes.
+///
+/// Shared by the home screen (overall streak) and the insights screen so both
+/// agree on what counts as a successful day.
+class HabitOutcomeCalculator {
+  final List<Habit> habits;
+  final Map<String, Map<DateTime, HabitProgress>> _progressByHabit = {};
+  late final List<Habit> _dailyHabits;
+
+  HabitOutcomeCalculator({
+    required Iterable<Habit> habits,
+    required Iterable<HabitProgress> progress,
+  }) : habits = List.unmodifiable(habits) {
+    for (final item in progress) {
+      (_progressByHabit[item.habitId] ??= {})[_dateOnly(item.date)] = item;
+    }
+    _dailyHabits = this.habits.where(countsTowardDailyStreak).toList();
+  }
+
+  static DateTime _dateOnly(DateTime date) =>
+      DateTime(date.year, date.month, date.day);
+
+  /// Whether a single logged session counts as a success for [habit].
+  static bool isSuccessful(Habit habit, HabitProgress? progress) {
+    if (progress == null) return false;
+    if (habit.trackingType == TrackingType.completion) {
+      return progress.isCompleted;
+    }
+    if (habit.counterGoalPeriod == CounterGoalPeriod.weekly) {
+      return progress.count > 0;
+    }
+    final goal = habit.counterGoal;
+    return goal == null ? progress.count > 0 : progress.count >= goal;
+  }
+
+  /// Weekly-target and weekly-goal habits aren't due every day, so they don't
+  /// take part in daily streaks or daily completion rates.
+  static bool countsTowardDailyStreak(Habit habit) {
+    if (habit.scheduleType == HabitScheduleType.weeklyTarget) return false;
+    return !(habit.trackingType == TrackingType.counter &&
+        habit.counterGoalPeriod == CounterGoalPeriod.weekly);
+  }
+
+  /// Earliest day any daily habit existed, or null if there are none.
+  DateTime? get firstDay {
+    DateTime? first;
+    for (final habit in _dailyHabits) {
+      final created = _dateOnly(habit.createdAt);
+      if (first == null || created.isBefore(first)) first = created;
+    }
+    return first;
+  }
+
+  /// How many daily habits were due on [day] and how many were met.
+  DayOutcome outcomeFor(DateTime day) {
+    final date = _dateOnly(day);
+    var due = 0;
+    var met = 0;
+    for (final habit in _dailyHabits) {
+      if (date.isBefore(_dateOnly(habit.createdAt)) ||
+          !habit.isScheduledFor(date)) {
+        continue;
+      }
+      due++;
+      if (isSuccessful(habit, _progressByHabit[habit.id]?[date])) met++;
+    }
+    return DayOutcome(due: due, met: met);
+  }
+
+  /// Performance of one habit over the last [days] days ending [today].
+  HabitRangeStat statFor(
+    Habit habit, {
+    required DateTime today,
+    required int days,
+  }) {
+    final end = _dateOnly(today);
+    final created = _dateOnly(habit.createdAt);
+    final byDate =
+        _progressByHabit[habit.id] ?? const <DateTime, HabitProgress>{};
+    final daily = countsTowardDailyStreak(habit);
+
+    var due = 0;
+    var met = 0;
+    for (var i = days - 1; i >= 0; i--) {
+      final day = DateTime(end.year, end.month, end.day - i);
+      if (day.isBefore(created)) continue;
+
+      final ok = isSuccessful(habit, byDate[day]);
+      if (daily) {
+        if (!habit.isScheduledFor(day)) continue;
+        // Gentle: today is still in progress, so only count it once done.
+        if (day == end && !ok) continue;
+        due++;
+        if (ok) met++;
+      } else if (ok) {
+        met++;
+      }
+    }
+
+    return HabitRangeStat(habit: habit, due: due, met: met, hasRate: daily);
+  }
+}

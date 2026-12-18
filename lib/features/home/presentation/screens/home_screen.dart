@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../habits/domain/habit_outcome_calculator.dart';
 import '../../../habits/domain/models/habit.dart';
 import '../../../habits/data/datasources/habit_progress_local_data_source.dart';
 import '../../../habits/domain/models/habit_progress.dart';
@@ -131,47 +132,18 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  /// Weekly-target and weekly-goal habits aren't due every day, so they
-  /// don't take part in the overall daily streak.
-  bool _countsTowardOverallStreak(Habit habit) {
-    if (habit.scheduleType == HabitScheduleType.weeklyTarget) return false;
-    return !(habit.trackingType == TrackingType.counter &&
-        habit.counterGoalPeriod == CounterGoalPeriod.weekly);
-  }
-
   int _computeOverallStreak() {
-    final habits = widget.habits.where(_countsTowardOverallStreak).toList();
-    if (habits.isEmpty) return 0;
-
-    final progressByHabit = <String, Map<DateTime, HabitProgress>>{};
-    for (final item in _activityProgress) {
-      (progressByHabit[item.habitId] ??= {})[_dateOnly(item.date)] = item;
-    }
-
-    var firstDay = _dateOnly(habits.first.createdAt);
-    for (final habit in habits) {
-      final created = _dateOnly(habit.createdAt);
-      if (created.isBefore(firstDay)) firstDay = created;
-    }
+    final calculator = HabitOutcomeCalculator(
+      habits: widget.habits,
+      progress: _activityProgress,
+    );
+    final firstDay = calculator.firstDay;
+    if (firstDay == null) return 0;
 
     return calculateOverallStreak(
       today: _today,
       firstDay: firstDay,
-      outcomeFor: (day) {
-        var due = 0;
-        var met = 0;
-        for (final habit in habits) {
-          if (day.isBefore(_dateOnly(habit.createdAt)) ||
-              !habit.isScheduledFor(day)) {
-            continue;
-          }
-          due++;
-          if (_isSuccessfulSession(habit, progressByHabit[habit.id]?[day])) {
-            met++;
-          }
-        }
-        return DayOutcome(due: due, met: met);
-      },
+      outcomeFor: calculator.outcomeFor,
     );
   }
 
@@ -182,17 +154,8 @@ class _HomeScreenState extends State<HomeScreen> {
     return null;
   }
 
-  bool _isSuccessfulSession(Habit habit, HabitProgress? progress) {
-    if (progress == null) return false;
-    if (habit.trackingType == TrackingType.completion) {
-      return progress.isCompleted;
-    }
-    if (habit.counterGoalPeriod == CounterGoalPeriod.weekly) {
-      return progress.count > 0;
-    }
-    final goal = habit.counterGoal;
-    return goal == null ? progress.count > 0 : progress.count >= goal;
-  }
+  bool _isSuccessfulSession(Habit habit, HabitProgress? progress) =>
+      HabitOutcomeCalculator.isSuccessful(habit, progress);
 
   bool _isCompleted(String habitId) {
     return _todayProgress[habitId]?.isCompleted ?? false;

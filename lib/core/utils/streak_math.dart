@@ -48,3 +48,33 @@ int calculateOverallStreak({
 
   return streak;
 }
+
+/// Longest run of consecutive days on which every due habit was met.
+///
+/// Uses the same gentle rules as [calculateOverallStreak]: days with nothing
+/// due are skipped, and an unfinished today neither breaks nor extends a run.
+int calculateBestStreak({
+  required DateTime today,
+  required DateTime firstDay,
+  required DayOutcome Function(DateTime day) outcomeFor,
+}) {
+  final end = _dateOnly(today);
+  var day = _dateOnly(firstDay);
+  var current = 0;
+  var best = 0;
+
+  while (!day.isAfter(end)) {
+    final outcome = outcomeFor(day);
+    if (!outcome.isEmpty) {
+      if (outcome.isComplete) {
+        current++;
+        if (current > best) best = current;
+      } else if (day != end) {
+        current = 0;
+      }
+    }
+    day = DateTime(day.year, day.month, day.day + 1);
+  }
+
+  return best;
+}

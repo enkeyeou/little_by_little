@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'theme/app_colors.dart';
 import '../features/home/presentation/screens/home_screen.dart';
+import '../features/insights/presentation/screens/insights_screen.dart';
 import '../features/habits/presentation/screens/add_habit_screen.dart';
 import '../features/habits/domain/models/habit.dart';
 import '../features/habits/data/datasources/habit_local_data_source.dart';
@@ -42,7 +43,7 @@ class _AppShellState extends State<AppShell> {
       onTaskTapped: _openEditTaskScreen,
       onTaskUpdated: _updateDailyTask,
     ),
-    const Center(child: Text('Insights')),
+    InsightsScreen(habits: _habits, isActive: _selectedIndex == 2),
     const Center(child: Text('History')),
     const Center(child: Text('Settings')),
   ];
