@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'theme/app_colors.dart';
+import '../features/history/presentation/screens/history_screen.dart';
 import '../features/home/presentation/screens/home_screen.dart';
 import '../features/insights/presentation/screens/insights_screen.dart';
 import '../features/habits/presentation/screens/add_habit_screen.dart';
@@ -44,7 +45,7 @@ class _AppShellState extends State<AppShell> {
       onTaskUpdated: _updateDailyTask,
     ),
     InsightsScreen(habits: _habits, isActive: _selectedIndex == 2),
-    const Center(child: Text('History')),
+    HistoryScreen(habits: _habits, isActive: _selectedIndex == 3),
     const Center(child: Text('Settings')),
   ];
 

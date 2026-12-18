@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:little_by_little/app/theme/app_theme.dart';
 import 'package:little_by_little/features/habits/domain/models/habit.dart';
+import 'package:little_by_little/features/history/presentation/screens/history_screen.dart';
 import 'package:little_by_little/features/insights/presentation/screens/insights_screen.dart';
 
 /// Pumps a single screen on its own. These tests deliberately avoid AppShell:
@@ -22,6 +23,16 @@ void main() {
 
     expect(find.text('Insights'), findsOneWidget);
     expect(find.text('Nothing to show yet'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('History shows an empty state when there are no habits', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(_host(const HistoryScreen(habits: <Habit>[])));
+
+    expect(find.text('History'), findsOneWidget);
+    expect(find.text('No history yet'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
