@@ -13,6 +13,9 @@ Little by Little is a personal habit-tracking application designed to help users
 - Gentle overall streak: an unfinished today never resets it
 - Editable habit history with per-habit calendars and streaks
 - Daily tasks with pinning and a calendar view
+- Insights: 7 and 30 day completion charts, current and best streaks, per-habit rates
+- History: a day-by-day look back at what you did
+- Backup and restore through the clipboard
 - Offline-first data storage
 
 ## Tech Stack
@@ -27,10 +30,9 @@ Currently under development.
 
 Planned next:
 
-- Insights tab: weekly completion trends, best streaks, per-habit completion rates
-- History tab: a timeline of past activity
-- Settings tab: theme, data export/backup, reminders
 - Habit reminders (local notifications)
+- Light theme and theme settings
+- Splitting up the largest screens and making app-level tests independent of the real database
 
 ## Getting Started
 
