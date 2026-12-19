@@ -48,7 +48,13 @@ class _AppShellState extends State<AppShell> {
       onTaskUpdated: _updateDailyTask,
     ),
     InsightsScreen(habits: _habits, isActive: _selectedIndex == 2),
-    HistoryScreen(habits: _habits, isActive: _selectedIndex == 3),
+    HistoryScreen(
+      habits: _habits,
+      isActive: _selectedIndex == 3,
+      onHabitUpdated: _updateHabit,
+      onHabitDeleted: _deleteHabit,
+      onProgressChanged: _handleProgressChanged,
+    ),
     SettingsScreen(onDataRestored: _reloadAllData),
   ];
 
@@ -67,6 +73,12 @@ class _AppShellState extends State<AppShell> {
     setState(() {
       _habits.addAll(savedHabits);
     });
+  }
+
+  /// Progress was edited from another tab; make Home re-read it.
+  void _handleProgressChanged() {
+    if (!mounted) return;
+    setState(() => _dataVersion++);
   }
 
   /// Reloads everything from the database (used after restoring a backup).
