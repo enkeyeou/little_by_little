@@ -36,10 +36,14 @@ class HabitDayEntry {
 
   final bool isDone;
 
+  /// What was logged that day for counter habits (0 when nothing was logged).
+  final int count;
+
   const HabitDayEntry({
     required this.habit,
     required this.isDue,
     required this.isDone,
+    this.count = 0,
   });
 }
 
@@ -116,13 +120,19 @@ class HabitOutcomeCalculator {
 
     for (final habit in habits) {
       if (date.isBefore(_dateOnly(habit.createdAt))) continue;
-      final done = isSuccessful(habit, _progressByHabit[habit.id]?[date]);
+      final progress = _progressByHabit[habit.id]?[date];
+      final done = isSuccessful(habit, progress);
+      final count = progress?.count ?? 0;
 
       if (countsTowardDailyStreak(habit)) {
         if (!habit.isScheduledFor(date)) continue;
-        entries.add(HabitDayEntry(habit: habit, isDue: true, isDone: done));
+        entries.add(
+          HabitDayEntry(habit: habit, isDue: true, isDone: done, count: count),
+        );
       } else if (done) {
-        entries.add(HabitDayEntry(habit: habit, isDue: false, isDone: true));
+        entries.add(
+          HabitDayEntry(habit: habit, isDue: false, isDone: true, count: count),
+        );
       }
     }
 

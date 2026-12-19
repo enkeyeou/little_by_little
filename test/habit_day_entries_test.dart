@@ -69,6 +69,36 @@ void main() {
     });
   });
 
+  group('entry counts', () {
+    test('carries the logged count for counter habits', () {
+      final counter = Habit(
+        id: 'c',
+        name: 'c',
+        emoji: '',
+        color: const Color(0xFF80CFA0),
+        trackingType: TrackingType.counter,
+        counterGoal: 8,
+        scheduleType: HabitScheduleType.everyDay,
+        createdAt: longAgo,
+      );
+      final calc = HabitOutcomeCalculator(
+        habits: [counter],
+        progress: [HabitProgress(habitId: 'c', date: today, count: 5)],
+      );
+      final entry = calc.entriesFor(today).single;
+      expect(entry.count, 5);
+      expect(entry.isDone, false);
+    });
+
+    test('is zero when nothing was logged', () {
+      final calc = HabitOutcomeCalculator(
+        habits: [habit()],
+        progress: const [],
+      );
+      expect(calc.entriesFor(today).single.count, 0);
+    });
+  });
+
   group('firstHabitDay', () {
     test('includes weekly habits, unlike firstDay', () {
       final calc = HabitOutcomeCalculator(
