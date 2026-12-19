@@ -15,10 +15,15 @@ class HabitDetailsScreen extends StatefulWidget {
   final Habit habit;
   final Future<bool> Function(String id)? onHabitDeleted;
 
+  /// When set, the screen opens straight onto this date's progress sheet, so
+  /// the person can review or edit that day (used by the History tab).
+  final DateTime? initialDate;
+
   const HabitDetailsScreen({
     super.key,
     required this.habit,
     this.onHabitDeleted,
+    this.initialDate,
   });
 
   @override
@@ -36,6 +41,13 @@ class _HabitDetailsScreenState extends State<HabitDetailsScreen> {
   void initState() {
     super.initState();
     _loadProgressHistory();
+
+    final initialDate = widget.initialDate;
+    if (initialDate != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showDateProgress(initialDate);
+      });
+    }
   }
 
   Future<void> _loadProgressHistory() async {
