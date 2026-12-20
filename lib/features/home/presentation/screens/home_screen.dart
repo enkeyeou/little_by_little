@@ -9,6 +9,7 @@ import '../../../../core/utils/calendar_dates.dart';
 import '../../../../core/utils/greeting.dart';
 import '../../../../core/utils/streak_math.dart';
 import '../../../habits/presentation/screens/habit_details_screen.dart';
+import '../widgets/completed_habits_header.dart';
 import '../widgets/home_habit_tile.dart';
 import '../widgets/streak_chip.dart';
 import '../widgets/today_progress_card.dart';
@@ -19,12 +20,16 @@ class HomeScreen extends StatefulWidget {
   final Future<bool> Function(String id)? onHabitDeleted;
   final VoidCallback? onAddHabit;
 
+  /// Swap in a fake for tests; defaults to the real database-backed source.
+  final HabitProgressLocalDataSource? progressDataSource;
+
   const HomeScreen({
     super.key,
     required this.habits,
     this.onHabitUpdated,
     this.onHabitDeleted,
     this.onAddHabit,
+    this.progressDataSource,
   });
 
   @override
@@ -32,8 +37,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final HabitProgressLocalDataSource _progressDataSource =
-      HabitProgressLocalDataSource();
+  late final HabitProgressLocalDataSource _progressDataSource =
+      widget.progressDataSource ?? HabitProgressLocalDataSource();
 
   final Map<String, HabitProgress> _todayProgress = {};
   final List<HabitProgress> _activityProgress = [];
@@ -41,6 +46,9 @@ class _HomeScreenState extends State<HomeScreen> {
   final Map<String, int> _weeklyTargetCounts = {};
   int _progressRequestId = 0;
   int _overallStreak = 0;
+
+  /// Whether the Completed section is open. It starts collapsed.
+  bool _completedExpanded = false;
   late String _habitConfigurationSignature;
 
   @override
@@ -205,15 +213,13 @@ class _HomeScreenState extends State<HomeScreen> {
     return _isCompleted(habit.id);
   }
 
-  /// Unfinished habits first, finished ones last. Each group keeps its
-  /// original relative order.
-  List<Habit> get _orderedHabits {
-    final habits = _todaysHabits;
-    return [
-      ...habits.where((habit) => !_isHabitDone(habit)),
-      ...habits.where(_isHabitDone),
-    ];
-  }
+  /// Habits still to do today, in their original order.
+  List<Habit> get _pendingHabits =>
+      _todaysHabits.where((habit) => !_isHabitDone(habit)).toList();
+
+  /// Habits finished today, in their original order.
+  List<Habit> get _completedHabits =>
+      _todaysHabits.where(_isHabitDone).toList();
 
   String? _subtitleFor(Habit habit, bool isDone) {
     final parts = <String>[];
@@ -264,33 +270,103 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   static const double _tileGap = 12;
+  static const double _completedHeaderHeight = 52;
+  static const double _completedHeaderGap = 8;
 
-  /// Rows are fixed-height and absolutely positioned by index, so when a habit
-  /// is completed it slides to the bottom while the others slide up.
+  /// Rows are fixed-height and absolutely positioned, so when a habit is
+  /// completed it slides down into the Completed section while the others
+  /// slide up. The section starts collapsed; its rows then fade out instead of
+  /// taking up space.
   Widget _buildHabitList() {
-    final ordered = _orderedHabits;
+    final pending = _pendingHabits;
+    final completed = _completedHabits;
+    final hasCompleted = completed.isNotEmpty;
+
     const stride = HomeHabitTile.height + _tileGap;
     final duration = MediaQuery.of(context).disableAnimations
         ? Duration.zero
         : const Duration(milliseconds: 380);
 
-    return SizedBox(
-      height: ordered.length * stride - _tileGap,
+    final headerTop = pending.length * stride;
+    final completedTop =
+        headerTop + _completedHeaderHeight + _completedHeaderGap;
+
+    final double height;
+    if (!hasCompleted) {
+      height = pending.length * stride - _tileGap;
+    } else if (_completedExpanded) {
+      height = completedTop + completed.length * stride - _tileGap;
+    } else {
+      height = headerTop + _completedHeaderHeight;
+    }
+
+    return AnimatedContainer(
+      duration: duration,
+      curve: Curves.easeInOutCubic,
+      height: height,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          for (var i = 0; i < ordered.length; i++)
+          for (var i = 0; i < pending.length; i++)
+            _positionedTile(
+              pending[i],
+              top: i * stride,
+              visible: true,
+              duration: duration,
+            ),
+          if (hasCompleted)
             AnimatedPositioned(
-              key: ValueKey(ordered[i].id),
+              key: const ValueKey('completed-header'),
               duration: duration,
               curve: Curves.easeInOutCubic,
-              top: i * stride,
+              top: headerTop,
               left: 0,
               right: 0,
-              height: HomeHabitTile.height,
-              child: _buildHabitTile(ordered[i]),
+              height: _completedHeaderHeight,
+              child: CompletedHabitsHeader(
+                count: completed.length,
+                expanded: _completedExpanded,
+                onTap: () =>
+                    setState(() => _completedExpanded = !_completedExpanded),
+              ),
+            ),
+          for (var j = 0; j < completed.length; j++)
+            _positionedTile(
+              completed[j],
+              top: completedTop + j * stride,
+              visible: _completedExpanded,
+              duration: duration,
             ),
         ],
+      ),
+    );
+  }
+
+  Widget _positionedTile(
+    Habit habit, {
+    required double top,
+    required bool visible,
+    required Duration duration,
+  }) {
+    return AnimatedPositioned(
+      key: ValueKey(habit.id),
+      duration: duration,
+      curve: Curves.easeInOutCubic,
+      top: top,
+      left: 0,
+      right: 0,
+      height: HomeHabitTile.height,
+      child: AnimatedOpacity(
+        key: ValueKey('habit-visibility-${habit.id}'),
+        duration: duration,
+        opacity: visible ? 1 : 0,
+        child: IgnorePointer(
+          ignoring: !visible,
+          child: ExcludeSemantics(
+            excluding: !visible,
+            child: _buildHabitTile(habit),
+          ),
+        ),
       ),
     );
   }
