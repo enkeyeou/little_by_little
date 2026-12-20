@@ -138,6 +138,7 @@ class HomeHabitTile extends StatelessWidget {
       button: true,
       label: isDone ? 'Mark as incomplete' : 'Mark as complete',
       child: GestureDetector(
+        key: ValueKey('toggle-${habit.id}'),
         behavior: HitTestBehavior.opaque,
         onTap: onToggle,
         child: SizedBox(
