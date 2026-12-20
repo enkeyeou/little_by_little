@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../domain/models/daily_task.dart';
+import '../../domain/overdue_tasks.dart';
 import '../widgets/daily_task_calendar.dart';
 import '../widgets/daily_task_list.dart';
+import '../widgets/overdue_tasks_section.dart';
 
 class DailyTasksScreen extends StatefulWidget {
   final List<DailyTask> tasks;
@@ -12,6 +14,7 @@ class DailyTasksScreen extends StatefulWidget {
   final ValueChanged<DateTime> onDateChanged;
   final ValueChanged<DailyTask> onTaskUpdated;
   final ValueChanged<DailyTask> onTaskTapped;
+  final ValueChanged<String>? onTaskDeleted;
 
   const DailyTasksScreen({
     super.key,
@@ -21,6 +24,7 @@ class DailyTasksScreen extends StatefulWidget {
     required this.onDateChanged,
     required this.onTaskUpdated,
     required this.onTaskTapped,
+    this.onTaskDeleted,
   });
 
   @override
@@ -38,6 +42,10 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final overdue = overdueTasks(widget.allTasks, today: today);
+
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -67,6 +75,16 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
                 onTaskUpdated: widget.onTaskUpdated,
                 onTaskTapped: widget.onTaskTapped,
               ),
+              if (overdue.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                OverdueTasksSection(
+                  tasks: overdue,
+                  today: today,
+                  onTaskUpdated: widget.onTaskUpdated,
+                  onTaskTapped: widget.onTaskTapped,
+                  onTaskDeleted: widget.onTaskDeleted,
+                ),
+              ],
             ],
           ),
         ),
