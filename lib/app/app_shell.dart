@@ -46,6 +46,7 @@ class _AppShellState extends State<AppShell> {
       onDateChanged: _selectTaskDate,
       onTaskTapped: _openEditTaskScreen,
       onTaskUpdated: _updateDailyTask,
+      onTaskDeleted: _deleteDailyTask,
     ),
     InsightsScreen(habits: _habits, isActive: _selectedIndex == 2),
     HistoryScreen(
