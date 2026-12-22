@@ -9,7 +9,7 @@ void main() {
 
   DailyTask task(
     String id,
-    DateTime date, {
+    DateTime? date, {
     bool completed = false,
     bool pinned = false,
     DateTime? createdAt,
@@ -67,6 +67,14 @@ void main() {
     test('is empty when there is nothing overdue', () {
       expect(overdueTasks([], today: today), isEmpty);
       expect(overdueTasks([task('today', today)], today: today), isEmpty);
+    });
+
+    test('never treats an undated task as overdue', () {
+      final result = overdueTasks([
+        task('someday', null),
+        task('old', DateTime(2026, 12, 10)),
+      ], today: today);
+      expect(ids(result), ['old']);
     });
 
     test('a task leaves the backlog once it is completed or moved', () {
