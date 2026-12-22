@@ -9,6 +9,9 @@ import '../features/habits/presentation/screens/add_habit_screen.dart';
 import '../features/habits/domain/models/habit.dart';
 import '../features/habits/data/datasources/habit_local_data_source.dart';
 import '../features/daily_tasks/domain/models/daily_task.dart';
+import '../features/daily_tasks/domain/models/tag.dart';
+import '../features/daily_tasks/data/datasources/tag_local_data_source.dart';
+import '../features/daily_tasks/presentation/screens/manage_tags_screen.dart';
 import '../features/daily_tasks/data/datasources/daily_task_local_data_source.dart';
 import '../features/daily_tasks/presentation/screens/daily_tasks_screen.dart';
 import '../features/daily_tasks/presentation/screens/add_daily_task_screen.dart';
@@ -31,6 +34,9 @@ class _AppShellState extends State<AppShell> {
       DailyTaskLocalDataSource();
   DateTime _selectedTaskDate = DateTime.now();
 
+  final List<Tag> _tags = [];
+  final TagLocalDataSource _tagDataSource = TagLocalDataSource();
+
   List<Widget> get _pages => [
     HomeScreen(
       key: ValueKey('home-$_dataVersion'),
@@ -47,6 +53,8 @@ class _AppShellState extends State<AppShell> {
       onTaskTapped: _openEditTaskScreen,
       onTaskUpdated: _updateDailyTask,
       onTaskDeleted: _deleteDailyTask,
+      tags: _tags,
+      onManageTags: _openManageTags,
     ),
     InsightsScreen(habits: _habits, isActive: _selectedIndex == 2),
     HistoryScreen(
@@ -56,7 +64,10 @@ class _AppShellState extends State<AppShell> {
       onHabitDeleted: _deleteHabit,
       onProgressChanged: _handleProgressChanged,
     ),
-    SettingsScreen(onDataRestored: _reloadAllData),
+    SettingsScreen(
+      onDataRestored: _reloadAllData,
+      onManageTags: _openManageTags,
+    ),
   ];
 
   @override
@@ -64,6 +75,7 @@ class _AppShellState extends State<AppShell> {
     super.initState();
     _loadHabits();
     _loadDailyTasks(DateTime.now());
+    _loadTags();
   }
 
   Future<void> _loadHabits() async {
@@ -95,6 +107,7 @@ class _AppShellState extends State<AppShell> {
       _dataVersion++;
     });
 
+    await _loadTags();
     await _loadDailyTasks(_selectedTaskDate);
   }
 
@@ -149,6 +162,57 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
+  Future<void> _loadTags() async {
+    final saved = await _tagDataSource.getAllTags();
+    if (!mounted) return;
+
+    setState(() {
+      _tags
+        ..clear()
+        ..addAll(saved);
+    });
+  }
+
+  /// Saves a new tag (from the task form) and returns it.
+  Future<Tag?> _createTag(String name, Color color) async {
+    final now = DateTime.now();
+    final tag = Tag(
+      id: now.microsecondsSinceEpoch.toString(),
+      name: name,
+      color: color,
+      createdAt: now,
+    );
+
+    try {
+      await _tagDataSource.insertTag(tag);
+      if (!mounted) return tag;
+
+      setState(() => _tags.add(tag));
+      return tag;
+    } catch (error) {
+      if (!mounted) return null;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not save the tag. Please try again.'),
+        ),
+      );
+      return null;
+    }
+  }
+
+  Future<void> _openManageTags() async {
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (context) => const ManageTagsScreen()),
+    );
+
+    if (!mounted) return;
+    // Deleting a tag also removes it from tasks, so reload those too.
+    await _loadTags();
+    await _loadDailyTasks(_selectedTaskDate);
+  }
+
   Future<void> _openAddTaskScreen() async {
     final task = await Navigator.push<DailyTask>(
       context,
@@ -156,6 +220,8 @@ class _AppShellState extends State<AppShell> {
         builder: (context) => AddDailyTaskScreen(
           initialDate: _selectedTaskDate,
           onDelete: (_) {},
+          tags: _tags,
+          onCreateTag: _createTag,
         ),
       ),
     );
@@ -183,6 +249,8 @@ class _AppShellState extends State<AppShell> {
           initialDate: existingTask.date ?? _selectedTaskDate,
           task: existingTask,
           onDelete: _deleteDailyTask,
+          tags: _tags,
+          onCreateTag: _createTag,
         ),
       ),
     );

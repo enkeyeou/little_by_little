@@ -2,18 +2,29 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../domain/models/daily_task.dart';
+import '../../domain/models/tag.dart';
 import '../../domain/task_sections.dart';
+import '../widgets/tag_editor_dialog.dart';
+import '../widgets/tag_picker.dart';
 
 class AddDailyTaskScreen extends StatefulWidget {
   final DateTime initialDate;
   final DailyTask? task;
   final ValueChanged<String> onDelete;
 
+  /// The tags the task can be given.
+  final List<Tag> tags;
+
+  /// Saves a new tag and returns it. When null, tags can't be created here.
+  final Future<Tag?> Function(String name, Color color)? onCreateTag;
+
   const AddDailyTaskScreen({
     super.key,
     required this.initialDate,
     this.task,
     required this.onDelete,
+    this.tags = const [],
+    this.onCreateTag,
   });
 
   @override
@@ -31,6 +42,11 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
   /// False when the task should have no date.
   late bool _hasDate;
 
+  /// The tags on offer (grows when a new tag is created from this screen).
+  late List<Tag> _tags;
+
+  late Set<String> _selectedTagIds;
+
   bool get _isEditing => widget.task != null;
 
   @override
@@ -43,6 +59,8 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
     );
     _selectedDate = widget.task?.date ?? widget.initialDate;
     _hasDate = widget.task == null || !widget.task!.isUndated;
+    _tags = List.of(widget.tags);
+    _selectedTagIds = {...?widget.task?.tagIds};
   }
 
   @override
@@ -67,6 +85,32 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
     }
   }
 
+  void _toggleTag(String id) {
+    setState(() {
+      if (!_selectedTagIds.remove(id)) _selectedTagIds.add(id);
+    });
+  }
+
+  Future<void> _addTag(String name, Color color) async {
+    final tag = await widget.onCreateTag!(name, color);
+    if (tag == null || !mounted) return;
+
+    setState(() {
+      _tags.add(tag);
+      _selectedTagIds.add(tag.id);
+    });
+  }
+
+  Future<void> _createTag() async {
+    final draft = await showTagEditorDialog(context, existing: _tags);
+    if (draft == null) return;
+    await _addTag(draft.name, draft.color);
+  }
+
+  Future<void> _addSuggestedTag(String name) {
+    return _addTag(name, TagPalette.colorAt(_tags.length));
+  }
+
   void _saveTask() {
     if (_titleController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -85,6 +129,10 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
       isCompleted: widget.task?.isCompleted ?? false,
       isPinned: widget.task?.isPinned ?? false,
       createdAt: widget.task?.createdAt ?? now,
+      tagIds: [
+        for (final tag in _tags)
+          if (_selectedTagIds.contains(tag.id)) tag.id,
+      ],
     );
 
     Navigator.pop(context, task);
@@ -194,6 +242,21 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
               ),
             ),
 
+            const SizedBox(height: 24),
+            const Text(
+              'Tags (optional)',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 10),
+            TagPicker(
+              tags: _tags,
+              selectedIds: _selectedTagIds,
+              onToggle: _toggleTag,
+              onCreate: widget.onCreateTag == null ? null : _createTag,
+              onAddSuggestion: widget.onCreateTag == null
+                  ? null
+                  : _addSuggestedTag,
+            ),
             const SizedBox(height: 24),
             const Text(
               'Task date',
