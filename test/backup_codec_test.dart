@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:little_by_little/features/daily_tasks/domain/models/daily_task.dart';
+import 'package:little_by_little/features/daily_tasks/domain/models/tag.dart';
 import 'package:little_by_little/features/habits/domain/models/habit.dart';
 import 'package:little_by_little/features/habits/domain/models/habit_progress.dart';
 import 'package:little_by_little/features/settings/domain/backup_codec.dart';
@@ -89,7 +90,7 @@ void main() {
     test('writes the app id, version and export time', () {
       final root = parsed();
       expect(root['app'], 'little_by_little');
-      expect(root['version'], 2);
+      expect(root['version'], 3);
       expect(root['exported_at'], DateTime(2026, 12, 18, 10).toIso8601String());
     });
 
@@ -125,7 +126,7 @@ void main() {
     });
 
     test('rejects a backup from a newer version', () {
-      final root = parsed()..['version'] = 3;
+      final root = parsed()..['version'] = 4;
       expect(failureFor(jsonEncode(root)), BackupCodec.newerVersionMessage);
     });
 
@@ -212,6 +213,80 @@ void main() {
 
       expect(result.habits.length, 2);
       expect(result.tasks.single.date, DateTime(2026, 12, 18));
+    });
+
+    test('round trips tags and which tasks have them', () {
+      final work = Tag(
+        id: 'work',
+        name: 'Work',
+        color: const Color(0xFF80B8CF),
+        createdAt: DateTime(2026, 12, 1),
+      );
+      final home = Tag(
+        id: 'home',
+        name: 'Home',
+        color: const Color(0xFFE8BE78),
+        createdAt: DateTime(2026, 12, 2),
+      );
+      final tagged = task.copyWith(tagIds: ['work', 'home']);
+
+      final result = BackupCodec.decode(
+        BackupCodec.encode(
+          BackupData(
+            habits: const [],
+            progress: const [],
+            tasks: [tagged],
+            tags: [work, home],
+          ),
+        ),
+      );
+
+      expect(result.tags.length, 2);
+      expect(result.tags[0].toMap().toString(), work.toMap().toString());
+      expect(result.tags[1].name, 'Home');
+      expect(result.tasks.single.tagIds, ['work', 'home']);
+    });
+
+    test('drops tag ids that are not in the backup', () {
+      final work = Tag(
+        id: 'work',
+        name: 'Work',
+        color: const Color(0xFF80B8CF),
+        createdAt: DateTime(2026, 12, 1),
+      );
+      final text = BackupCodec.encode(
+        BackupData(
+          habits: const [],
+          progress: const [],
+          tasks: [
+            task.copyWith(tagIds: ['work', 'ghost']),
+          ],
+          tags: [work],
+        ),
+      );
+
+      expect(BackupCodec.decode(text).tasks.single.tagIds, ['work']);
+    });
+
+    test('writes tags and each task\'s tag ids', () {
+      final root = parsed();
+      expect(root['tags'], isEmpty);
+      expect((root['tasks'] as List).single['tag_ids'], isEmpty);
+    });
+
+    test('still restores a version 2 backup that has no tags', () {
+      final root = parsed()
+        ..['version'] = 2
+        ..remove('tags');
+      for (final t in root['tasks'] as List) {
+        (t as Map).remove('tag_ids');
+      }
+
+      final result = BackupCodec.decode(jsonEncode(root));
+
+      expect(result.tags, isEmpty);
+      expect(result.tasks.single.tagIds, isEmpty);
+      expect(result.habits.length, 2);
     });
   });
 }

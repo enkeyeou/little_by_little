@@ -72,4 +72,31 @@ void main() {
       expect(result.createdAt, created);
     });
   });
+
+  group('DailyTask tags', () {
+    test('has no tags by default', () {
+      expect(dated().tagIds, isEmpty);
+    });
+
+    test('keeps tag ids out of the database row', () {
+      final task = dated().copyWith(tagIds: ['work']);
+      expect(task.toMap().containsKey('tag_ids'), false);
+    });
+
+    test('includes tag ids in a backup entry and reads them back', () {
+      final task = dated().copyWith(tagIds: ['work', 'home']);
+      expect(task.toBackupMap()['tag_ids'], ['work', 'home']);
+      expect(DailyTask.fromMap(task.toBackupMap()).tagIds, ['work', 'home']);
+    });
+
+    test('a database row reads as having no tags', () {
+      expect(DailyTask.fromMap(dated().toMap()).tagIds, isEmpty);
+    });
+
+    test('copyWith keeps tags unless told otherwise', () {
+      final task = dated().copyWith(tagIds: ['work']);
+      expect(task.copyWith(title: 'New').tagIds, ['work']);
+      expect(task.copyWith(tagIds: const []).tagIds, isEmpty);
+    });
+  });
 }
