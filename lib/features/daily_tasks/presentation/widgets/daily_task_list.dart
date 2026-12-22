@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../domain/models/daily_task.dart';
+import 'daily_task_card.dart';
 
 class DailyTaskList extends StatelessWidget {
   final List<DailyTask> tasks;
@@ -60,7 +61,7 @@ class DailyTaskList extends StatelessWidget {
         ...activeTasks.map(
           (task) => Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: _DailyTaskCard(
+            child: DailyTaskCard(
               task: task,
               onTaskUpdated: onTaskUpdated,
               onTaskTapped: onTaskTapped,
@@ -100,7 +101,7 @@ class DailyTaskList extends StatelessWidget {
                   .map(
                     (task) => Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: _DailyTaskCard(
+                      child: DailyTaskCard(
                         task: task,
                         onTaskUpdated: onTaskUpdated,
                         onTaskTapped: onTaskTapped,
@@ -191,103 +192,6 @@ class _AllTasksCompletedCard extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _DailyTaskCard extends StatelessWidget {
-  final DailyTask task;
-  final ValueChanged<DailyTask> onTaskUpdated;
-  final ValueChanged<DailyTask> onTaskTapped;
-
-  const _DailyTaskCard({
-    required this.task,
-    required this.onTaskUpdated,
-    required this.onTaskTapped,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () => onTaskTapped(task),
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(
-          children: [
-            IconButton(
-              onPressed: () =>
-                  onTaskUpdated(task.copyWith(isCompleted: !task.isCompleted)),
-              icon: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 250),
-                transitionBuilder: (child, animation) => ScaleTransition(
-                  scale: animation,
-                  child: FadeTransition(opacity: animation, child: child),
-                ),
-                child: Icon(
-                  task.isCompleted ? Icons.check_circle : Icons.circle_outlined,
-                  key: ValueKey(task.isCompleted),
-                  color: task.isCompleted
-                      ? AppColors.primary
-                      : AppColors.textMuted,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AnimatedDefaultTextStyle(
-                    duration: const Duration(milliseconds: 250),
-                    curve: Curves.easeInOut,
-                    style: TextStyle(
-                      color: task.isCompleted
-                          ? AppColors.textMuted
-                          : AppColors.textPrimary,
-                      decoration: task.isCompleted
-                          ? TextDecoration.lineThrough
-                          : TextDecoration.none,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                    child: Text(task.title),
-                  ),
-                  if (task.description.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      task.description,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            if (!task.isCompleted)
-              IconButton(
-                onPressed: () =>
-                    onTaskUpdated(task.copyWith(isPinned: !task.isPinned)),
-                icon: Icon(
-                  task.isPinned
-                      ? Icons.star_rounded
-                      : Icons.star_outline_rounded,
-                  color: task.isPinned
-                      ? AppColors.primary
-                      : AppColors.textMuted,
-                ),
-                tooltip: task.isPinned ? 'Unpin task' : 'Pin task',
-              ),
-          ],
-        ),
       ),
     );
   }

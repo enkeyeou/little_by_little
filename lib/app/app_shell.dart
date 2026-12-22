@@ -162,7 +162,17 @@ class _AppShellState extends State<AppShell> {
 
     if (task != null) {
       await _addDailyTask(task);
+      _announceIfUndated(task);
     }
+  }
+
+  /// An undated task doesn't appear on the calendar, so say where it went.
+  void _announceIfUndated(DailyTask task) {
+    if (!mounted || !task.isUndated) return;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('Saved in Undated tasks.')));
   }
 
   Future<void> _openEditTaskScreen(DailyTask existingTask) async {
@@ -170,7 +180,7 @@ class _AppShellState extends State<AppShell> {
       context,
       MaterialPageRoute(
         builder: (context) => AddDailyTaskScreen(
-          initialDate: existingTask.date,
+          initialDate: existingTask.date ?? _selectedTaskDate,
           task: existingTask,
           onDelete: _deleteDailyTask,
         ),
@@ -179,6 +189,7 @@ class _AppShellState extends State<AppShell> {
 
     if (updatedTask != null) {
       await _updateDailyTask(updatedTask);
+      _announceIfUndated(updatedTask);
     }
   }
 

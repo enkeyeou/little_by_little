@@ -80,34 +80,46 @@ class _DailyTaskCalendarState extends State<DailyTaskCalendar> {
         children: [
           Row(
             children: [
-              InkWell(
-                onTap: _toggleCalendar,
-                borderRadius: BorderRadius.circular(8),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Row(
-                    children: [
-                      Text(
-                        _monthLabel(_visibleMonth),
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
+              // The month title takes the space the arrows leave, and
+              // shortens with "..." instead of overflowing on narrow screens
+              // or with large text.
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: InkWell(
+                    onTap: _toggleCalendar,
+                    borderRadius: BorderRadius.circular(8),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              _monthLabel(_visibleMonth),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Icon(
+                            _isExpanded
+                                ? Icons.keyboard_arrow_up_rounded
+                                : Icons.keyboard_arrow_down_rounded,
+                            color: AppColors.textSecondary,
+                            size: 20,
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 4),
-                      Icon(
-                        _isExpanded
-                            ? Icons.keyboard_arrow_up_rounded
-                            : Icons.keyboard_arrow_down_rounded,
-                        color: AppColors.textSecondary,
-                        size: 20,
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
-              const Spacer(),
               IconButton(
                 onPressed: () => _changePeriod(-1),
                 icon: const Icon(Icons.chevron_left_rounded),
@@ -268,7 +280,10 @@ class _DailyTaskCalendarState extends State<DailyTaskCalendar> {
   }
 
   bool _hasIncompleteTasks(DateTime date) => widget.allTasks.any(
-    (task) => DateUtils.isSameDay(task.date, date) && !task.isCompleted,
+    (task) =>
+        task.date != null &&
+        DateUtils.isSameDay(task.date, date) &&
+        !task.isCompleted,
   );
 
   String _monthLabel(DateTime month) {

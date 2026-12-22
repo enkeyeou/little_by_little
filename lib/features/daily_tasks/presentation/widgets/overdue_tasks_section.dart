@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../domain/models/daily_task.dart';
 import '../../domain/overdue_tasks.dart';
+import 'task_schedule_card.dart';
 
 /// The Backlog: unfinished tasks from earlier days, collapsed by default.
 ///
@@ -84,181 +85,20 @@ class OverdueTasksSection extends StatelessWidget {
           for (final task in tasks)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: _OverdueTaskCard(
+              child: TaskScheduleCard(
                 task: task,
                 today: today,
                 onTaskUpdated: onTaskUpdated,
                 onTaskTapped: onTaskTapped,
                 onTaskDeleted: onTaskDeleted,
+                moveLabel: 'Move to today',
+                scheduleLabel: 'Reschedule',
+                scheduleHelpText: 'Reschedule task',
+                statusLabel: describeOverdue(task.date!, today: today),
+                borderColor: AppColors.warning.withValues(alpha: 0.25),
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _OverdueTaskCard extends StatelessWidget {
-  final DailyTask task;
-  final DateTime today;
-  final ValueChanged<DailyTask> onTaskUpdated;
-  final ValueChanged<DailyTask> onTaskTapped;
-  final ValueChanged<String>? onTaskDeleted;
-
-  const _OverdueTaskCard({
-    required this.task,
-    required this.today,
-    required this.onTaskUpdated,
-    required this.onTaskTapped,
-    required this.onTaskDeleted,
-  });
-
-  Future<void> _reschedule(BuildContext context) async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: today,
-      firstDate: today,
-      lastDate: DateTime(today.year + 5, 12, 31),
-      helpText: 'Reschedule task',
-    );
-    if (picked == null) return;
-
-    onTaskUpdated(
-      task.copyWith(date: DateTime(picked.year, picked.month, picked.day)),
-    );
-  }
-
-  Future<void> _confirmDelete(BuildContext context) async {
-    final shouldDelete = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        title: const Text('Delete task?'),
-        content: Text(
-          '"${task.title}" will be permanently removed. Are you sure?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text(
-              'Delete',
-              style: TextStyle(color: AppColors.danger),
-            ),
-          ),
-        ],
-      ),
-    );
-
-    if (shouldDelete == true) onTaskDeleted?.call(task.id);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final actionStyle = TextButton.styleFrom(
-      foregroundColor: AppColors.primary,
-      visualDensity: VisualDensity.compact,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-    );
-
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.warning.withValues(alpha: 0.25)),
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: () => onTaskTapped(task),
-          borderRadius: BorderRadius.circular(18),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                IconButton(
-                  onPressed: () =>
-                      onTaskUpdated(task.copyWith(isCompleted: true)),
-                  tooltip: 'Mark as completed',
-                  icon: const Icon(
-                    Icons.circle_outlined,
-                    color: AppColors.textMuted,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          task.title,
-                          style: const TextStyle(
-                            color: AppColors.textPrimary,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14,
-                          ),
-                        ),
-                        if (task.description.isNotEmpty) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            task.description,
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 6),
-                        Text(
-                          describeOverdue(task.date, today: today),
-                          style: const TextStyle(
-                            color: AppColors.warning,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Wrap(
-                          spacing: 4,
-                          runSpacing: 0,
-                          children: [
-                            TextButton(
-                              style: actionStyle,
-                              onPressed: () =>
-                                  onTaskUpdated(task.copyWith(date: today)),
-                              child: const Text('Move to today'),
-                            ),
-                            TextButton(
-                              style: actionStyle,
-                              onPressed: () => _reschedule(context),
-                              child: const Text('Reschedule'),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                if (onTaskDeleted != null)
-                  IconButton(
-                    onPressed: () => _confirmDelete(context),
-                    tooltip: 'Delete task',
-                    icon: const Icon(
-                      Icons.delete_outline_rounded,
-                      color: AppColors.textMuted,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

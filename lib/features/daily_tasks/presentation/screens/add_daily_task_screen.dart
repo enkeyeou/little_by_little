@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../domain/models/daily_task.dart';
+import '../../domain/task_sections.dart';
 
 class AddDailyTaskScreen extends StatefulWidget {
   final DateTime initialDate;
@@ -23,7 +24,12 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
   late final TextEditingController _titleController;
   late final TextEditingController _descriptionController;
 
+  /// The date used when the task has one. For an undated task it is only the
+  /// starting point if the person switches to "On a date".
   late DateTime _selectedDate;
+
+  /// False when the task should have no date.
+  late bool _hasDate;
 
   bool get _isEditing => widget.task != null;
 
@@ -36,6 +42,7 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
       text: widget.task?.description ?? '',
     );
     _selectedDate = widget.task?.date ?? widget.initialDate;
+    _hasDate = widget.task == null || !widget.task!.isUndated;
   }
 
   @override
@@ -74,7 +81,7 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
       id: widget.task?.id ?? now.microsecondsSinceEpoch.toString(),
       title: _titleController.text.trim(),
       description: _descriptionController.text.trim(),
-      date: _selectedDate,
+      date: _hasDate ? _selectedDate : null,
       isCompleted: widget.task?.isCompleted ?? false,
       isPinned: widget.task?.isPinned ?? false,
       createdAt: widget.task?.createdAt ?? now,
@@ -196,53 +203,111 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
               ),
             ),
             const SizedBox(height: 10),
-            InkWell(
-              onTap: _pickDate,
-              borderRadius: BorderRadius.circular(14),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 16,
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<bool>(
+                segments: const [
+                  ButtonSegment(value: true, label: Text('On a date')),
+                  ButtonSegment(value: false, label: Text('No date')),
+                ],
+                selected: {_hasDate},
+                showSelectedIcon: false,
+                onSelectionChanged: (selection) {
+                  setState(() => _hasDate = selection.first);
+                },
+                style: SegmentedButton.styleFrom(
+                  foregroundColor: AppColors.textSecondary,
+                  selectedForegroundColor: AppColors.primary,
+                  selectedBackgroundColor: AppColors.primary.withValues(
+                    alpha: 0.15,
+                  ),
+                  side: const BorderSide(color: AppColors.border),
                 ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            if (_hasDate)
+              InkWell(
+                onTap: _pickDate,
+                borderRadius: BorderRadius.circular(14),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 16,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.calendar_month_outlined,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Scheduled for',
+                              style: TextStyle(
+                                color: AppColors.textMuted,
+                                fontSize: 12,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              describeTaskDay(
+                                _selectedDate,
+                                today: DateTime.now(),
+                              ),
+                              style: const TextStyle(
+                                color: AppColors.textPrimary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(
+                        Icons.chevron_right,
+                        color: AppColors.textMuted,
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            else
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: AppColors.border),
                 ),
-                child: Row(
+                child: const Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
-                      Icons.calendar_month_outlined,
-                      color: AppColors.primary,
-                    ),
-                    const SizedBox(width: 12),
+                    Icon(Icons.inbox_outlined, color: AppColors.textSecondary),
+                    SizedBox(width: 12),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Scheduled for',
-                            style: TextStyle(
-                              color: AppColors.textMuted,
-                              fontSize: 12,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${_selectedDate.month}/${_selectedDate.day}/${_selectedDate.year}',
-                            style: const TextStyle(
-                              color: AppColors.textPrimary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        'This task will wait in the Undated section until '
+                        'you give it a date.',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 13,
+                          height: 1.4,
+                        ),
                       ),
                     ),
-                    const Icon(Icons.chevron_right, color: AppColors.textMuted),
                   ],
                 ),
               ),
-            ),
             const SizedBox(height: 32),
             FilledButton(
               onPressed: _saveTask,
