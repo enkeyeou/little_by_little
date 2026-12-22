@@ -31,7 +31,7 @@ class AppDatabase {
 
     return await openDatabase(
       path,
-      version: 5,
+      version: 6,
       onCreate: _createDatabase,
       onUpgrade: _upgradeDatabase,
     );
@@ -107,6 +107,9 @@ class AppDatabase {
     END
   ''');
     }
+    if (oldVersion < 6) {
+      await migrateDailyTasksToNullableDate(db);
+    }
   }
 
   Future<void> _createHabitLogsTable(Database db) async {
@@ -127,11 +130,41 @@ class AppDatabase {
       id TEXT PRIMARY KEY,
       title TEXT NOT NULL,
       description TEXT NOT NULL,
-      date TEXT NOT NULL,
+      date TEXT,
       is_completed INTEGER NOT NULL DEFAULT 0,
       is_pinned INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL
     )
   ''');
   }
+}
+
+/// Schema version 6: a task's date becomes optional, so tasks can be undated.
+///
+/// SQLite can't drop a NOT NULL rule in place, so the table is rebuilt and
+/// every row is copied across. [openDatabase] runs upgrades inside a
+/// transaction, so a failure rolls the whole step back.
+Future<void> migrateDailyTasksToNullableDate(Database db) async {
+  await db.execute('''
+    CREATE TABLE daily_tasks_new (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      description TEXT NOT NULL,
+      date TEXT,
+      is_completed INTEGER NOT NULL DEFAULT 0,
+      is_pinned INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    )
+  ''');
+
+  await db.execute('''
+    INSERT INTO daily_tasks_new
+      (id, title, description, date, is_completed, is_pinned, created_at)
+    SELECT
+      id, title, description, date, is_completed, is_pinned, created_at
+    FROM daily_tasks
+  ''');
+
+  await db.execute('DROP TABLE daily_tasks');
+  await db.execute('ALTER TABLE daily_tasks_new RENAME TO daily_tasks');
 }

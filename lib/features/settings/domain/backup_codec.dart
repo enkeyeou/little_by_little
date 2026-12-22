@@ -33,7 +33,10 @@ class BackupFormatException implements Exception {
 /// email and restored later.
 class BackupCodec {
   static const String appId = 'little_by_little';
-  static const int currentVersion = 1;
+
+  /// Version 2: a task's date may be null (undated tasks). Version 1 backups
+  /// still restore, since every task in them has a date.
+  static const int currentVersion = 2;
 
   static const String notABackupMessage =
       "That doesn't look like a Little by Little backup.";

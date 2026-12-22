@@ -89,7 +89,7 @@ void main() {
     test('writes the app id, version and export time', () {
       final root = parsed();
       expect(root['app'], 'little_by_little');
-      expect(root['version'], 1);
+      expect(root['version'], 2);
       expect(root['exported_at'], DateTime(2026, 12, 18, 10).toIso8601String());
     });
 
@@ -125,7 +125,7 @@ void main() {
     });
 
     test('rejects a backup from a newer version', () {
-      final root = parsed()..['version'] = 2;
+      final root = parsed()..['version'] = 3;
       expect(failureFor(jsonEncode(root)), BackupCodec.newerVersionMessage);
     });
 
@@ -164,6 +164,54 @@ void main() {
 
       final result = BackupCodec.decode(jsonEncode(root));
       expect(result.progress.length, 2);
+    });
+
+    test('keeps undated tasks undated through a round trip', () {
+      final undated = DailyTask(
+        id: 't2',
+        title: 'Someday: learn guitar',
+        date: null,
+        createdAt: DateTime(2026, 12, 17, 9),
+      );
+      final text = BackupCodec.encode(
+        BackupData(
+          habits: const [],
+          progress: const [],
+          tasks: [task, undated],
+        ),
+      );
+
+      final result = BackupCodec.decode(text);
+
+      expect(result.tasks.length, 2);
+      expect(result.tasks[0].isUndated, false);
+      expect(result.tasks[1].isUndated, true);
+      expect(result.tasks[1].title, 'Someday: learn guitar');
+    });
+
+    test('writes an undated task with a null date', () {
+      final undated = DailyTask(
+        id: 't2',
+        title: 'Someday',
+        date: null,
+        createdAt: DateTime(2026, 12, 17),
+      );
+      final root = jsonDecode(
+        BackupCodec.encode(
+          BackupData(habits: const [], progress: const [], tasks: [undated]),
+        ),
+      ) as Map<String, dynamic>;
+
+      expect((root['tasks'] as List).single['date'], null);
+    });
+
+    test('still restores a version 1 backup', () {
+      final root = parsed()..['version'] = 1;
+
+      final result = BackupCodec.decode(jsonEncode(root));
+
+      expect(result.habits.length, 2);
+      expect(result.tasks.single.date, DateTime(2026, 12, 18));
     });
   });
 }
