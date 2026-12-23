@@ -201,7 +201,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(source.deleted, ['work']);
-      expect(find.text('Work'), findsNothing);
+      expect(find.byTooltip('Delete tag'), findsNothing);
+      expect(find.text('No tags yet'), findsOneWidget);
+      // The name is free again, so it is offered as a suggestion.
+      expect(find.widgetWithText(ActionChip, 'Work'), findsOneWidget);
     });
 
     testWidgets('deleting an unused tag does not mention tasks', (
