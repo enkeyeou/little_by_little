@@ -32,16 +32,20 @@ class DailyTaskList extends StatelessWidget {
       children: [
         if (activeTasks.isNotEmpty) ...[
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Your tasks',
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
+              const Expanded(
+                child: Text(
+                  'Your tasks',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Text(
                 '${activeTasks.length} remaining',
                 style: const TextStyle(

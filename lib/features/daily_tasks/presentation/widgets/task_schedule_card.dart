@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../domain/models/daily_task.dart';
 import 'confirm_delete_task.dart';
+import 'tag_chip.dart';
 
 /// A task with quick ways to put it on a day: a button that moves it to today
 /// and one that opens a date picker. Used by the overdue Backlog (to
@@ -123,6 +124,7 @@ class TaskScheduleCard extends StatelessWidget {
                             ),
                           ),
                         ],
+                        TagChipList(tagIds: task.tagIds),
                         if (statusLabel != null) ...[
                           const SizedBox(height: 6),
                           Text(

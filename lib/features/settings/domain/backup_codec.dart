@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../daily_tasks/domain/models/daily_task.dart';
+import '../../daily_tasks/domain/models/tag.dart';
 import '../../habits/domain/models/habit.dart';
 import '../../habits/domain/models/habit_progress.dart';
 
@@ -9,11 +10,13 @@ class BackupData {
   final List<Habit> habits;
   final List<HabitProgress> progress;
   final List<DailyTask> tasks;
+  final List<Tag> tags;
 
   const BackupData({
     required this.habits,
     required this.progress,
     required this.tasks,
+    this.tags = const [],
   });
 }
 
@@ -34,9 +37,11 @@ class BackupFormatException implements Exception {
 class BackupCodec {
   static const String appId = 'little_by_little';
 
-  /// Version 2: a task's date may be null (undated tasks). Version 1 backups
-  /// still restore, since every task in them has a date.
-  static const int currentVersion = 2;
+  /// Version 2: a task's date may be null (undated tasks).
+  /// Version 3: adds tags, and each task lists its tag ids.
+  ///
+  /// Older backups still restore: they simply have no tags.
+  static const int currentVersion = 3;
 
   static const String notABackupMessage =
       "That doesn't look like a Little by Little backup.";
@@ -51,7 +56,8 @@ class BackupCodec {
       'exported_at': (exportedAt ?? DateTime.now()).toIso8601String(),
       'habits': [for (final habit in data.habits) habit.toMap()],
       'progress': [for (final item in data.progress) item.toMap()],
-      'tasks': [for (final task in data.tasks) task.toMap()],
+      'tasks': [for (final task in data.tasks) task.toBackupMap()],
+      'tags': [for (final tag in data.tags) tag.toMap()],
     });
   }
 
@@ -82,16 +88,26 @@ class BackupCodec {
     final habits = _readList(root, 'habits', Habit.fromMap);
     final progress = _readList(root, 'progress', HabitProgress.fromMap);
     final tasks = _readList(root, 'tasks', DailyTask.fromMap);
+    // Backups from before tags existed have no "tags" list.
+    final tags = root.containsKey('tags')
+        ? _readList(root, 'tags', Tag.fromMap)
+        : <Tag>[];
 
     // A log for a habit that isn't in the backup would be an orphan.
     final habitIds = {for (final habit in habits) habit.id};
+    // So would a task pointing at a tag that isn't in the backup.
+    final tagIds = {for (final tag in tags) tag.id};
 
     return BackupData(
       habits: habits,
       progress: progress
           .where((item) => habitIds.contains(item.habitId))
           .toList(),
-      tasks: tasks,
+      tasks: [
+        for (final task in tasks)
+          task.copyWith(tagIds: task.tagIds.where(tagIds.contains).toList()),
+      ],
+      tags: tags,
     );
   }
 

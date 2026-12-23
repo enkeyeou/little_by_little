@@ -10,6 +10,10 @@ class DailyTask {
   final bool isPinned;
   final DateTime createdAt;
 
+  /// Ids of the tags on this task. They live in their own table, so [toMap]
+  /// leaves them out; use [toBackupMap] when they should travel with the task.
+  final List<String> tagIds;
+
   const DailyTask({
     required this.id,
     required this.title,
@@ -18,6 +22,7 @@ class DailyTask {
     this.isCompleted = false,
     this.isPinned = false,
     required this.createdAt,
+    this.tagIds = const [],
   });
 
   bool get isUndated => date == null;
@@ -41,6 +46,9 @@ class DailyTask {
     };
   }
 
+  /// Like [toMap], plus the task's tag ids, for backups.
+  Map<String, dynamic> toBackupMap() => {...toMap(), 'tag_ids': tagIds};
+
   factory DailyTask.fromMap(Map<String, dynamic> map) {
     final rawDate = map['date'] as String?;
 
@@ -52,6 +60,11 @@ class DailyTask {
       isCompleted: (map['is_completed'] as int) == 1,
       isPinned: (map['is_pinned'] as int? ?? 0) == 1,
       createdAt: DateTime.parse(map['created_at'] as String),
+      tagIds: [
+        // Only present in backups; database rows keep tags in their own table.
+        if (map['tag_ids'] is List)
+          for (final id in map['tag_ids'] as List) id as String,
+      ],
     );
   }
 
@@ -66,6 +79,7 @@ class DailyTask {
     bool clearDate = false,
     bool? isCompleted,
     bool? isPinned,
+    List<String>? tagIds,
   }) {
     return DailyTask(
       id: id,
@@ -75,6 +89,7 @@ class DailyTask {
       isCompleted: isCompleted ?? this.isCompleted,
       isPinned: isPinned ?? this.isPinned,
       createdAt: createdAt,
+      tagIds: tagIds ?? this.tagIds,
     );
   }
 }

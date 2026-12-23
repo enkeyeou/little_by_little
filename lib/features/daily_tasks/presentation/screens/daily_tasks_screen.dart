@@ -2,11 +2,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../domain/models/daily_task.dart';
+import '../../domain/models/tag.dart';
 import '../../domain/overdue_tasks.dart';
+import '../../domain/task_filters.dart';
 import '../../domain/task_sections.dart';
 import '../widgets/daily_task_calendar.dart';
 import '../widgets/daily_task_list.dart';
 import '../widgets/overdue_tasks_section.dart';
+import '../widgets/tag_filter_bar.dart';
+import '../widgets/tags_scope.dart';
 import '../widgets/task_list_view.dart';
 import '../widgets/undated_tasks_section.dart';
 
@@ -22,6 +26,12 @@ class DailyTasksScreen extends StatefulWidget {
   final ValueChanged<DailyTask> onTaskTapped;
   final ValueChanged<String>? onTaskDeleted;
 
+  /// Every tag. The tag filter shows once there is at least one.
+  final List<Tag> tags;
+
+  /// Opens tag management. When null, the filter has no manage button.
+  final VoidCallback? onManageTags;
+
   const DailyTasksScreen({
     super.key,
     required this.tasks,
@@ -31,6 +41,8 @@ class DailyTasksScreen extends StatefulWidget {
     required this.onTaskUpdated,
     required this.onTaskTapped,
     this.onTaskDeleted,
+    this.tags = const [],
+    this.onManageTags,
   });
 
   @override
@@ -41,6 +53,17 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
   final ScrollController _taskScrollController = ScrollController();
 
   DailyTasksView _view = DailyTasksView.calendar;
+
+  /// Tags the list is filtered by. Empty means no filter.
+  final Set<String> _filterTagIds = {};
+
+  void _toggleFilterTag(String id) {
+    setState(() {
+      if (!_filterTagIds.remove(id)) _filterTagIds.add(id);
+    });
+  }
+
+  void _clearFilter() => setState(_filterTagIds.clear);
 
   @override
   void dispose() {
@@ -87,6 +110,8 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
 
   Widget _buildCalendarView(
     DateTime today,
+    List<DailyTask> dayTasks,
+    List<DailyTask> allTasks,
     List<DailyTask> overdue,
     List<DailyTask> undated,
   ) {
@@ -94,13 +119,13 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         DailyTaskCalendar(
-          allTasks: widget.allTasks,
+          allTasks: allTasks,
           selectedDate: widget.selectedDate,
           onDateChanged: widget.onDateChanged,
         ),
         const SizedBox(height: 24),
         DailyTaskList(
-          tasks: widget.tasks,
+          tasks: dayTasks,
           onTaskUpdated: widget.onTaskUpdated,
           onTaskTapped: widget.onTaskTapped,
         ),
@@ -122,9 +147,9 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
     );
   }
 
-  Widget _buildListView(DateTime today) {
+  Widget _buildListView(DateTime today, List<DailyTask> allTasks) {
     return TaskListView(
-      allTasks: widget.allTasks,
+      allTasks: allTasks,
       today: today,
       onTaskUpdated: widget.onTaskUpdated,
       onTaskTapped: widget.onTaskTapped,
@@ -136,52 +161,80 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
   Widget build(BuildContext context) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final overdue = overdueTasks(widget.allTasks, today: today);
-    final undated = undatedTasks(widget.allTasks);
+
+    // Ignore filter tags that no longer exist (for example after deleting one).
+    final activeFilter = {
+      for (final tag in widget.tags)
+        if (_filterTagIds.contains(tag.id)) tag.id,
+    };
+    final dayTasks = filterTasksByTags(widget.tasks, activeFilter);
+    final allTasks = filterTasksByTags(widget.allTasks, activeFilter);
+
+    final overdue = overdueTasks(allTasks, today: today);
+    final undated = undatedTasks(allTasks);
 
     final switchDuration = MediaQuery.of(context).disableAnimations
         ? Duration.zero
         : const Duration(milliseconds: 250);
 
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: SingleChildScrollView(
-          controller: _taskScrollController,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Daily Tasks',
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'One step at a time. One task at a time.',
-                style: TextStyle(color: AppColors.textSecondary),
-              ),
-              const SizedBox(height: 20),
-              _buildViewToggle(),
-              const SizedBox(height: 20),
-              // Full width, so the cross-fade keeps both views the same width.
-              SizedBox(
-                width: double.infinity,
-                child: AnimatedSwitcher(
-                  duration: switchDuration,
-                  layoutBuilder: (current, previous) => Stack(
-                    alignment: Alignment.topCenter,
-                    fit: StackFit.passthrough,
-                    children: [...previous, ?current],
+    return TagsScope(
+      tagsById: {for (final tag in widget.tags) tag.id: tag},
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: SingleChildScrollView(
+            controller: _taskScrollController,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Daily Tasks',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'One step at a time. One task at a time.',
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: 20),
+                _buildViewToggle(),
+                if (widget.tags.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  TagFilterBar(
+                    tags: widget.tags,
+                    selectedIds: activeFilter,
+                    onToggle: _toggleFilterTag,
+                    onClear: _clearFilter,
+                    onManage: widget.onManageTags,
                   ),
-                  child: KeyedSubtree(
-                    key: ValueKey(_view),
-                    child: _view == DailyTasksView.calendar
-                        ? _buildCalendarView(today, overdue, undated)
-                        : _buildListView(today),
+                ],
+                const SizedBox(height: 20),
+                // Full width, so the cross-fade keeps both views the same width.
+                SizedBox(
+                  width: double.infinity,
+                  child: AnimatedSwitcher(
+                    duration: switchDuration,
+                    layoutBuilder: (current, previous) => Stack(
+                      alignment: Alignment.topCenter,
+                      fit: StackFit.passthrough,
+                      children: [...previous, ?current],
+                    ),
+                    child: KeyedSubtree(
+                      key: ValueKey(_view),
+                      child: _view == DailyTasksView.calendar
+                          ? _buildCalendarView(
+                              today,
+                              dayTasks,
+                              allTasks,
+                              overdue,
+                              undated,
+                            )
+                          : _buildListView(today, allTasks),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

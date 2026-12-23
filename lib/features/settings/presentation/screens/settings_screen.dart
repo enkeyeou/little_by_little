@@ -12,7 +12,15 @@ class SettingsScreen extends StatefulWidget {
   /// Swap in a fake for tests; defaults to the real database-backed service.
   final BackupService? backupService;
 
-  const SettingsScreen({super.key, this.onDataRestored, this.backupService});
+  /// Opens tag management. When null, the Tags card is hidden.
+  final VoidCallback? onManageTags;
+
+  const SettingsScreen({
+    super.key,
+    this.onDataRestored,
+    this.backupService,
+    this.onManageTags,
+  });
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -25,10 +33,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
   static String _plural(int count, String singular, String plural) =>
       '$count ${count == 1 ? singular : plural}';
 
-  static String _describe(BackupData data) =>
-      '${_plural(data.habits.length, 'habit', 'habits')}, '
-      '${_plural(data.progress.length, 'daily log', 'daily logs')} and '
-      '${_plural(data.tasks.length, 'task', 'tasks')}';
+  static String _describe(BackupData data) {
+    final parts = [
+      _plural(data.habits.length, 'habit', 'habits'),
+      _plural(data.progress.length, 'daily log', 'daily logs'),
+      _plural(data.tasks.length, 'task', 'tasks'),
+      if (data.tags.isNotEmpty) _plural(data.tags.length, 'tag', 'tags'),
+    ];
+    return '${parts.sublist(0, parts.length - 1).join(', ')} and ${parts.last}';
+  }
 
   void _showMessage(String message) {
     if (!mounted) return;
@@ -140,6 +153,44 @@ class _SettingsScreenState extends State<SettingsScreen> {
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 24),
+            if (widget.onManageTags != null) ...[
+              _card(
+                children: [
+                  const Text(
+                    'Tags',
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Create, rename and recolor the tags you use to organise '
+                    'your daily tasks.',
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 13,
+                      height: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: widget.onManageTags,
+                      icon: const Icon(Icons.sell_outlined, size: 18),
+                      label: const Text('Manage tags'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.primary,
+                        side: const BorderSide(color: AppColors.border),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+            ],
             _card(
               children: [
                 const Text(

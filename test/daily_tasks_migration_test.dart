@@ -95,6 +95,8 @@ void main() {
 
     test('lets tasks be saved, loaded and updated without a date', () async {
       await migrateDailyTasksToNullableDate(db);
+      // Tasks now load their tags too, so the tag tables must exist.
+      await createTagTables(db);
       final dataSource = DailyTaskLocalDataSource(
         appDatabase: AppDatabase.forTesting(db),
       );
@@ -157,7 +159,7 @@ void main() {
       if (dir.existsSync()) dir.deleteSync(recursive: true);
     });
 
-    test('version 5 data survives the upgrade to version 6', () async {
+    test('version 5 data survives the upgrade to the latest version', () async {
       // An install made before undated tasks existed.
       final oldDb = await databaseFactory.openDatabase(
         path,
@@ -175,9 +177,10 @@ void main() {
       final newDb = await databaseFactory.openDatabase(
         path,
         options: OpenDatabaseOptions(
-          version: 6,
+          version: 7,
           onUpgrade: (db, oldVersion, newVersion) async {
             if (oldVersion < 6) await migrateDailyTasksToNullableDate(db);
+            if (oldVersion < 7) await createTagTables(db);
           },
         ),
       );

@@ -31,7 +31,7 @@ class AppDatabase {
 
     return await openDatabase(
       path,
-      version: 6,
+      version: 7,
       onCreate: _createDatabase,
       onUpgrade: _upgradeDatabase,
     );
@@ -60,6 +60,7 @@ class AppDatabase {
 
     await _createHabitLogsTable(db);
     await _createDailyTasksTable(db);
+    await createTagTables(db);
   }
 
   Future<void> _upgradeDatabase(
@@ -109,6 +110,9 @@ class AppDatabase {
     }
     if (oldVersion < 6) {
       await migrateDailyTasksToNullableDate(db);
+    }
+    if (oldVersion < 7) {
+      await createTagTables(db);
     }
   }
 
@@ -167,4 +171,33 @@ Future<void> migrateDailyTasksToNullableDate(Database db) async {
 
   await db.execute('DROP TABLE daily_tasks');
   await db.execute('ALTER TABLE daily_tasks_new RENAME TO daily_tasks');
+}
+
+/// Schema version 7: customizable tags.
+///
+/// `tags` is generic (a name and a color), so other things, such as habits,
+/// can use tags later through their own link table. `task_tags` links tasks to
+/// tags. Foreign keys are not enabled in this database, so deleting a tag or
+/// task also deletes its links in code (see the data sources).
+Future<void> createTagTables(Database db) async {
+  await db.execute('''
+    CREATE TABLE IF NOT EXISTS tags (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      color_value INTEGER NOT NULL,
+      created_at TEXT NOT NULL
+    )
+  ''');
+
+  await db.execute('''
+    CREATE TABLE IF NOT EXISTS task_tags (
+      task_id TEXT NOT NULL,
+      tag_id TEXT NOT NULL,
+      PRIMARY KEY (task_id, tag_id)
+    )
+  ''');
+
+  await db.execute(
+    'CREATE INDEX IF NOT EXISTS idx_task_tags_tag_id ON task_tags (tag_id)',
+  );
 }

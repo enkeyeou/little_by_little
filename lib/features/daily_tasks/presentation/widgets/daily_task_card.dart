@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../domain/models/daily_task.dart';
 import 'confirm_delete_task.dart';
+import 'tag_chip.dart';
 
 /// One task: a completion circle, title and description, a pin, and (when
 /// [onTaskDeleted] is given) a delete button that asks first.
@@ -92,6 +93,7 @@ class DailyTaskCard extends StatelessWidget {
                         ),
                       ),
                     ],
+                    TagChipList(tagIds: task.tagIds),
                   ],
                 ),
               ),
