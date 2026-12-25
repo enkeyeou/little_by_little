@@ -58,6 +58,7 @@ void main() {
           onCreate: (db, version) async {
             await db.execute(_tasksTable);
             await createTagTables(db);
+            await addSortOrderColumns(db);
           },
         ),
       );
@@ -223,9 +224,10 @@ void main() {
       final newDb = await databaseFactory.openDatabase(
         path,
         options: OpenDatabaseOptions(
-          version: 7,
+          version: 8,
           onUpgrade: (db, oldVersion, newVersion) async {
             if (oldVersion < 7) await createTagTables(db);
+            if (oldVersion < 8) await addSortOrderColumns(db);
           },
         ),
       );

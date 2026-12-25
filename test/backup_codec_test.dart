@@ -90,7 +90,7 @@ void main() {
     test('writes the app id, version and export time', () {
       final root = parsed();
       expect(root['app'], 'little_by_little');
-      expect(root['version'], 3);
+      expect(root['version'], 4);
       expect(root['exported_at'], DateTime(2026, 12, 18, 10).toIso8601String());
     });
 
@@ -126,7 +126,7 @@ void main() {
     });
 
     test('rejects a backup from a newer version', () {
-      final root = parsed()..['version'] = 4;
+      final root = parsed()..['version'] = 5;
       expect(failureFor(jsonEncode(root)), BackupCodec.newerVersionMessage);
     });
 

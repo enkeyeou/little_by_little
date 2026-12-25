@@ -62,6 +62,22 @@ class DailyTaskLocalDataSource {
     });
   }
 
+  /// Stores the position of each task, without touching anything else.
+  Future<void> saveOrder(List<String> ids) async {
+    final db = await _appDatabase.database;
+
+    await db.transaction((txn) async {
+      for (var i = 0; i < ids.length; i++) {
+        await txn.update(
+          'daily_tasks',
+          {'sort_order': i},
+          where: 'id = ?',
+          whereArgs: [ids[i]],
+        );
+      }
+    });
+  }
+
   Future<void> deleteTask(String id) async {
     final db = await _appDatabase.database;
 

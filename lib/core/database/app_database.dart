@@ -31,7 +31,7 @@ class AppDatabase {
 
     return await openDatabase(
       path,
-      version: 7,
+      version: 8,
       onCreate: _createDatabase,
       onUpgrade: _upgradeDatabase,
     );
@@ -61,6 +61,7 @@ class AppDatabase {
     await _createHabitLogsTable(db);
     await _createDailyTasksTable(db);
     await createTagTables(db);
+    await addSortOrderColumns(db);
   }
 
   Future<void> _upgradeDatabase(
@@ -113,6 +114,9 @@ class AppDatabase {
     }
     if (oldVersion < 7) {
       await createTagTables(db);
+    }
+    if (oldVersion < 8) {
+      await addSortOrderColumns(db);
     }
   }
 
@@ -200,4 +204,19 @@ Future<void> createTagTables(Database db) async {
   await db.execute(
     'CREATE INDEX IF NOT EXISTS idx_task_tags_tag_id ON task_tags (tag_id)',
   );
+}
+
+/// Schema version 8: a custom order for habits and tasks.
+///
+/// The column is left empty for existing rows, which keep their old order until
+/// something is dragged. Tables that already have it, or don't exist, are
+/// skipped, so running this twice is harmless.
+Future<void> addSortOrderColumns(Database db) async {
+  for (final table in ['habits', 'daily_tasks']) {
+    final columns = await db.rawQuery('PRAGMA table_info($table)');
+    if (columns.isEmpty) continue;
+    if (columns.any((column) => column['name'] == 'sort_order')) continue;
+
+    await db.execute('ALTER TABLE $table ADD COLUMN sort_order INTEGER');
+  }
 }
