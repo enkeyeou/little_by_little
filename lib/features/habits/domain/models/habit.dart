@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'dart:convert';
+
 import 'habit_icon.dart';
 
 enum TrackingType { completion, counter }
@@ -29,6 +31,9 @@ class Habit {
 
   final DateTime createdAt;
 
+  /// Position in the habit list, or null if never reordered.
+  final int? sortOrder;
+
   const Habit({
     required this.id,
     required this.name,
@@ -45,7 +50,12 @@ class Habit {
     this.everyNDays = 2,
     this.weeklyTarget = 3,
     required this.createdAt,
+    this.sortOrder,
   });
+
+  /// Returns a copy at a new position in the habit list.
+  Habit withSortOrder(int sortOrder) =>
+      Habit.fromMap({...toMap(), 'sort_order': sortOrder});
 
   bool isScheduledFor(DateTime date) {
     switch (scheduleType) {
@@ -93,6 +103,7 @@ class Habit {
       'every_n_days': everyNDays,
       'weekly_target': weeklyTarget,
       'created_at': createdAt.toIso8601String(),
+      'sort_order': sortOrder,
     };
   }
 
@@ -124,6 +135,7 @@ class Habit {
       everyNDays: map['every_n_days'] as int,
       weeklyTarget: map['weekly_target'] as int,
       createdAt: DateTime.parse(map['created_at'] as String),
+      sortOrder: map['sort_order'] as int?,
     );
   }
 }

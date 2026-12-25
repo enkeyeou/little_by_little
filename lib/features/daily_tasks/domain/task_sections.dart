@@ -1,5 +1,6 @@
 import '../../../core/utils/day_labels.dart';
 import 'models/daily_task.dart';
+import 'task_order.dart';
 
 DateTime _dateOnly(DateTime date) => DateTime(date.year, date.month, date.day);
 
@@ -34,11 +35,10 @@ String describeTaskDay(DateTime date, {required DateTime today}) {
   return describeDay(date, today: today);
 }
 
-/// Active tasks first (pinned first, then oldest first), then completed ones.
+/// Active tasks first, then completed ones, each in [compareTasks] order.
 int _compareWithinDay(DailyTask a, DailyTask b) {
   if (a.isCompleted != b.isCompleted) return a.isCompleted ? 1 : -1;
-  if (a.isPinned != b.isPinned) return a.isPinned ? -1 : 1;
-  return a.createdAt.compareTo(b.createdAt);
+  return compareTasks(a, b);
 }
 
 /// Groups dated tasks into the List View's sections.

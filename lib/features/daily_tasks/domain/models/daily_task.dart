@@ -10,6 +10,9 @@ class DailyTask {
   final bool isPinned;
   final DateTime createdAt;
 
+  /// Position among the tasks of the same day, or null if never reordered.
+  final int? sortOrder;
+
   /// Ids of the tags on this task. They live in their own table, so [toMap]
   /// leaves them out; use [toBackupMap] when they should travel with the task.
   final List<String> tagIds;
@@ -23,9 +26,16 @@ class DailyTask {
     this.isPinned = false,
     required this.createdAt,
     this.tagIds = const [],
+    this.sortOrder,
   });
 
   bool get isUndated => date == null;
+
+  /// Whether [a] and [b] are the same calendar day, or both null.
+  static bool isSameDay(DateTime? a, DateTime? b) {
+    if (a == null || b == null) return a == b;
+    return a.year == b.year && a.month == b.month && a.day == b.day;
+  }
 
   static String _formatDate(DateTime date) {
     return '${date.year.toString().padLeft(4, '0')}-'
@@ -43,6 +53,7 @@ class DailyTask {
       'is_completed': isCompleted ? 1 : 0,
       'is_pinned': isPinned ? 1 : 0,
       'created_at': createdAt.toIso8601String(),
+      'sort_order': sortOrder,
     };
   }
 
@@ -60,6 +71,7 @@ class DailyTask {
       isCompleted: (map['is_completed'] as int) == 1,
       isPinned: (map['is_pinned'] as int? ?? 0) == 1,
       createdAt: DateTime.parse(map['created_at'] as String),
+      sortOrder: map['sort_order'] as int?,
       tagIds: [
         // Only present in backups; database rows keep tags in their own table.
         if (map['tag_ids'] is List)
@@ -72,6 +84,9 @@ class DailyTask {
   ///
   /// Pass [clearDate] to make the task undated; a null [date] alone means
   /// "keep the current date".
+  ///
+  /// Moving a task to another day drops its [sortOrder], so it joins the end of
+  /// that day's list.
   DailyTask copyWith({
     String? title,
     String? description,
@@ -80,16 +95,21 @@ class DailyTask {
     bool? isCompleted,
     bool? isPinned,
     List<String>? tagIds,
+    int? sortOrder,
   }) {
+    final newDate = clearDate ? null : (date ?? this.date);
+
     return DailyTask(
       id: id,
       title: title ?? this.title,
       description: description ?? this.description,
-      date: clearDate ? null : (date ?? this.date),
+      date: newDate,
       isCompleted: isCompleted ?? this.isCompleted,
       isPinned: isPinned ?? this.isPinned,
       createdAt: createdAt,
       tagIds: tagIds ?? this.tagIds,
+      sortOrder:
+          sortOrder ?? (isSameDay(newDate, this.date) ? this.sortOrder : null),
     );
   }
 }

@@ -21,6 +21,9 @@ class HomeHabitTile extends StatelessWidget {
   final VoidCallback onIncrement;
   final VoidCallback onDecrement;
 
+  /// Shown at the end of the row when the habit can be dragged.
+  final Widget? dragHandle;
+
   const HomeHabitTile({
     super.key,
     required this.habit,
@@ -32,6 +35,7 @@ class HomeHabitTile extends StatelessWidget {
     required this.onToggle,
     required this.onIncrement,
     required this.onDecrement,
+    this.dragHandle,
   });
 
   @override
@@ -71,6 +75,7 @@ class HomeHabitTile extends StatelessWidget {
                   _buildCounter(duration)
                 else
                   _buildCheck(duration),
+                ?dragHandle,
               ],
             ),
           ),

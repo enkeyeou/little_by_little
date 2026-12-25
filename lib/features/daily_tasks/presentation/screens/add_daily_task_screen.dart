@@ -129,6 +129,14 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
       isCompleted: widget.task?.isCompleted ?? false,
       isPinned: widget.task?.isPinned ?? false,
       createdAt: widget.task?.createdAt ?? now,
+      // Keep the position unless the task moved to another day.
+      sortOrder:
+          DailyTask.isSameDay(
+            widget.task?.date,
+            _hasDate ? _selectedDate : null,
+          )
+          ? widget.task?.sortOrder
+          : null,
       tagIds: [
         for (final tag in _tags)
           if (_selectedTagIds.contains(tag.id)) tag.id,

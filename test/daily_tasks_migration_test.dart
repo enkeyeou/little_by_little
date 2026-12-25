@@ -97,6 +97,7 @@ void main() {
       await migrateDailyTasksToNullableDate(db);
       // Tasks now load their tags too, so the tag tables must exist.
       await createTagTables(db);
+      await addSortOrderColumns(db);
       final dataSource = DailyTaskLocalDataSource(
         appDatabase: AppDatabase.forTesting(db),
       );

@@ -5,11 +5,7 @@ class HabitIcon {
   final IconData icon;
   final String label;
 
-  const HabitIcon({
-    required this.key,
-    required this.icon,
-    required this.label,
-  });
+  const HabitIcon({required this.key, required this.icon, required this.label});
 }
 
 class HabitIconCatalog {
@@ -18,7 +14,11 @@ class HabitIconCatalog {
     HabitIcon(key: 'book', icon: Icons.menu_book, label: 'Reading'),
     HabitIcon(key: 'water', icon: Icons.water_drop, label: 'Water'),
     HabitIcon(key: 'running', icon: Icons.directions_run, label: 'Running'),
-    HabitIcon(key: 'meditation', icon: Icons.self_improvement, label: 'Meditation'),
+    HabitIcon(
+      key: 'meditation',
+      icon: Icons.self_improvement,
+      label: 'Meditation',
+    ),
     HabitIcon(key: 'fitness', icon: Icons.fitness_center, label: 'Fitness'),
     HabitIcon(key: 'art', icon: Icons.palette, label: 'Art'),
     HabitIcon(key: 'sleep', icon: Icons.bedtime, label: 'Sleep'),

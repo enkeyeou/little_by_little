@@ -4,7 +4,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../domain/models/daily_task.dart';
 import '../../domain/task_sections.dart';
 import 'collapsible_task_section.dart';
-import 'daily_task_card.dart';
+import 'reorderable_task_cards.dart';
 import 'undated_tasks_section.dart';
 
 /// The List View. From top to bottom:
@@ -18,6 +18,9 @@ class TaskListView extends StatefulWidget {
   final ValueChanged<DailyTask> onTaskTapped;
   final ValueChanged<String>? onTaskDeleted;
 
+  /// Called with one day's dragged tasks in their new order.
+  final ValueChanged<List<DailyTask>>? onReorder;
+
   const TaskListView({
     super.key,
     required this.allTasks,
@@ -25,6 +28,7 @@ class TaskListView extends StatefulWidget {
     required this.onTaskUpdated,
     required this.onTaskTapped,
     this.onTaskDeleted,
+    this.onReorder,
   });
 
   @override
@@ -40,19 +44,12 @@ class _TaskListViewState extends State<TaskListView> {
       remaining == 0 ? 'All done' : '$remaining unfinished';
 
   Widget _cards(List<DailyTask> tasks) {
-    return Column(
-      children: [
-        for (final task in tasks)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: DailyTaskCard(
-              task: task,
-              onTaskUpdated: widget.onTaskUpdated,
-              onTaskTapped: widget.onTaskTapped,
-              onTaskDeleted: widget.onTaskDeleted,
-            ),
-          ),
-      ],
+    return ReorderableTaskCards(
+      tasks: tasks,
+      onTaskUpdated: widget.onTaskUpdated,
+      onTaskTapped: widget.onTaskTapped,
+      onTaskDeleted: widget.onTaskDeleted,
+      onReorder: widget.onReorder,
     );
   }
 
@@ -62,6 +59,7 @@ class _TaskListViewState extends State<TaskListView> {
       onTaskUpdated: widget.onTaskUpdated,
       onTaskTapped: widget.onTaskTapped,
       onTaskDeleted: widget.onTaskDeleted,
+      onReorder: widget.onReorder,
     );
   }
 
@@ -166,12 +164,14 @@ class _SectionBlock extends StatelessWidget {
   final ValueChanged<DailyTask> onTaskUpdated;
   final ValueChanged<DailyTask> onTaskTapped;
   final ValueChanged<String>? onTaskDeleted;
+  final ValueChanged<List<DailyTask>>? onReorder;
 
   const _SectionBlock({
     required this.section,
     required this.onTaskUpdated,
     required this.onTaskTapped,
     required this.onTaskDeleted,
+    required this.onReorder,
   });
 
   @override
@@ -225,16 +225,13 @@ class _SectionBlock extends StatelessWidget {
               ],
             ),
           ),
-          for (final task in section.tasks)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: DailyTaskCard(
-                task: task,
-                onTaskUpdated: onTaskUpdated,
-                onTaskTapped: onTaskTapped,
-                onTaskDeleted: onTaskDeleted,
-              ),
-            ),
+          ReorderableTaskCards(
+            tasks: section.tasks,
+            onTaskUpdated: onTaskUpdated,
+            onTaskTapped: onTaskTapped,
+            onTaskDeleted: onTaskDeleted,
+            onReorder: onReorder,
+          ),
         ],
       ),
     );

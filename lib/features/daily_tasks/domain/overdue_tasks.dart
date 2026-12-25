@@ -1,5 +1,6 @@
 import '../../../core/utils/day_labels.dart';
 import 'models/daily_task.dart';
+import 'task_order.dart';
 
 DateTime _dateOnly(DateTime date) => DateTime(date.year, date.month, date.day);
 
@@ -7,7 +8,7 @@ DateTime _dateOnly(DateTime date) => DateTime(date.year, date.month, date.day);
 ///
 /// Completed tasks, undated tasks, tasks for today, and tasks for future days
 /// are left out.
-/// Tasks on the same day are ordered pinned first, then by creation time.
+/// Tasks on the same day follow [compareTasks].
 List<DailyTask> overdueTasks(
   Iterable<DailyTask> tasks, {
   required DateTime today,
@@ -23,8 +24,7 @@ List<DailyTask> overdueTasks(
   overdue.sort((a, b) {
     final byDate = _dateOnly(a.date!).compareTo(_dateOnly(b.date!));
     if (byDate != 0) return byDate;
-    if (a.isPinned != b.isPinned) return a.isPinned ? -1 : 1;
-    return a.createdAt.compareTo(b.createdAt);
+    return compareTasks(a, b);
   });
 
   return overdue;

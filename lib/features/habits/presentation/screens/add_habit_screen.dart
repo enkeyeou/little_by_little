@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../../app/theme/app_colors.dart';
 import '../../domain/models/habit.dart';
 import '../widgets/habit_schedule_fields.dart';
@@ -500,6 +501,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
                     everyNDays: _everyNDays,
                     weeklyTarget: _weeklyTarget,
                     createdAt: existingHabit?.createdAt ?? DateTime.now(),
+                    sortOrder: existingHabit?.sortOrder,
                   );
 
                   Navigator.pop(context, habit);

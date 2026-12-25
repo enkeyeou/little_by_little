@@ -71,9 +71,8 @@ class _HabitDetailsScreenState extends State<HabitDetailsScreen> {
 
     if (!mounted) return;
 
-    final formattedDate = MaterialLocalizations.of(
-      context,
-    ).formatFullDate(date);
+    final formattedDate = MaterialLocalizations.of(context)
+        .formatFullDate(date);
 
     final normalizedDate = _dateOnly(date);
 
