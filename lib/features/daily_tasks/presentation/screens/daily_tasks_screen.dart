@@ -5,6 +5,7 @@ import '../../domain/models/daily_task.dart';
 import '../../domain/models/tag.dart';
 import '../../domain/overdue_tasks.dart';
 import '../../domain/task_filters.dart';
+import '../../domain/task_order.dart';
 import '../../domain/task_sections.dart';
 import '../widgets/daily_task_calendar.dart';
 import '../widgets/daily_task_list.dart';
@@ -32,6 +33,10 @@ class DailyTasksScreen extends StatefulWidget {
   /// Opens tag management. When null, the filter has no manage button.
   final VoidCallback? onManageTags;
 
+  /// Called with every task of a day, renumbered after a drag. When null,
+  /// tasks can't be reordered.
+  final ValueChanged<List<DailyTask>>? onTasksReordered;
+
   const DailyTasksScreen({
     super.key,
     required this.tasks,
@@ -43,6 +48,7 @@ class DailyTasksScreen extends StatefulWidget {
     this.onTaskDeleted,
     this.tags = const [],
     this.onManageTags,
+    this.onTasksReordered,
   });
 
   @override
@@ -64,6 +70,14 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
   }
 
   void _clearFilter() => setState(_filterTagIds.clear);
+
+  ValueChanged<List<DailyTask>>? get _onReorder {
+    final onTasksReordered = widget.onTasksReordered;
+    if (onTasksReordered == null) return null;
+
+    // Unfiltered, so tasks hidden by the tag filter keep their places.
+    return (moved) => onTasksReordered(reorderDay(widget.allTasks, moved));
+  }
 
   @override
   void dispose() {
@@ -128,6 +142,7 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
           tasks: dayTasks,
           onTaskUpdated: widget.onTaskUpdated,
           onTaskTapped: widget.onTaskTapped,
+          onReorder: _onReorder,
         ),
         if (overdue.isNotEmpty) ...[
           const SizedBox(height: 16),
@@ -154,6 +169,7 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
       onTaskUpdated: widget.onTaskUpdated,
       onTaskTapped: widget.onTaskTapped,
       onTaskDeleted: widget.onTaskDeleted,
+      onReorder: _onReorder,
     );
   }
 

@@ -1,3 +1,5 @@
+import 'package:flutter/gestures.dart' show DragStartBehavior;
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
@@ -7,7 +9,9 @@ import '../../../habits/data/datasources/habit_progress_local_data_source.dart';
 import '../../../habits/domain/models/habit_progress.dart';
 import '../../../../core/utils/calendar_dates.dart';
 import '../../../../core/utils/greeting.dart';
+import '../../../../core/utils/ordering.dart';
 import '../../../../core/utils/streak_math.dart';
+import '../../../../core/widgets/drag_handle.dart';
 import '../../../habits/presentation/screens/habit_details_screen.dart';
 import '../widgets/completed_habits_header.dart';
 import '../widgets/home_habit_tile.dart';
@@ -20,6 +24,10 @@ class HomeScreen extends StatefulWidget {
   final Future<bool> Function(String id)? onHabitDeleted;
   final VoidCallback? onAddHabit;
 
+  /// Called with every habit in its new order after a drag. When null, habits
+  /// can't be reordered.
+  final ValueChanged<List<Habit>>? onHabitsReordered;
+
   /// Swap in a fake for tests; defaults to the real database-backed source.
   final HabitProgressLocalDataSource? progressDataSource;
 
@@ -30,6 +38,7 @@ class HomeScreen extends StatefulWidget {
     this.onHabitDeleted,
     this.onAddHabit,
     this.progressDataSource,
+    this.onHabitsReordered,
   });
 
   @override
@@ -50,6 +59,11 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Whether the Completed section is open. It starts collapsed.
   bool _completedExpanded = false;
   late String _habitConfigurationSignature;
+
+  /// The habit being dragged, where it is, and the order it would drop into.
+  String? _draggedId;
+  double _draggedTop = 0;
+  List<String> _draggedOrder = [];
 
   @override
   void initState() {
@@ -270,6 +284,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   static const double _tileGap = 12;
+  static const double _tileStride = HomeHabitTile.height + _tileGap;
   static const double _completedHeaderHeight = 52;
   static const double _completedHeaderGap = 8;
 
@@ -278,11 +293,12 @@ class _HomeScreenState extends State<HomeScreen> {
   /// slide up. The section starts collapsed; its rows then fade out instead of
   /// taking up space.
   Widget _buildHabitList() {
-    final pending = _pendingHabits;
+    final pending = _inDragOrder(_pendingHabits);
     final completed = _completedHabits;
     final hasCompleted = completed.isNotEmpty;
 
-    const stride = HomeHabitTile.height + _tileGap;
+    const stride = _tileStride;
+    final canReorder = widget.onHabitsReordered != null && pending.length > 1;
     final duration = MediaQuery.of(context).disableAnimations
         ? Duration.zero
         : const Duration(milliseconds: 380);
@@ -308,12 +324,14 @@ class _HomeScreenState extends State<HomeScreen> {
         clipBehavior: Clip.none,
         children: [
           for (var i = 0; i < pending.length; i++)
-            _positionedTile(
-              pending[i],
-              top: i * stride,
-              visible: true,
-              duration: duration,
-            ),
+            if (pending[i].id != _draggedId)
+              _positionedTile(
+                pending[i],
+                top: i * stride,
+                visible: true,
+                duration: duration,
+                dragHandle: canReorder ? _buildDragHandle(pending, i) : null,
+              ),
           if (hasCompleted)
             AnimatedPositioned(
               key: const ValueKey('completed-header'),
@@ -337,6 +355,17 @@ class _HomeScreenState extends State<HomeScreen> {
               visible: _completedExpanded,
               duration: duration,
             ),
+          // Last, so the dragged row is drawn above the others. It follows the
+          // finger, and glides into its slot when let go.
+          for (var i = 0; i < pending.length; i++)
+            if (pending[i].id == _draggedId)
+              _positionedTile(
+                pending[i],
+                top: _draggedTop,
+                visible: true,
+                duration: Duration.zero,
+                dragHandle: _buildDragHandle(pending, i),
+              ),
         ],
       ),
     );
@@ -347,6 +376,7 @@ class _HomeScreenState extends State<HomeScreen> {
     required double top,
     required bool visible,
     required Duration duration,
+    Widget? dragHandle,
   }) {
     return AnimatedPositioned(
       key: ValueKey(habit.id),
@@ -364,14 +394,100 @@ class _HomeScreenState extends State<HomeScreen> {
           ignoring: !visible,
           child: ExcludeSemantics(
             excluding: !visible,
-            child: _buildHabitTile(habit),
+            child: _buildHabitTile(habit, dragHandle: dragHandle),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildHabitTile(Habit habit) {
+  /// [pending] in the order shown while a drag is in progress.
+  List<Habit> _inDragOrder(List<Habit> pending) {
+    if (_draggedId == null) return pending;
+
+    final byId = {for (final habit in pending) habit.id: habit};
+    return [for (final id in _draggedOrder) ?byId[id]];
+  }
+
+  void _startDrag(List<Habit> pending, int index) {
+    setState(() {
+      _draggedId = pending[index].id;
+      _draggedTop = index * _tileStride;
+      _draggedOrder = [for (final habit in pending) habit.id];
+    });
+  }
+
+  void _updateDrag(double delta) {
+    final id = _draggedId;
+    if (id == null) return;
+
+    final last = _draggedOrder.length - 1;
+    setState(() {
+      _draggedTop = (_draggedTop + delta).clamp(0.0, last * _tileStride);
+      _draggedOrder
+        ..remove(id)
+        ..insert((_draggedTop / _tileStride).round(), id);
+    });
+  }
+
+  void _endDrag() {
+    if (_draggedId == null) return;
+
+    final pending = _pendingHabits;
+    final reordered = _inDragOrder(pending);
+    setState(() => _draggedId = null);
+    _commitOrder(pending, reordered);
+  }
+
+  void _moveHabit(List<Habit> pending, int from, int to) {
+    final reordered = pending.toList();
+    reordered.insert(to, reordered.removeAt(from));
+    _commitOrder(pending, reordered);
+  }
+
+  /// Reports a new order, unless nothing moved.
+  void _commitOrder(List<Habit> before, List<Habit> after) {
+    final unchanged =
+        before.map((habit) => habit.id).join('|') ==
+        after.map((habit) => habit.id).join('|');
+    if (unchanged) return;
+
+    widget.onHabitsReordered?.call(
+      applySubsetOrder(widget.habits, after, (habit) => habit.id),
+    );
+  }
+
+  Widget _buildDragHandle(List<Habit> pending, int index) {
+    final habit = pending[index];
+
+    return Semantics(
+      key: ValueKey('drag-habit-${habit.id}'),
+      container: true,
+      label: 'Reorder ${habit.name}',
+      // Screen readers can't drag, so offer the same moves as actions.
+      customSemanticsActions: {
+        if (index > 0)
+          const CustomSemanticsAction(label: 'Move up'): () =>
+              _moveHabit(pending, index, index - 1),
+        if (index < pending.length - 1)
+          const CustomSemanticsAction(label: 'Move down'): () =>
+              _moveHabit(pending, index, index + 1),
+      },
+      child: GestureDetector(
+        excludeFromSemantics: true,
+        dragStartBehavior: DragStartBehavior.down,
+        onVerticalDragStart: (_) => _startDrag(pending, index),
+        onVerticalDragUpdate: (details) => _updateDrag(details.delta.dy),
+        onVerticalDragEnd: (_) => _endDrag(),
+        onVerticalDragCancel: () {
+          if (_draggedId != null) setState(() => _draggedId = null);
+        },
+        child: const DragHandle(),
+      ),
+    );
+  }
+
+  Widget _buildHabitTile(Habit habit, {Widget? dragHandle}) {
     final isDone = _isHabitDone(habit);
     final isCounter = habit.trackingType == TrackingType.counter;
     final displayCount = habit.counterGoalPeriod == CounterGoalPeriod.weekly
@@ -388,6 +504,7 @@ class _HomeScreenState extends State<HomeScreen> {
       onToggle: () => _toggleCompletion(habit),
       onIncrement: () => _updateCounter(habit, 1),
       onDecrement: () => _updateCounter(habit, -1),
+      dragHandle: dragHandle,
     );
   }
 

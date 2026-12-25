@@ -2,18 +2,24 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../domain/models/daily_task.dart';
+import '../../domain/task_order.dart';
 import 'daily_task_card.dart';
+import 'reorderable_task_cards.dart';
 
 class DailyTaskList extends StatelessWidget {
   final List<DailyTask> tasks;
   final ValueChanged<DailyTask> onTaskUpdated;
   final ValueChanged<DailyTask> onTaskTapped;
 
+  /// Called with a dragged group in its new order.
+  final ValueChanged<List<DailyTask>>? onReorder;
+
   const DailyTaskList({
     super.key,
     required this.tasks,
     required this.onTaskUpdated,
     required this.onTaskTapped,
+    this.onReorder,
   });
 
   @override
@@ -21,11 +27,9 @@ class DailyTaskList extends StatelessWidget {
     if (tasks.isEmpty) return const _DailyTaskEmptyState();
 
     final activeTasks = tasks.where((task) => !task.isCompleted).toList()
-      ..sort((a, b) {
-        if (a.isPinned != b.isPinned) return a.isPinned ? -1 : 1;
-        return a.createdAt.compareTo(b.createdAt);
-      });
-    final completedTasks = tasks.where((task) => task.isCompleted).toList();
+      ..sort(compareTasks);
+    final completedTasks = tasks.where((task) => task.isCompleted).toList()
+      ..sort(compareTasks);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,15 +66,11 @@ class DailyTaskList extends StatelessWidget {
           const _AllTasksCompletedCard(),
           const SizedBox(height: 28),
         ],
-        ...activeTasks.map(
-          (task) => Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: DailyTaskCard(
-              task: task,
-              onTaskUpdated: onTaskUpdated,
-              onTaskTapped: onTaskTapped,
-            ),
-          ),
+        ReorderableTaskCards(
+          tasks: activeTasks,
+          onTaskUpdated: onTaskUpdated,
+          onTaskTapped: onTaskTapped,
+          onReorder: onReorder,
         ),
         if (completedTasks.isNotEmpty) ...[
           const SizedBox(height: 12),

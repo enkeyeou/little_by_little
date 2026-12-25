@@ -1,5 +1,5 @@
-
 import 'package:material_ui/material_ui.dart';
+
 import 'app_colors.dart';
 
 class AppTheme {
@@ -59,9 +59,7 @@ class AppTheme {
         foregroundColor: AppColors.background,
       ),
 
-      dividerTheme: const DividerThemeData(
-        color: AppColors.border,
-      ),
+      dividerTheme: const DividerThemeData(color: AppColors.border),
     );
   }
 }

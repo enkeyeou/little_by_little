@@ -44,6 +44,7 @@ class _AppShellState extends State<AppShell> {
       onHabitUpdated: _updateHabit,
       onHabitDeleted: _deleteHabit,
       onAddHabit: _openAddHabitScreen,
+      onHabitsReordered: _reorderHabits,
     ),
     DailyTasksScreen(
       tasks: _dailyTasks,
@@ -55,6 +56,7 @@ class _AppShellState extends State<AppShell> {
       onTaskDeleted: _deleteDailyTask,
       tags: _tags,
       onManageTags: _openManageTags,
+      onTasksReordered: _reorderDailyTasks,
     ),
     InsightsScreen(habits: _habits, isActive: _selectedIndex == 2),
     HistoryScreen(
@@ -279,6 +281,34 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
+  Future<void> _reorderDailyTasks(List<DailyTask> dayTasks) async {
+    final byId = {for (final task in dayTasks) task.id: task};
+
+    // Show the new order straight away, so cards don't jump back while saving.
+    setState(() {
+      for (final list in [_dailyTasks, _allDailyTasks]) {
+        for (var i = 0; i < list.length; i++) {
+          list[i] = byId[list[i].id] ?? list[i];
+        }
+      }
+    });
+
+    try {
+      await _dailyTaskDataSource.saveOrder([
+        for (final task in dayTasks) task.id,
+      ]);
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Failed to save the new order. Please try again.'),
+        ),
+      );
+      await _loadDailyTasks(_selectedTaskDate);
+    }
+  }
+
   Future<void> _deleteDailyTask(String id) async {
     try {
       await _dailyTaskDataSource.deleteTask(id);
@@ -339,6 +369,29 @@ class _AppShellState extends State<AppShell> {
           content: Text('Failed to update habit. Please try again.'),
         ),
       );
+    }
+  }
+
+  Future<void> _reorderHabits(List<Habit> ordered) async {
+    setState(() {
+      _habits
+        ..clear()
+        ..addAll([
+          for (var i = 0; i < ordered.length; i++) ordered[i].withSortOrder(i),
+        ]);
+    });
+
+    try {
+      await _habitDataSource.saveOrder([for (final habit in ordered) habit.id]);
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Failed to save the new order. Please try again.'),
+        ),
+      );
+      await _reloadAllData();
     }
   }
 

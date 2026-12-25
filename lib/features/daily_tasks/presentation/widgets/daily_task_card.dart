@@ -15,12 +15,16 @@ class DailyTaskCard extends StatelessWidget {
   /// When null, there is no delete button on the card.
   final ValueChanged<String>? onTaskDeleted;
 
+  /// Shown at the end of the card when the task can be dragged.
+  final Widget? dragHandle;
+
   const DailyTaskCard({
     super.key,
     required this.task,
     required this.onTaskUpdated,
     required this.onTaskTapped,
     this.onTaskDeleted,
+    this.dragHandle,
   });
 
   @override
@@ -124,6 +128,7 @@ class DailyTaskCard extends StatelessWidget {
                   ),
                   tooltip: 'Delete task',
                 ),
+              ?dragHandle,
             ],
           ),
         ),
