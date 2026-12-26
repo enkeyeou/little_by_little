@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/utils/calendar_dates.dart';
+import 'habit_form_style.dart';
 
 class HabitScheduleFields extends StatelessWidget {
   final String scheduleType;
@@ -49,29 +50,22 @@ class HabitScheduleFields extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'When do you want to do this habit?',
-          style: TextStyle(fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
+        const HabitFieldLabel('Frequency'),
+        HabitOptionGrid(
           children: _scheduleTypes.map((schedule) {
-            return ChoiceChip(
-              label: Text(schedule),
-              selected: scheduleType == schedule,
-              onSelected: (_) => onScheduleTypeChanged(schedule),
+            final isSelected = scheduleType == schedule;
+
+            return HabitOptionButton(
+              label: schedule,
+              icon: isSelected ? Icons.check : null,
+              selected: isSelected,
+              onTap: () => onScheduleTypeChanged(schedule),
             );
           }).toList(),
         ),
         if (scheduleType == 'Selected days') ...[
           const SizedBox(height: 20),
-          const Text(
-            'Choose your days',
-            style: TextStyle(fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 12),
+          const HabitFieldLabel('Choose your days'),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -80,6 +74,14 @@ class HabitScheduleFields extends StatelessWidget {
               (index) => FilterChip(
                 label: Text(CalendarDates.weekdayAbbreviations[index]),
                 selected: selectedWeekdays.contains(_weekdayValues[index]),
+                showCheckmark: false,
+                backgroundColor: AppColors.surfaceElevated,
+                selectedColor: AppColors.primary.withValues(alpha: 0.16),
+                side: BorderSide(
+                  color: selectedWeekdays.contains(_weekdayValues[index])
+                      ? AppColors.primary
+                      : AppColors.border,
+                ),
                 onSelected: (_) => onWeekdayToggled(_weekdayValues[index]),
               ),
             ),
@@ -94,11 +96,7 @@ class HabitScheduleFields extends StatelessWidget {
         ],
         if (scheduleType == 'Every N days') ...[
           const SizedBox(height: 20),
-          const Text(
-            'Repeat every',
-            style: TextStyle(fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 12),
+          const HabitFieldLabel('Repeat every'),
           Row(
             children: [
               IconButton(
@@ -107,11 +105,13 @@ class HabitScheduleFields extends StatelessWidget {
                     : null,
                 icon: const Icon(Icons.remove),
               ),
-              Text(
-                '$everyNDays days',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+              Flexible(
+                child: Text(
+                  '$everyNDays days',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               IconButton(
@@ -129,11 +129,7 @@ class HabitScheduleFields extends StatelessWidget {
         ],
         if (scheduleType == 'Weekly target') ...[
           const SizedBox(height: 20),
-          const Text(
-            'How many times per week?',
-            style: TextStyle(fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 12),
+          const HabitFieldLabel('How many times per week?'),
           Row(
             children: [
               IconButton(
@@ -142,11 +138,13 @@ class HabitScheduleFields extends StatelessWidget {
                     : null,
                 icon: const Icon(Icons.remove),
               ),
-              Text(
-                '$weeklyTarget times per week',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+              Flexible(
+                child: Text(
+                  '$weeklyTarget times per week',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               IconButton(
