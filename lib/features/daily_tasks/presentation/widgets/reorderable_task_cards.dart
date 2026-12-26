@@ -50,6 +50,12 @@ class ReorderableTaskCards extends StatelessWidget {
     }
 
     return ReorderableListView.builder(
+      // The list has a scroll position, which is saved in PageStorage. Without
+      // its own key it shares the slot where a surrounding collapsible section
+      // keeps a bool for open or closed, and reading that as an offset throws.
+      key: PageStorageKey<String>(
+        group.first.isPinned ? 'reorder-pinned' : 'reorder-unpinned',
+      ),
       shrinkWrap: true,
       primary: false,
       physics: const NeverScrollableScrollPhysics(),
