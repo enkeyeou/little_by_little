@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/utils/calendar_dates.dart';
+import '../../../../core/utils/day_labels.dart';
 import '../../domain/models/daily_task.dart';
 
 class DailyTaskCalendar extends StatefulWidget {
@@ -60,9 +61,7 @@ class _DailyTaskCalendarState extends State<DailyTaskCalendar> {
       return;
     }
 
-    widget.onDateChanged(
-      widget.selectedDate.add(Duration(days: direction * 7)),
-    );
+    widget.onDateChanged(addDays(widget.selectedDate, direction * 7));
   }
 
   @override
@@ -174,7 +173,7 @@ class _DailyTaskCalendarState extends State<DailyTaskCalendar> {
       padding: const EdgeInsets.only(top: 20),
       child: Row(
         children: List.generate(7, (index) {
-          final date = weekStart.add(Duration(days: index));
+          final date = addDays(weekStart, index);
           final isSelected = DateUtils.isSameDay(date, widget.selectedDate);
           final hasTasks = _hasIncompleteTasks(date);
 

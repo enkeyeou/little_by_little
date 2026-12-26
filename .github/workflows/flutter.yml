@@ -28,3 +28,10 @@ jobs:
       # Run the tests even if analyze failed, so one run shows both results.
       - run: flutter test
         if: ${{ !cancelled() }}
+
+      # The runner is on UTC, which never changes its clocks.
+      - name: Test across daylight-saving changes
+        run: flutter test test/daylight_saving_test.dart
+        env:
+          TZ: America/New_York
+        if: ${{ !cancelled() }}

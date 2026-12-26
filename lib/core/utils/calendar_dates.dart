@@ -1,3 +1,5 @@
+import 'day_labels.dart';
+
 class CalendarDates {
   const CalendarDates._();
 
@@ -45,8 +47,9 @@ class CalendarDates {
 
   static DateTime startOfWeek(DateTime date) {
     final normalizedDate = dateOnly(date);
-    return normalizedDate.subtract(
-      Duration(days: normalizedDate.weekday % DateTime.daysPerWeek),
+    return addDays(
+      normalizedDate,
+      -(normalizedDate.weekday % DateTime.daysPerWeek),
     );
   }
 
@@ -64,7 +67,7 @@ class CalendarDates {
 
   static String weekRangeLabel(DateTime weekStart) {
     final start = dateOnly(weekStart);
-    final end = start.add(const Duration(days: 6));
+    final end = addDays(start, 6);
     if (start.year != end.year) {
       return '${_dateLabel(start, includeYear: true)} – '
           '${_dateLabel(end, includeYear: true)}';

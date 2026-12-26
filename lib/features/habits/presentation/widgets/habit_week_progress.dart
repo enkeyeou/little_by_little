@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/utils/calendar_dates.dart';
+import '../../../../core/utils/day_labels.dart';
 import 'habit_day_status.dart';
 
 class HabitWeekProgress extends StatelessWidget {
@@ -26,7 +27,7 @@ class HabitWeekProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: List.generate(7, (index) {
-        final date = weekStart.add(Duration(days: index));
+        final date = addDays(weekStart, index);
         final status = statusForDate(date);
         final count = isCounter ? countForDate(date) : null;
         final weekday = CalendarDates.weekdayAbbreviations[index];

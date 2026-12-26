@@ -10,6 +10,7 @@ import '../../../habits/domain/models/habit.dart';
 import '../../../habits/data/datasources/habit_progress_local_data_source.dart';
 import '../../../habits/domain/models/habit_progress.dart';
 import '../../../../core/utils/calendar_dates.dart';
+import '../../../../core/utils/day_labels.dart';
 import '../../../../core/utils/greeting.dart';
 import '../../../../core/utils/ordering.dart';
 import '../../../../core/utils/streak_math.dart';
@@ -166,7 +167,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         ..addAll(activityProgress);
 
       final weekStart = _getWeekStart(_today);
-      final weekEnd = weekStart.add(const Duration(days: 6));
+      final weekEnd = addDays(weekStart, 6);
       for (final item in activityProgress) {
         final itemDate = _dateOnly(item.date);
         if (itemDate.isAfter(_today)) continue;
