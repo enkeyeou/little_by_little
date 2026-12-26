@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.little_by_little"
+    namespace = "com.enkeyeou.little_by_little"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,8 +15,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.little_by_little"
+        // Permanent once published: Android treats a new ID as a different app.
+        applicationId = "com.enkeyeou.little_by_little"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -27,7 +27,7 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
+            // TODO: Use a release key before publishing (see docs/release.md).
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
         }
