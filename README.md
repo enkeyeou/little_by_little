@@ -50,6 +50,11 @@ flutter pub get
 flutter run
 ```
 
+## Releasing
+
+Release builds are still signed with the debug key, so they are not ready to
+publish. See [docs/release.md](docs/release.md) for what has to happen first.
+
 ## License
 
-To be determined.
+Released under the [MIT License](LICENSE).
