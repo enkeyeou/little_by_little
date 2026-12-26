@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:material_ui/material_ui.dart';
@@ -31,6 +33,9 @@ class HomeScreen extends StatefulWidget {
   /// Swap in a fake for tests; defaults to the real database-backed source.
   final HabitProgressLocalDataSource? progressDataSource;
 
+  /// Swap in a fake for tests; defaults to the device's clock.
+  final DateTime Function() clock;
+
   const HomeScreen({
     super.key,
     required this.habits,
@@ -39,13 +44,14 @@ class HomeScreen extends StatefulWidget {
     this.onAddHabit,
     this.progressDataSource,
     this.onHabitsReordered,
+    this.clock = DateTime.now,
   });
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   late final HabitProgressLocalDataSource _progressDataSource =
       widget.progressDataSource ?? HabitProgressLocalDataSource();
 
@@ -65,12 +71,53 @@ class _HomeScreenState extends State<HomeScreen> {
   double _draggedTop = 0;
   List<String> _draggedOrder = [];
 
+  /// The day the loaded progress belongs to, or null before the first load.
+  DateTime? _loadedDay;
+  Timer? _midnightTimer;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _scheduleMidnightRefresh();
     _habitConfigurationSignature = _getHabitConfigurationSignature();
     _refreshProgressData();
   }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _midnightTimer?.cancel();
+    super.dispose();
+  }
+
+  /// Timers don't reliably run while the app is in the background, so check
+  /// again on return.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _handleTimePassed();
+  }
+
+  /// Covers an app left open overnight.
+  void _scheduleMidnightRefresh() {
+    _midnightTimer?.cancel();
+    final now = widget.clock();
+    final nextDay = DateTime(now.year, now.month, now.day + 1);
+    _midnightTimer = Timer(
+      nextDay.difference(now) + const Duration(seconds: 1),
+      _handleTimePassed,
+    );
+  }
+
+  void _handleTimePassed() {
+    _scheduleMidnightRefresh();
+    // Rebuild even on the same day, so the greeting stays right.
+    setState(() {});
+    if (_isProgressStale) _refreshProgressData();
+  }
+
+  /// Whether the loaded progress belongs to a day that is no longer today.
+  bool get _isProgressStale => _loadedDay != null && _loadedDay != _today;
 
   @override
   void didUpdateWidget(covariant HomeScreen oldWidget) {
@@ -84,7 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
   static DateTime _dateOnly(DateTime date) =>
       DateTime(date.year, date.month, date.day);
 
-  DateTime get _today => _dateOnly(DateTime.now());
+  DateTime get _today => _dateOnly(widget.clock());
 
   String _getHabitConfigurationSignature() =>
       widget.habits.map((habit) => habit.toMap().toString()).join('|');
@@ -110,6 +157,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _applyLoadedProgress(List<HabitProgress> activityProgress) {
     setState(() {
+      _loadedDay = _today;
       _todayProgress.clear();
       _weeklyCounts.clear();
       _weeklyTargetCounts.clear();
@@ -514,15 +562,19 @@ class _HomeScreenState extends State<HomeScreen> {
       scheduledHabits: _todaysHabits.length,
       habits: widget.habits,
       progressHistory: _activityProgress,
+      today: _today,
     );
   }
 
   Future<void> _toggleCompletion(Habit habit) async {
+    // The row still shows an earlier day, so reload instead of saving.
+    if (_isProgressStale) return _refreshProgressData();
+
     final isNowCompleted = !_isCompleted(habit.id);
 
     final progress = HabitProgress(
       habitId: habit.id,
-      date: DateTime.now(),
+      date: widget.clock(),
       isCompleted: isNowCompleted,
       count: _todayProgress[habit.id]?.count ?? 0,
     );
@@ -534,6 +586,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _updateCounter(Habit habit, int change) async {
+    // Never carry an earlier day's count into today.
+    if (_isProgressStale) return _refreshProgressData();
+
     final currentCount = _getTodayCount(habit.id);
     final newCount = (currentCount + change).clamp(0, 999999);
 
@@ -548,7 +603,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final progress = HabitProgress(
       habitId: habit.id,
-      date: DateTime.now(),
+      date: widget.clock(),
       isCompleted: isCompleted,
       count: newCount,
     );
@@ -575,7 +630,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        greetingFor(DateTime.now()),
+                        greetingFor(widget.clock()),
                         style: Theme.of(context).textTheme.headlineMedium,
                       ),
                       const SizedBox(height: 6),
