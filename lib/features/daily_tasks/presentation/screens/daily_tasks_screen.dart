@@ -200,6 +200,8 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
           padding: const EdgeInsets.all(20),
           child: SingleChildScrollView(
             controller: _taskScrollController,
+            // Room to scroll the last card above the Add Task button.
+            padding: const EdgeInsets.only(bottom: 72),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

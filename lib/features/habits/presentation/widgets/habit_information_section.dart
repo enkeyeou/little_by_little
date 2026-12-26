@@ -25,7 +25,11 @@ class HabitInformationSection extends StatelessWidget {
           'Sunday',
         ];
 
-        return habit.selectedWeekdays.map((day) => days[day - 1]).join(', ');
+        // Week order, starting on Sunday like the habit form.
+        final selected = habit.selectedWeekdays.toList()
+          ..sort((a, b) => (a % 7).compareTo(b % 7));
+
+        return selected.map((day) => days[day - 1]).join(', ');
 
       case HabitScheduleType.everyNDays:
         return 'Every ${habit.everyNDays} days';
