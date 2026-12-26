@@ -1,3 +1,4 @@
+import '../../../core/utils/calendar_dates.dart';
 import '../../../core/utils/streak_math.dart';
 import 'models/habit.dart';
 import 'models/habit_progress.dart';
@@ -80,6 +81,46 @@ class HabitOutcomeCalculator {
     }
     final goal = habit.counterGoal;
     return goal == null ? progress.count > 0 : progress.count >= goal;
+  }
+
+  /// Whether [habit] shows as done on [day] on the Home screen. The habit
+  /// list, the progress ring and the calendar rings all use this.
+  ///
+  /// A counter habit with a weekly goal is done once that week's total, up to
+  /// and including [day], reaches the goal. Anything else is judged by what was
+  /// logged on [day] itself.
+  static bool isDoneOn(
+    Habit habit,
+    DateTime day,
+    Iterable<HabitProgress> progress,
+  ) {
+    final date = _dateOnly(day);
+    final weekStart = CalendarDates.startOfWeek(date);
+    final created = _dateOnly(habit.createdAt);
+    final weeklyGoal =
+        habit.trackingType == TrackingType.counter &&
+            habit.counterGoalPeriod == CounterGoalPeriod.weekly
+        ? habit.counterGoal
+        : null;
+
+    HabitProgress? onDay;
+    var weekTotal = 0;
+    for (final item in progress) {
+      if (item.habitId != habit.id) continue;
+
+      final itemDate = _dateOnly(item.date);
+      if (itemDate == date) onDay = item;
+
+      if (!itemDate.isBefore(weekStart) &&
+          !itemDate.isAfter(date) &&
+          !itemDate.isBefore(created) &&
+          habit.isScheduledFor(itemDate)) {
+        weekTotal += item.count;
+      }
+    }
+
+    if (weeklyGoal != null) return weekTotal >= weeklyGoal;
+    return isSuccessful(habit, onDay);
   }
 
   /// Weekly-target and weekly-goal habits aren't due every day, so they don't

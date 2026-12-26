@@ -243,38 +243,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         .toList();
   }
 
-  int _getTodaySuccessfulHabits() {
-    return _todaysHabits.where((habit) {
-      return _isSuccessfulSession(habit, _todayProgress[habit.id]);
-    }).length;
-  }
-
   int _getTodayCount(String habitId) {
     return _todayProgress[habitId]?.count ?? 0;
   }
 
-  bool _isCounterGoalReached(Habit habit) {
-    if (habit.trackingType != TrackingType.counter ||
-        habit.counterGoal == null) {
-      return false;
-    }
-
-    final currentCount = habit.counterGoalPeriod == CounterGoalPeriod.daily
-        ? _getTodayCount(habit.id)
-        : _weeklyCounts[habit.id] ?? 0;
-
-    return currentCount >= habit.counterGoal!;
-  }
-
   /// Whether the habit counts as done for today (drives strikethrough and
   /// the move-to-bottom ordering).
-  bool _isHabitDone(Habit habit) {
-    if (habit.trackingType == TrackingType.counter) {
-      if (habit.counterGoal == null) return _getTodayCount(habit.id) > 0;
-      return _isCounterGoalReached(habit);
-    }
-    return _isCompleted(habit.id);
-  }
+  bool _isHabitDone(Habit habit) =>
+      HabitOutcomeCalculator.isDoneOn(habit, _today, _activityProgress);
 
   /// Habits still to do today, in their original order.
   List<Habit> get _pendingHabits =>
@@ -559,7 +535,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Widget _buildTodayProgressCard() {
     return TodayProgressCard(
-      completedHabits: _getTodaySuccessfulHabits(),
+      completedHabits: _completedHabits.length,
       scheduledHabits: _todaysHabits.length,
       habits: widget.habits,
       progressHistory: _activityProgress,

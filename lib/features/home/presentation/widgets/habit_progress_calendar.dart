@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/utils/calendar_dates.dart';
 import '../../../../core/utils/day_labels.dart';
+import '../../../habits/domain/habit_outcome_calculator.dart';
 import '../../../habits/domain/models/habit.dart';
 import '../../../habits/domain/models/habit_progress.dart';
 
@@ -80,6 +81,9 @@ class _HabitProgressCalendarState extends State<HabitProgressCalendar> {
   }
 
   double _getDailyProgress(DateTime date) {
+    // Otherwise a met weekly goal would fill the rest of the week in advance.
+    if (date.isAfter(widget.today)) return 0;
+
     final scheduledHabits = widget.habits.where((habit) {
       return !_dateOnly(date).isBefore(_dateOnly(habit.createdAt)) &&
           habit.isScheduledFor(date);
@@ -88,35 +92,14 @@ class _HabitProgressCalendarState extends State<HabitProgressCalendar> {
     if (scheduledHabits.isEmpty) return 0;
 
     final completedCount = scheduledHabits.where((habit) {
-      final progress = _getHabitProgress(habit.id, date);
-
-      if (progress == null) return false;
-
-      if (habit.trackingType == TrackingType.completion) {
-        return progress.isCompleted;
-      }
-
-      if (habit.counterGoalPeriod == CounterGoalPeriod.weekly) {
-        return progress.count > 0;
-      }
-
-      final goal = habit.counterGoal;
-
-      return goal == null ? progress.count > 0 : progress.count >= goal;
+      return HabitOutcomeCalculator.isDoneOn(
+        habit,
+        date,
+        widget.progressHistory,
+      );
     }).length;
 
     return completedCount / scheduledHabits.length;
-  }
-
-  HabitProgress? _getHabitProgress(String habitId, DateTime date) {
-    for (final progress in widget.progressHistory) {
-      if (progress.habitId == habitId &&
-          DateUtils.isSameDay(progress.date, date)) {
-        return progress;
-      }
-    }
-
-    return null;
   }
 
   @override
