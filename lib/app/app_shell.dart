@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'theme/app_colors.dart';
 import '../core/widgets/load_error_view.dart';
 import '../features/history/presentation/screens/history_screen.dart';
 import '../features/home/presentation/screens/home_screen.dart';
@@ -16,6 +15,7 @@ import '../features/daily_tasks/presentation/screens/manage_tags_screen.dart';
 import '../features/daily_tasks/data/datasources/daily_task_local_data_source.dart';
 import '../features/daily_tasks/presentation/screens/daily_tasks_screen.dart';
 import '../features/daily_tasks/presentation/screens/add_daily_task_screen.dart';
+import 'widgets/app_navigation_bar.dart';
 
 class AppShell extends StatefulWidget {
   /// Swap in fakes for tests; each defaults to the real database-backed source.
@@ -519,38 +519,13 @@ class _AppShellState extends State<AppShell> {
               label: const Text('Add Task'),
             )
           : null,
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: AppNavigationBar(
         selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) {
+        onSelected: (index) {
           setState(() {
             _selectedIndex = index;
           });
         },
-        backgroundColor: AppColors.surface,
-        indicatorColor: AppColors.primary.withValues(alpha: 0.15),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.checklist_outlined),
-            selectedIcon: Icon(Icons.checklist),
-            label: 'Tasks',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.insights_outlined),
-            selectedIcon: Icon(Icons.insights),
-            label: 'Insights',
-          ),
-          NavigationDestination(icon: Icon(Icons.history), label: 'History'),
-          NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: 'Settings',
-          ),
-        ],
       ),
     );
   }
