@@ -2,70 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
 
-/// A titled section of the habit form.
-class HabitFormCard extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final Widget? trailing;
-  final List<Widget> children;
+/// Shared pieces of the habit form, styled like the task form.
 
-  const HabitFormCard({
-    super.key,
-    required this.title,
-    required this.subtitle,
-    this.trailing,
-    required this.children,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (trailing != null) ...[const SizedBox(width: 12), trailing!],
-            ],
-          ),
-          const SizedBox(height: 16),
-          ...children,
-        ],
-      ),
-    );
-  }
-}
-
-/// The small label above a form control.
+/// The label above a form control.
 class HabitFieldLabel extends StatelessWidget {
   final String text;
 
@@ -74,10 +13,13 @@ class HabitFieldLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Text(
         text,
-        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        style: const TextStyle(
+          color: AppColors.textPrimary,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
@@ -87,108 +29,184 @@ InputDecoration habitInputDecoration({
   required String hintText,
   String? errorText,
 }) {
-  OutlineInputBorder outline(Color color) => OutlineInputBorder(
+  final border = OutlineInputBorder(
     borderRadius: BorderRadius.circular(14),
-    borderSide: BorderSide(color: color),
+    borderSide: const BorderSide(color: AppColors.border),
   );
 
   return InputDecoration(
     hintText: hintText,
-    hintStyle: const TextStyle(color: AppColors.textMuted),
     errorText: errorText,
     filled: true,
-    fillColor: AppColors.background,
-    isDense: true,
-    contentPadding: const EdgeInsets.all(14),
-    border: outline(AppColors.border),
-    enabledBorder: outline(AppColors.border),
-    focusedBorder: outline(AppColors.primary),
+    fillColor: AppColors.surface,
+    border: border,
+    enabledBorder: border,
   );
 }
 
-/// Two equal-width columns of options.
-class HabitOptionGrid extends StatelessWidget {
-  final List<Widget> children;
+/// A full-width choice between a few short options.
+class HabitSegmentedButton extends StatelessWidget {
+  final List<String> options;
+  final String selected;
+  final ValueChanged<String> onSelected;
 
-  const HabitOptionGrid({super.key, required this.children});
+  const HabitSegmentedButton({
+    super.key,
+    required this.options,
+    required this.selected,
+    required this.onSelected,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = (constraints.maxWidth - 8) / 2;
-
-        return Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final child in children) SizedBox(width: width, child: child),
-          ],
-        );
-      },
+    return SizedBox(
+      width: double.infinity,
+      child: SegmentedButton<String>(
+        segments: [
+          for (final option in options)
+            ButtonSegment(value: option, label: Text(option)),
+        ],
+        selected: {selected},
+        showSelectedIcon: false,
+        onSelectionChanged: (selection) => onSelected(selection.first),
+        style: SegmentedButton.styleFrom(
+          foregroundColor: AppColors.textSecondary,
+          selectedForegroundColor: AppColors.primary,
+          selectedBackgroundColor: AppColors.primary.withValues(alpha: 0.15),
+          side: const BorderSide(color: AppColors.border),
+        ),
+      ),
     );
   }
 }
 
-/// A selectable button, used where the form offers one choice of several.
-class HabitOptionButton extends StatelessWidget {
+/// A pill-shaped option, matching the tag filters on the tasks screen.
+class HabitChoiceChip extends StatelessWidget {
   final String label;
-  final IconData? icon;
   final bool selected;
   final VoidCallback onTap;
 
-  const HabitOptionButton({
+  const HabitChoiceChip({
     super.key,
     required this.label,
-    this.icon,
     required this.selected,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.primary : AppColors.textPrimary;
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
-      side: BorderSide(color: selected ? AppColors.primary : AppColors.border),
-    );
+    final radius = BorderRadius.circular(18);
 
     return Semantics(
       button: true,
       selected: selected,
       child: Material(
         color: selected
-            ? AppColors.primary.withValues(alpha: 0.16)
-            : AppColors.surfaceElevated,
-        shape: shape,
+            ? AppColors.primary.withValues(alpha: 0.15)
+            : AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(
+            color: selected ? AppColors.primary : AppColors.border,
+          ),
+        ),
         child: InkWell(
-          customBorder: shape,
           onTap: onTap,
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 44),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+          borderRadius: radius,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 40),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              // Centers the label without stretching the chip.
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    color: selected
+                        ? AppColors.primary
+                        : AppColors.textSecondary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A number with minus and plus buttons, laid out like the task form's date row.
+class HabitStepperTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+
+  /// Null when the value is already at its lowest.
+  final VoidCallback? onDecrease;
+
+  /// Null when the value is already at its highest.
+  final VoidCallback? onIncrease;
+
+  const HabitStepperTile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.onDecrease,
+    required this.onIncrease,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: AppColors.primary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (icon != null) ...[
-                  Icon(icon, size: 16, color: color),
-                  const SizedBox(width: 6),
-                ],
-                Flexible(
-                  child: Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  value,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
             ),
           ),
-        ),
+          IconButton(
+            onPressed: onDecrease,
+            tooltip: 'Decrease',
+            icon: const Icon(Icons.remove_rounded),
+          ),
+          IconButton(
+            onPressed: onIncrease,
+            tooltip: 'Increase',
+            icon: const Icon(Icons.add_rounded),
+          ),
+        ],
       ),
     );
   }
