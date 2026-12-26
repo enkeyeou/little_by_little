@@ -51,40 +51,33 @@ class HabitScheduleFields extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const HabitFieldLabel('Frequency'),
-        HabitOptionGrid(
-          children: _scheduleTypes.map((schedule) {
-            final isSelected = scheduleType == schedule;
-
-            return HabitOptionButton(
-              label: schedule,
-              icon: isSelected ? Icons.check : null,
-              selected: isSelected,
-              onTap: () => onScheduleTypeChanged(schedule),
-            );
-          }).toList(),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final schedule in _scheduleTypes)
+              HabitChoiceChip(
+                label: schedule,
+                selected: scheduleType == schedule,
+                onTap: () => onScheduleTypeChanged(schedule),
+              ),
+          ],
         ),
         if (scheduleType == 'Selected days') ...[
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
           const HabitFieldLabel('Choose your days'),
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: List.generate(
-              CalendarDates.weekdayAbbreviations.length,
-              (index) => FilterChip(
-                label: Text(CalendarDates.weekdayAbbreviations[index]),
-                selected: selectedWeekdays.contains(_weekdayValues[index]),
-                showCheckmark: false,
-                backgroundColor: AppColors.surfaceElevated,
-                selectedColor: AppColors.primary.withValues(alpha: 0.16),
-                side: BorderSide(
-                  color: selectedWeekdays.contains(_weekdayValues[index])
-                      ? AppColors.primary
-                      : AppColors.border,
+            children: [
+              for (final (index, day)
+                  in CalendarDates.weekdayAbbreviations.indexed)
+                HabitChoiceChip(
+                  label: day,
+                  selected: selectedWeekdays.contains(_weekdayValues[index]),
+                  onTap: () => onWeekdayToggled(_weekdayValues[index]),
                 ),
-                onSelected: (_) => onWeekdayToggled(_weekdayValues[index]),
-              ),
-            ),
+            ],
           ),
           if (showScheduleError && selectedWeekdays.isEmpty) ...[
             const SizedBox(height: 8),
@@ -95,69 +88,43 @@ class HabitScheduleFields extends StatelessWidget {
           ],
         ],
         if (scheduleType == 'Every N days') ...[
-          const SizedBox(height: 20),
-          const HabitFieldLabel('Repeat every'),
-          Row(
-            children: [
-              IconButton(
-                onPressed: everyNDays > 2
-                    ? () => onEveryNDaysChanged(everyNDays - 1)
-                    : null,
-                icon: const Icon(Icons.remove),
-              ),
-              Flexible(
-                child: Text(
-                  '$everyNDays days',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              IconButton(
-                onPressed: everyNDays < 30
-                    ? () => onEveryNDaysChanged(everyNDays + 1)
-                    : null,
-                icon: const Icon(Icons.add),
-              ),
-            ],
+          const SizedBox(height: 12),
+          HabitStepperTile(
+            icon: Icons.repeat_rounded,
+            label: 'Repeat every',
+            value: '$everyNDays days',
+            onDecrease: everyNDays > 2
+                ? () => onEveryNDaysChanged(everyNDays - 1)
+                : null,
+            onIncrease: everyNDays < 30
+                ? () => onEveryNDaysChanged(everyNDays + 1)
+                : null,
           ),
-          Text(
+          const SizedBox(height: 8),
+          const Text(
             'Choose a repeat interval from 2 to 30 days.',
-            style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
           ),
         ],
         if (scheduleType == 'Weekly target') ...[
-          const SizedBox(height: 20),
-          const HabitFieldLabel('How many times per week?'),
-          Row(
-            children: [
-              IconButton(
-                onPressed: weeklyTarget > 1
-                    ? () => onWeeklyTargetChanged(weeklyTarget - 1)
-                    : null,
-                icon: const Icon(Icons.remove),
-              ),
-              Flexible(
-                child: Text(
-                  '$weeklyTarget times per week',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              IconButton(
-                onPressed: weeklyTarget < 7
-                    ? () => onWeeklyTargetChanged(weeklyTarget + 1)
-                    : null,
-                icon: const Icon(Icons.add),
-              ),
-            ],
+          const SizedBox(height: 12),
+          HabitStepperTile(
+            icon: Icons.flag_outlined,
+            label: 'Weekly goal',
+            value: weeklyTarget == 1
+                ? '1 time per week'
+                : '$weeklyTarget times per week',
+            onDecrease: weeklyTarget > 1
+                ? () => onWeeklyTargetChanged(weeklyTarget - 1)
+                : null,
+            onIncrease: weeklyTarget < 7
+                ? () => onWeeklyTargetChanged(weeklyTarget + 1)
+                : null,
           ),
-          Text(
+          const SizedBox(height: 8),
+          const Text(
             'Complete this habit at least this many times each week.',
-            style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
           ),
         ],
       ],

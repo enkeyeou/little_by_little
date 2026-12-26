@@ -9,11 +9,13 @@ class HabitIconPicker extends StatelessWidget {
   static const _spacing = 6.0;
 
   final String selectedKey;
+  final Color selectedColor;
   final ValueChanged<String> onSelected;
 
   const HabitIconPicker({
     super.key,
     required this.selectedKey,
+    required this.selectedColor,
     required this.onSelected,
   });
 
@@ -37,25 +39,23 @@ class HabitIconPicker extends StatelessWidget {
             child: Material(
               key: ValueKey('habit-icon-${habitIcon.key}'),
               color: isSelected
-                  ? AppColors.primary.withValues(alpha: 0.16)
-                  : AppColors.surfaceElevated,
+                  ? selectedColor.withValues(alpha: 0.15)
+                  : AppColors.surface,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(14),
                 side: BorderSide(
-                  color: isSelected ? AppColors.primary : AppColors.border,
+                  color: isSelected ? selectedColor : AppColors.border,
                 ),
               ),
               child: InkWell(
                 customBorder: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 onTap: () => onSelected(habitIcon.key),
                 child: Icon(
-                  habitIcon.outlinedIcon,
+                  habitIcon.icon,
                   size: 22,
-                  color: isSelected
-                      ? AppColors.primary
-                      : AppColors.textSecondary,
+                  color: isSelected ? selectedColor : AppColors.textSecondary,
                 ),
               ),
             ),
@@ -100,25 +100,28 @@ class HabitColorPicker extends StatelessWidget {
           button: true,
           selected: isSelected,
           label: 'Color ${palette.indexOf(color) + 1} of ${palette.length}',
-          child: GestureDetector(
+          child: InkWell(
             key: ValueKey('habit-color-${color.toARGB32()}'),
             onTap: () => onSelected(color),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              width: 32,
-              height: 32,
+            customBorder: const CircleBorder(),
+            child: Container(
+              width: 36,
+              height: 36,
               decoration: BoxDecoration(
                 color: color,
                 shape: BoxShape.circle,
-                border: isSelected
-                    ? Border.all(color: AppColors.textPrimary, width: 3)
-                    : null,
+                border: Border.all(
+                  color: isSelected
+                      ? AppColors.textPrimary
+                      : Colors.transparent,
+                  width: 2.5,
+                ),
               ),
               child: isSelected
                   ? const Icon(
-                      Icons.check,
+                      Icons.check_rounded,
                       color: AppColors.background,
-                      size: 16,
+                      size: 18,
                     )
                   : null,
             ),

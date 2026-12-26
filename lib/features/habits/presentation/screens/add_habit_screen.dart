@@ -189,199 +189,164 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: _buildAppBar(),
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: Text(widget.isEditing ? 'Edit habit' : 'New habit'),
+      ),
       body: SafeArea(
-        top: false,
-        child: Column(
-          children: [
-            Expanded(child: _buildForm()),
-            _buildSaveBar(),
-          ],
+        // Not a lazy list: every field stays built, so validation can scroll
+        // to any of them.
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'What habit do you want to build?',
+                style: TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 24),
+              ..._buildDetailsFields(),
+              const SizedBox(height: 24),
+              ..._buildTrackingFields(),
+              const SizedBox(height: 32),
+              FilledButton(
+                onPressed: _save,
+                child: Text(widget.isEditing ? 'Save changes' : 'Create habit'),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  PreferredSizeWidget _buildAppBar() {
-    return AppBar(
-      surfaceTintColor: Colors.transparent,
-      toolbarHeight: 76,
-      leadingWidth: 68,
-      titleSpacing: 8,
-      leading: Center(
-        child: IconButton(
-          tooltip: 'Back',
-          onPressed: () => Navigator.maybePop(context),
-          style: IconButton.styleFrom(
-            backgroundColor: AppColors.surfaceElevated,
-          ),
-          icon: const Icon(Icons.arrow_back),
-        ),
-      ),
-      title: Column(
+  List<Widget> _buildDetailsFields() {
+    return [
+      const HabitFieldLabel('Habit name'),
+      Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            widget.isEditing ? 'Edit habit' : 'New habit',
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-          ),
-          const Text(
-            'Build a better routine, one step at a time.',
-            maxLines: 2,
-            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          _buildIconPreview(),
+          const SizedBox(width: 12),
+          Expanded(
+            child: TextField(
+              key: _nameKey,
+              controller: _nameController,
+              textCapitalization: TextCapitalization.sentences,
+              style: const TextStyle(color: AppColors.textPrimary),
+              onChanged: (value) {
+                if (_showNameError && value.trim().isNotEmpty) {
+                  setState(() {
+                    _showNameError = false;
+                  });
+                }
+              },
+              decoration: habitInputDecoration(
+                hintText: 'e.g. Read for 15 minutes',
+                errorText: _showNameError ? 'Please enter a habit name.' : null,
+              ),
+            ),
           ),
         ],
       ),
-    );
+      const SizedBox(height: 24),
+      const HabitFieldLabel('Why it matters (optional)'),
+      TextField(
+        controller: _descriptionController,
+        minLines: 3,
+        maxLines: 3,
+        textAlignVertical: TextAlignVertical.top,
+        textCapitalization: TextCapitalization.sentences,
+        style: const TextStyle(color: AppColors.textPrimary),
+        decoration: habitInputDecoration(
+          hintText: 'e.g. Wind down before sleep',
+        ),
+      ),
+      const SizedBox(height: 24),
+      const HabitFieldLabel('Icon'),
+      HabitIconPicker(
+        selectedKey: _selectedIconKey,
+        selectedColor: _selectedColor,
+        onSelected: (key) => setState(() => _selectedIconKey = key),
+      ),
+      const SizedBox(height: 24),
+      const HabitFieldLabel('Color'),
+      HabitColorPicker(
+        selectedColor: _selectedColor,
+        onSelected: (color) => setState(() => _selectedColor = color),
+      ),
+    ];
   }
 
-  Widget _buildSaveBar() {
+  /// The icon as it will appear in the habit list on the home screen.
+  Widget _buildIconPreview() {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: AppColors.border)),
+      width: 56,
+      height: 56,
+      decoration: BoxDecoration(
+        color: _selectedColor.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(14),
       ),
-      child: SizedBox(
-        width: double.infinity,
-        height: 52,
-        child: FilledButton(
-          onPressed: _save,
-          child: Text(
-            widget.isEditing ? 'Save changes' : 'Create habit',
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-          ),
-        ),
+      child: Icon(
+        HabitIconCatalog.getByKey(_selectedIconKey).icon,
+        key: const ValueKey('habit-preview-icon'),
+        color: _selectedColor,
       ),
     );
   }
 
-  Widget _buildDetailsCard() {
-    final selectedIcon = HabitIconCatalog.getByKey(_selectedIconKey);
-
-    return HabitFormCard(
-      title: 'Habit details',
-      subtitle: 'Name, icon, and accent color',
-      trailing: Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          color: AppColors.primary.withValues(alpha: 0.16),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: _selectedColor),
-        ),
-        child: Icon(
-          selectedIcon.outlinedIcon,
-          key: const ValueKey('habit-preview-icon'),
-          color: _selectedColor,
-        ),
+  List<Widget> _buildTrackingFields() {
+    return [
+      const HabitFieldLabel('Tracking method'),
+      HabitSegmentedButton(
+        options: const ['Completion', 'Counter'],
+        selected: _trackingType,
+        onSelected: (type) => setState(() => _trackingType = type),
       ),
-      children: [
-        const HabitFieldLabel('Habit name'),
-        TextField(
-          key: _nameKey,
-          controller: _nameController,
-          textCapitalization: TextCapitalization.sentences,
-          onChanged: (value) {
-            if (_showNameError && value.trim().isNotEmpty) {
-              setState(() {
-                _showNameError = false;
-              });
+      // Marks where the counter fields start, for scrolling to their errors.
+      SizedBox(key: _counterKey),
+      if (_trackingType == 'Counter') ..._buildCounterFields(),
+      const SizedBox(height: 24),
+      HabitScheduleFields(
+        key: _scheduleKey,
+        scheduleType: _scheduleType,
+        selectedWeekdays: _selectedWeekdays,
+        everyNDays: _everyNDays,
+        weeklyTarget: _weeklyTarget,
+        showScheduleError: _showScheduleError,
+        onScheduleTypeChanged: (schedule) {
+          setState(() => _scheduleType = schedule);
+        },
+        onWeekdayToggled: (weekday) {
+          setState(() {
+            if (_selectedWeekdays.contains(weekday)) {
+              _selectedWeekdays.remove(weekday);
+            } else {
+              _selectedWeekdays.add(weekday);
             }
-          },
-          decoration: habitInputDecoration(
-            hintText: 'e.g., Read for 15 minutes',
-            errorText: _showNameError ? 'Please enter a habit name.' : null,
-          ),
-        ),
-        const SizedBox(height: 16),
-        const HabitFieldLabel('Why it matters (optional)'),
-        TextField(
-          controller: _descriptionController,
-          minLines: 1,
-          maxLines: 4,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: habitInputDecoration(
-            hintText: 'e.g., Wind down before sleep',
-          ),
-        ),
-        const SizedBox(height: 16),
-        const HabitFieldLabel('Icon'),
-        HabitIconPicker(
-          selectedKey: _selectedIconKey,
-          onSelected: (key) => setState(() => _selectedIconKey = key),
-        ),
-        const SizedBox(height: 16),
-        const HabitFieldLabel('Color'),
-        HabitColorPicker(
-          selectedColor: _selectedColor,
-          onSelected: (color) => setState(() => _selectedColor = color),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTrackingCard() {
-    return HabitFormCard(
-      title: 'Tracking & schedule',
-      subtitle: 'How you log it and when it repeats',
-      children: [
-        const HabitFieldLabel('Tracking method'),
-        HabitOptionGrid(
-          children: [
-            HabitOptionButton(
-              label: 'Completion',
-              icon: Icons.check_circle,
-              selected: _trackingType == 'Completion',
-              onTap: () => setState(() => _trackingType = 'Completion'),
-            ),
-            HabitOptionButton(
-              label: 'Counter',
-              icon: Icons.numbers,
-              selected: _trackingType == 'Counter',
-              onTap: () => setState(() => _trackingType = 'Counter'),
-            ),
-          ],
-        ),
-        // Counter configuration
-        SizedBox(key: _counterKey),
-        if (_trackingType == 'Counter') ..._buildCounterFields(),
-        const SizedBox(height: 16),
-        HabitScheduleFields(
-          key: _scheduleKey,
-          scheduleType: _scheduleType,
-          selectedWeekdays: _selectedWeekdays,
-          everyNDays: _everyNDays,
-          weeklyTarget: _weeklyTarget,
-          showScheduleError: _showScheduleError,
-          onScheduleTypeChanged: (schedule) {
-            setState(() => _scheduleType = schedule);
-          },
-          onWeekdayToggled: (weekday) {
-            setState(() {
-              if (_selectedWeekdays.contains(weekday)) {
-                _selectedWeekdays.remove(weekday);
-              } else {
-                _selectedWeekdays.add(weekday);
-              }
-              if (_selectedWeekdays.isNotEmpty) {
-                _showScheduleError = false;
-              }
-            });
-          },
-          onEveryNDaysChanged: (value) {
-            setState(() => _everyNDays = value);
-          },
-          onWeeklyTargetChanged: (value) {
-            setState(() => _weeklyTarget = value);
-          },
-        ),
-      ],
-    );
+            if (_selectedWeekdays.isNotEmpty) {
+              _showScheduleError = false;
+            }
+          });
+        },
+        onEveryNDaysChanged: (value) {
+          setState(() => _everyNDays = value);
+        },
+        onWeeklyTargetChanged: (value) {
+          setState(() => _weeklyTarget = value);
+        },
+      ),
+    ];
   }
 
   List<Widget> _buildCounterFields() {
     return [
-      const SizedBox(height: 16),
+      const SizedBox(height: 24),
       const HabitFieldLabel('Target amount (optional)'),
       TextField(
         key: const ValueKey('habit-counter-goal'),
@@ -397,14 +362,15 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
             });
           }
         },
+        style: const TextStyle(color: AppColors.textPrimary),
         decoration: habitInputDecoration(
-          hintText: 'e.g., 8',
+          hintText: 'e.g. 8',
           errorText: _showCounterGoalError
               ? 'Enter a valid amount greater than zero.'
               : null,
         ),
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: 24),
       const HabitFieldLabel('Unit'),
       TextField(
         key: const ValueKey('habit-counter-unit'),
@@ -416,38 +382,19 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
             });
           }
         },
+        style: const TextStyle(color: AppColors.textPrimary),
         decoration: habitInputDecoration(
-          hintText: 'e.g., glasses, pages, minutes',
+          hintText: 'e.g. glasses, pages, minutes',
           errorText: _showCounterUnitError ? 'Please enter a unit.' : null,
         ),
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: 24),
       const HabitFieldLabel('Goal frequency'),
-      HabitOptionGrid(
-        children: [
-          for (final period in ['Daily', 'Weekly'])
-            HabitOptionButton(
-              label: period,
-              selected: _counterGoalPeriod == period,
-              onTap: () => setState(() => _counterGoalPeriod = period),
-            ),
-        ],
+      HabitSegmentedButton(
+        options: const ['Daily', 'Weekly'],
+        selected: _counterGoalPeriod,
+        onSelected: (period) => setState(() => _counterGoalPeriod = period),
       ),
     ];
-  }
-
-  Widget _buildForm() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildDetailsCard(),
-          const SizedBox(height: 16),
-
-          _buildTrackingCard(),
-        ],
-      ),
-    );
   }
 }
