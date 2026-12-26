@@ -2,15 +2,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../domain/models/daily_task.dart';
+import '../../domain/overdue_tasks.dart';
 import '../../domain/task_sections.dart';
-import 'collapsible_task_section.dart';
+import 'completed_tasks_section.dart';
+import 'daily_task_card.dart';
+import 'overdue_tasks_section.dart';
 import 'reorderable_task_cards.dart';
 import 'undated_tasks_section.dart';
 
 /// The List View. From top to bottom:
 ///
-/// Today and Tomorrow, the Undated section, later dates, then Yesterday and
-/// Earlier, which are collapsed so past days don't push everything else down.
+/// Open tasks for Today and Tomorrow, the Undated section, later dates, then
+/// the collapsed Completed and Backlog dropdowns, as in the Calendar view.
 class TaskListView extends StatefulWidget {
   final List<DailyTask> allTasks;
   final DateTime today;
@@ -36,22 +39,10 @@ class TaskListView extends StatefulWidget {
 }
 
 class _TaskListViewState extends State<TaskListView> {
-  static const int _earlierPageSize = 7;
+  /// How many days of completed tasks are added at a time.
+  static const int _completedPageSize = 7;
 
-  int _visibleEarlier = _earlierPageSize;
-
-  static String _unfinishedSummary(int remaining) =>
-      remaining == 0 ? 'All done' : '$remaining unfinished';
-
-  Widget _cards(List<DailyTask> tasks) {
-    return ReorderableTaskCards(
-      tasks: tasks,
-      onTaskUpdated: widget.onTaskUpdated,
-      onTaskTapped: widget.onTaskTapped,
-      onTaskDeleted: widget.onTaskDeleted,
-      onReorder: widget.onReorder,
-    );
-  }
+  int _visibleCompletedDays = _completedPageSize;
 
   Widget _block(TaskSection section) {
     return _SectionBlock(
@@ -63,43 +54,48 @@ class _TaskListViewState extends State<TaskListView> {
     );
   }
 
-  Widget _yesterdaySection(TaskSection section) {
-    final remaining = section.remaining;
+  /// Completed tasks from every date, the latest day first.
+  Widget _completedSection(List<DailyTask> completed) {
+    final days = buildTaskSections(completed, today: widget.today)
+      ..sort((a, b) => b.date.compareTo(a.date));
+    final shown = days.take(_visibleCompletedDays);
 
-    return CollapsibleTaskSection(
-      storageId: 'list-yesterday',
-      icon: Icons.history_rounded,
-      title: 'Yesterday',
-      count: section.tasks.length,
-      subtitle: _unfinishedSummary(remaining),
-      subtitleColor: remaining > 0
-          ? AppColors.warning
-          : AppColors.textSecondary,
-      children: [_cards(section.tasks)],
-    );
-  }
-
-  Widget _earlierSection(List<TaskSection> sections) {
-    final total = sections.fold<int>(0, (sum, s) => sum + s.tasks.length);
-    final remaining = sections.fold<int>(0, (sum, s) => sum + s.remaining);
-    final shown = sections.take(_visibleEarlier).toList();
-
-    return CollapsibleTaskSection(
-      storageId: 'list-earlier',
-      icon: Icons.inventory_2_outlined,
-      title: 'Earlier',
-      count: total,
-      subtitle: _unfinishedSummary(remaining),
-      subtitleColor: remaining > 0
-          ? AppColors.warning
-          : AppColors.textSecondary,
+    return CompletedTasksSection(
+      // Stays open while the list rebuilds.
+      key: const PageStorageKey<String>('list-completed'),
+      count: completed.length,
       children: [
-        for (final section in shown) _block(section),
-        if (sections.length > shown.length)
+        for (final day in shown) ...[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+              child: Text(
+                day.label,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+          for (final task in day.tasks)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: DailyTaskCard(
+                task: task,
+                onTaskUpdated: widget.onTaskUpdated,
+                onTaskTapped: widget.onTaskTapped,
+                onTaskDeleted: widget.onTaskDeleted,
+              ),
+            ),
+        ],
+        if (days.length > _visibleCompletedDays)
           Center(
             child: TextButton(
               onPressed: () =>
-                  setState(() => _visibleEarlier += _earlierPageSize),
+                  setState(() => _visibleCompletedDays += _completedPageSize),
               style: TextButton.styleFrom(foregroundColor: AppColors.primary),
               child: const Text('Show earlier days'),
             ),
@@ -110,22 +106,24 @@ class _TaskListViewState extends State<TaskListView> {
 
   @override
   Widget build(BuildContext context) {
-    final sections = buildTaskSections(widget.allTasks, today: widget.today);
+    // Undated tasks, finished or not, stay in their own section.
+    final dated = widget.allTasks.where((task) => !task.isUndated);
+    final completed = dated.where((task) => task.isCompleted).toList();
+    final overdue = overdueTasks(widget.allTasks, today: widget.today);
     final undated = undatedTasks(widget.allTasks);
 
+    // Open tasks from today on. Unfinished past ones are in the Backlog.
+    final sections = buildTaskSections(
+      dated.where((task) => !task.isCompleted),
+      today: widget.today,
+    ).where((s) => s.kind != TaskSectionKind.past).toList();
+
     final soon = sections
-        .where(
-          (s) =>
-              s.kind == TaskSectionKind.today ||
-              s.kind == TaskSectionKind.tomorrow,
-        )
+        .where((s) => s.kind != TaskSectionKind.upcoming)
         .toList();
     final upcoming = sections
         .where((s) => s.kind == TaskSectionKind.upcoming)
         .toList();
-    final past = sections.where((s) => s.kind == TaskSectionKind.past).toList();
-    final yesterday = past.where((s) => s.daysFromToday == -1).toList();
-    final earlier = past.where((s) => s.daysFromToday < -1).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -133,7 +131,10 @@ class _TaskListViewState extends State<TaskListView> {
         if (sections.isEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 16),
-            child: _EmptyMessage(hasUndatedTasks: undated.isNotEmpty),
+            child: _EmptyMessage(
+              hasUndatedTasks: undated.isNotEmpty,
+              hasPastTasks: completed.isNotEmpty || overdue.isNotEmpty,
+            ),
           ),
         for (final section in soon) _block(section),
         if (undated.isNotEmpty)
@@ -148,12 +149,17 @@ class _TaskListViewState extends State<TaskListView> {
             ),
           ),
         for (final section in upcoming) _block(section),
-        if (yesterday.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: _yesterdaySection(yesterday.single),
+        if (completed.isNotEmpty) _completedSection(completed),
+        if (overdue.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          OverdueTasksSection(
+            tasks: overdue,
+            today: widget.today,
+            onTaskUpdated: widget.onTaskUpdated,
+            onTaskTapped: widget.onTaskTapped,
+            onTaskDeleted: widget.onTaskDeleted,
           ),
-        if (earlier.isNotEmpty) _earlierSection(earlier),
+        ],
       ],
     );
   }
@@ -177,15 +183,6 @@ class _SectionBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isToday = section.kind == TaskSectionKind.today;
-    final isPast = section.kind == TaskSectionKind.past;
-    final remaining = section.remaining;
-
-    final String summary;
-    if (remaining == 0) {
-      summary = 'All done';
-    } else {
-      summary = isPast ? '$remaining unfinished' : '$remaining remaining';
-    }
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -204,8 +201,6 @@ class _SectionBlock extends StatelessWidget {
                     style: TextStyle(
                       color: isToday
                           ? AppColors.primary
-                          : isPast
-                          ? AppColors.textSecondary
                           : AppColors.textPrimary,
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
@@ -214,11 +209,9 @@ class _SectionBlock extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  summary,
-                  style: TextStyle(
-                    color: isPast && remaining > 0
-                        ? AppColors.warning
-                        : AppColors.textSecondary,
+                  '${section.tasks.length} remaining',
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
                     fontSize: 12,
                   ),
                 ),
@@ -241,7 +234,13 @@ class _SectionBlock extends StatelessWidget {
 class _EmptyMessage extends StatelessWidget {
   final bool hasUndatedTasks;
 
-  const _EmptyMessage({required this.hasUndatedTasks});
+  /// Whether there is anything in Completed or the Backlog.
+  final bool hasPastTasks;
+
+  const _EmptyMessage({
+    required this.hasUndatedTasks,
+    required this.hasPastTasks,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -262,7 +261,9 @@ class _EmptyMessage extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            hasUndatedTasks
+            hasPastTasks
+                ? 'Nothing coming up'
+                : hasUndatedTasks
                 ? 'No dated tasks yet'
                 : 'Nothing on your list yet.',
             textAlign: TextAlign.center,
@@ -274,7 +275,9 @@ class _EmptyMessage extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            hasUndatedTasks
+            hasPastTasks
+                ? 'Add a task when you are ready for the next step.'
+                : hasUndatedTasks
                 ? 'Give a task a date and it will appear here, grouped by day.'
                 : 'Add a small task and get started.',
             textAlign: TextAlign.center,

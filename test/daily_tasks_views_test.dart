@@ -113,21 +113,23 @@ void main() {
       expect(find.text('Book flights'), findsOneWidget);
     });
 
-    testWidgets('keeps completed tasks under their original date', (
+    testWidgets('moves completed tasks into Completed, under their date', (
       tester,
     ) async {
       await pumpScreen(tester, [
         task('d', 'Finished chore', daysFromToday(-3), completed: true),
+        task('t', 'Paid rent', today, completed: true),
       ]);
       await showList(tester);
 
-      // Older days start collapsed under "Earlier".
-      expect(find.text('Earlier'), findsOneWidget);
+      expect(find.text('2 tasks completed'), findsOneWidget);
       expect(find.text('Finished chore'), findsNothing);
+      expect(find.text('Paid rent'), findsNothing);
 
-      await open(tester, 'Earlier');
+      await open(tester, 'Completed');
 
       expect(find.text('Finished chore'), findsOneWidget);
+      expect(find.text('Paid rent'), findsOneWidget);
       expect(
         find.text(describeTaskDay(daysFromToday(-3), today: today)),
         findsOneWidget,
@@ -166,24 +168,23 @@ void main() {
       expect(deletedId, 'a');
     });
 
-    testWidgets('pages through older days inside Earlier', (tester) async {
-      // Nine separate past days: one is Yesterday, eight are Earlier.
+    testWidgets('pages through older days inside Completed', (tester) async {
       await pumpScreen(tester, [
-        for (var i = 1; i <= 9; i++)
-          task('p$i', 'Past task $i', daysFromToday(-i)),
+        for (var i = 1; i <= 8; i++)
+          task('p$i', 'Past task $i', daysFromToday(-i), completed: true),
       ]);
       await showList(tester);
 
-      await open(tester, 'Earlier');
+      await open(tester, 'Completed');
 
-      // Seven earlier days are shown at first.
-      expect(find.text('Past task 8'), findsOneWidget);
-      expect(find.text('Past task 9'), findsNothing);
+      // Seven days are shown at first.
+      expect(find.text('Past task 7'), findsOneWidget);
+      expect(find.text('Past task 8'), findsNothing);
 
       await tester.tap(find.text('Show earlier days'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Past task 9'), findsOneWidget);
+      expect(find.text('Past task 8'), findsOneWidget);
       expect(find.text('Show earlier days'), findsNothing);
     });
 
@@ -211,7 +212,7 @@ void main() {
       await showList(tester);
 
       await open(tester, 'Undated');
-      await open(tester, 'Earlier');
+      await open(tester, 'Backlog');
 
       expect(find.text('Someday'), findsOneWidget);
       expect(find.text('Old errand'), findsOneWidget);
@@ -235,67 +236,34 @@ void main() {
       expect(top('Book flights'), greaterThan(top('Pay rent')));
       expect(top('Undated'), greaterThan(top('Book flights')));
       expect(top('Plan trip'), greaterThan(top('Undated')));
-      expect(top('Yesterday'), greaterThan(top('Plan trip')));
+      expect(top('Backlog'), greaterThan(top('Plan trip')));
     });
 
-    testWidgets(
-      'Yesterday and Earlier start collapsed with an unfinished count',
-      (tester) async {
-        await pumpScreen(tester, [
-          task('y', 'Old errand', daysFromToday(-1)),
-          task('e', 'Older errand', daysFromToday(-4)),
-        ]);
-        await showList(tester);
-
-        expect(find.text('Yesterday'), findsOneWidget);
-        expect(find.text('Earlier'), findsOneWidget);
-        expect(find.text('1 unfinished'), findsNWidgets(2));
-        expect(find.text('Old errand'), findsNothing);
-        expect(find.text('Older errand'), findsNothing);
-      },
-    );
-
-    testWidgets('Yesterday opens and closes when tapped', (tester) async {
-      await pumpScreen(tester, [task('y', 'Old errand', daysFromToday(-1))]);
-      await showList(tester);
-
-      await open(tester, 'Yesterday');
-      expect(find.text('Old errand'), findsOneWidget);
-
-      await open(tester, 'Yesterday');
-      expect(find.text('Old errand'), findsNothing);
-    });
-
-    testWidgets('Earlier groups older days under their own dates', (
+    testWidgets('unfinished past tasks wait in a collapsed Backlog', (
       tester,
     ) async {
       await pumpScreen(tester, [
-        task('a', 'Two days ago', daysFromToday(-2)),
-        task('b', 'Five days ago', daysFromToday(-5)),
+        task('y', 'Old errand', daysFromToday(-1)),
+        task('e', 'Older errand', daysFromToday(-4)),
       ]);
       await showList(tester);
 
-      await open(tester, 'Earlier');
+      expect(find.text('Backlog'), findsOneWidget);
+      expect(find.text('Yesterday'), findsNothing);
+      expect(find.text('Earlier'), findsNothing);
+      expect(find.text('Old errand'), findsNothing);
 
-      expect(find.text('Two days ago'), findsOneWidget);
-      expect(find.text('Five days ago'), findsOneWidget);
-      expect(
-        find.text(describeTaskDay(daysFromToday(-2), today: today)),
-        findsOneWidget,
-      );
-      expect(
-        find.text(describeTaskDay(daysFromToday(-5), today: today)),
-        findsOneWidget,
-      );
+      await open(tester, 'Backlog');
+
+      expect(find.text('Old errand'), findsOneWidget);
+      expect(find.text('Older errand'), findsOneWidget);
     });
 
-    testWidgets('tasks inside Yesterday can still be completed', (
-      tester,
-    ) async {
+    testWidgets('tasks in the Backlog can be completed', (tester) async {
       await pumpScreen(tester, [task('y', 'Old errand', daysFromToday(-1))]);
       await showList(tester);
 
-      await open(tester, 'Yesterday');
+      await open(tester, 'Backlog');
       await tester.tap(find.byTooltip('Mark as completed'));
       await tester.pump();
 
@@ -303,14 +271,14 @@ void main() {
       expect(updated?.isCompleted, true);
     });
 
-    testWidgets('shows nothing extra when there are no past days', (
+    testWidgets('shows no dropdowns when there is nothing for them', (
       tester,
     ) async {
       await pumpScreen(tester, [task('t', 'Pay rent', today)]);
       await showList(tester);
 
-      expect(find.text('Yesterday'), findsNothing);
-      expect(find.text('Earlier'), findsNothing);
+      expect(find.text('Completed'), findsNothing);
+      expect(find.text('Backlog'), findsNothing);
     });
   });
 
