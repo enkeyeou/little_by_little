@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../domain/models/daily_task.dart';
 import '../../domain/task_order.dart';
+import 'completed_tasks_section.dart';
 import 'daily_task_card.dart';
 import 'reorderable_task_cards.dart';
 
@@ -74,46 +75,19 @@ class DailyTaskList extends StatelessWidget {
         ),
         if (completedTasks.isNotEmpty) ...[
           const SizedBox(height: 12),
-          Theme(
-            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-            child: ExpansionTile(
-              tilePadding: const EdgeInsets.symmetric(horizontal: 4),
-              childrenPadding: const EdgeInsets.only(top: 8),
-              leading: const Icon(
-                Icons.check_circle_outline,
-                color: AppColors.primary,
-                size: 21,
-              ),
-              title: const Text(
-                'Completed',
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
+          CompletedTasksSection(
+            count: completedTasks.length,
+            children: [
+              for (final task in completedTasks)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: DailyTaskCard(
+                    task: task,
+                    onTaskUpdated: onTaskUpdated,
+                    onTaskTapped: onTaskTapped,
+                  ),
                 ),
-              ),
-              subtitle: Text(
-                '${completedTasks.length} ${completedTasks.length == 1 ? 'task' : 'tasks'} completed',
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 12,
-                ),
-              ),
-              iconColor: AppColors.textSecondary,
-              collapsedIconColor: AppColors.textSecondary,
-              children: completedTasks
-                  .map(
-                    (task) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: DailyTaskCard(
-                        task: task,
-                        onTaskUpdated: onTaskUpdated,
-                        onTaskTapped: onTaskTapped,
-                      ),
-                    ),
-                  )
-                  .toList(),
-            ),
+            ],
           ),
         ],
       ],
