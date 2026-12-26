@@ -1,3 +1,5 @@
+import '../../../../core/utils/day_labels.dart';
+
 class DailyTask {
   final String id;
   final String title;
@@ -37,19 +39,13 @@ class DailyTask {
     return a.year == b.year && a.month == b.month && a.day == b.day;
   }
 
-  static String _formatDate(DateTime date) {
-    return '${date.year.toString().padLeft(4, '0')}-'
-        '${date.month.toString().padLeft(2, '0')}-'
-        '${date.day.toString().padLeft(2, '0')}';
-  }
-
   Map<String, dynamic> toMap() {
     final date = this.date;
     return {
       'id': id,
       'title': title,
       'description': description,
-      'date': date == null ? null : _formatDate(date),
+      'date': date == null ? null : dateKey(date),
       'is_completed': isCompleted ? 1 : 0,
       'is_pinned': isPinned ? 1 : 0,
       'created_at': createdAt.toIso8601String(),

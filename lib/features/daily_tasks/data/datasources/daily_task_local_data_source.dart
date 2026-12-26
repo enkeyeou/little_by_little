@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../../../../core/utils/day_labels.dart';
 import '../../../../core/database/app_database.dart';
 import '../../domain/models/daily_task.dart';
 
@@ -25,12 +26,12 @@ class DailyTaskLocalDataSource {
   Future<List<DailyTask>> getTasksForDate(DateTime date) async {
     final db = await _appDatabase.database;
 
-    final dateKey = _formatDate(date);
+    final key = dateKey(date);
 
     final results = await db.query(
       'daily_tasks',
       where: 'date = ?',
-      whereArgs: [dateKey],
+      whereArgs: [key],
       orderBy: 'created_at ASC',
     );
 
@@ -125,11 +126,5 @@ class DailyTaskLocalDataSource {
             ? task.copyWith(tagIds: byTask[task.id])
             : task,
     ];
-  }
-
-  String _formatDate(DateTime date) {
-    return '${date.year.toString().padLeft(4, '0')}-'
-        '${date.month.toString().padLeft(2, '0')}-'
-        '${date.day.toString().padLeft(2, '0')}';
   }
 }

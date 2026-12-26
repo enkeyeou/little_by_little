@@ -32,6 +32,13 @@ int daysBetween(DateTime from, DateTime to) {
 DateTime addDays(DateTime date, int days) =>
     DateTime(date.year, date.month, date.day + days);
 
+/// [date] as `yyyy-MM-dd`, the form dates are stored in.
+String dateKey(DateTime date) {
+  return '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
+}
+
 /// A friendly label for [day]: "Today", "Yesterday", "Mon, Dec 14", or
 /// "Mon, Dec 14, 2025" when it falls in a different year than [today].
 String describeDay(DateTime day, {required DateTime today}) {

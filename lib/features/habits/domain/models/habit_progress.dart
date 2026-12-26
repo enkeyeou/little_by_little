@@ -1,3 +1,5 @@
+import '../../../../core/utils/day_labels.dart';
+
 class HabitProgress {
   final String habitId;
   final DateTime date;
@@ -13,14 +15,9 @@ class HabitProgress {
 
   // Convert progress into a database-friendly map.
   Map<String, dynamic> toMap() {
-    final dateKey =
-        '${date.year.toString().padLeft(4, '0')}-'
-        '${date.month.toString().padLeft(2, '0')}-'
-        '${date.day.toString().padLeft(2, '0')}';
-
     return {
       'habit_id': habitId,
-      'date': dateKey,
+      'date': dateKey(date),
       'is_completed': isCompleted ? 1 : 0,
       'count': count,
     };

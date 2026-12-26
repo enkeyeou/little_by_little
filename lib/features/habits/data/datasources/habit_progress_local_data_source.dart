@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../../../../core/utils/day_labels.dart';
 import '../../../../core/database/app_database.dart';
 import '../../domain/models/habit_progress.dart';
 
@@ -38,15 +39,10 @@ class HabitProgressLocalDataSource {
   Future<HabitProgress?> getProgress(String habitId, DateTime date) async {
     final db = await _appDatabase.database;
 
-    final dateKey =
-        '${date.year.toString().padLeft(4, '0')}-'
-        '${date.month.toString().padLeft(2, '0')}-'
-        '${date.day.toString().padLeft(2, '0')}';
-
     final results = await db.query(
       'habit_logs',
       where: 'habit_id = ? AND date = ?',
-      whereArgs: [habitId, dateKey],
+      whereArgs: [habitId, dateKey(date)],
       limit: 1,
     );
 
@@ -60,15 +56,10 @@ class HabitProgressLocalDataSource {
   Future<List<HabitProgress>> getProgressForDate(DateTime date) async {
     final db = await _appDatabase.database;
 
-    final dateKey =
-        '${date.year.toString().padLeft(4, '0')}-'
-        '${date.month.toString().padLeft(2, '0')}-'
-        '${date.day.toString().padLeft(2, '0')}';
-
     final results = await db.query(
       'habit_logs',
       where: 'date = ?',
-      whereArgs: [dateKey],
+      whereArgs: [dateKey(date)],
     );
 
     return results.map((map) => HabitProgress.fromMap(map)).toList();
@@ -80,16 +71,10 @@ class HabitProgressLocalDataSource {
   ) async {
     final db = await _appDatabase.database;
 
-    String formatDate(DateTime date) {
-      return '${date.year.toString().padLeft(4, '0')}-'
-          '${date.month.toString().padLeft(2, '0')}-'
-          '${date.day.toString().padLeft(2, '0')}';
-    }
-
     final results = await db.query(
       'habit_logs',
       where: 'date BETWEEN ? AND ?',
-      whereArgs: [formatDate(startDate), formatDate(endDate)],
+      whereArgs: [dateKey(startDate), dateKey(endDate)],
     );
 
     return results.map((map) => HabitProgress.fromMap(map)).toList();
