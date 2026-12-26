@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'theme/app_colors.dart';
+import '../core/widgets/load_error_view.dart';
 import '../features/history/presentation/screens/history_screen.dart';
 import '../features/home/presentation/screens/home_screen.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
@@ -17,7 +18,17 @@ import '../features/daily_tasks/presentation/screens/daily_tasks_screen.dart';
 import '../features/daily_tasks/presentation/screens/add_daily_task_screen.dart';
 
 class AppShell extends StatefulWidget {
-  const AppShell({super.key});
+  /// Swap in fakes for tests; each defaults to the real database-backed source.
+  final HabitLocalDataSource? habitDataSource;
+  final DailyTaskLocalDataSource? dailyTaskDataSource;
+  final TagLocalDataSource? tagDataSource;
+
+  const AppShell({
+    super.key,
+    this.habitDataSource,
+    this.dailyTaskDataSource,
+    this.tagDataSource,
+  });
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -27,50 +38,105 @@ class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
   int _dataVersion = 0;
   final List<Habit> _habits = [];
-  final HabitLocalDataSource _habitDataSource = HabitLocalDataSource();
+  late final HabitLocalDataSource _habitDataSource =
+      widget.habitDataSource ?? HabitLocalDataSource();
   final List<DailyTask> _dailyTasks = [];
   final List<DailyTask> _allDailyTasks = [];
-  final DailyTaskLocalDataSource _dailyTaskDataSource =
-      DailyTaskLocalDataSource();
+  late final DailyTaskLocalDataSource _dailyTaskDataSource =
+      widget.dailyTaskDataSource ?? DailyTaskLocalDataSource();
   DateTime _selectedTaskDate = DateTime.now();
 
   final List<Tag> _tags = [];
-  final TagLocalDataSource _tagDataSource = TagLocalDataSource();
+  late final TagLocalDataSource _tagDataSource =
+      widget.tagDataSource ?? TagLocalDataSource();
+
+  bool _habitsFailed = false;
+  bool _tasksFailed = false;
+  bool _tagsFailed = false;
+
+  /// Lets a slow, outdated task load be ignored.
+  int _tasksRequestId = 0;
 
   List<Widget> get _pages => [
-    HomeScreen(
-      key: ValueKey('home-$_dataVersion'),
-      habits: _habits,
-      onHabitUpdated: _updateHabit,
-      onHabitDeleted: _deleteHabit,
-      onAddHabit: _openAddHabitScreen,
-      onHabitsReordered: _reorderHabits,
+    _habitPage(
+      HomeScreen(
+        key: ValueKey('home-$_dataVersion'),
+        habits: _habits,
+        onHabitUpdated: _updateHabit,
+        onHabitDeleted: _deleteHabit,
+        onAddHabit: _openAddHabitScreen,
+        onHabitsReordered: _reorderHabits,
+      ),
     ),
-    DailyTasksScreen(
-      tasks: _dailyTasks,
-      allTasks: _allDailyTasks,
-      selectedDate: _selectedTaskDate,
-      onDateChanged: _selectTaskDate,
-      onTaskTapped: _openEditTaskScreen,
-      onTaskUpdated: _updateDailyTask,
-      onTaskDeleted: _deleteDailyTask,
-      tags: _tags,
-      onManageTags: _openManageTags,
-      onTasksReordered: _reorderDailyTasks,
-    ),
-    InsightsScreen(habits: _habits, isActive: _selectedIndex == 2),
-    HistoryScreen(
-      habits: _habits,
-      isActive: _selectedIndex == 3,
-      onHabitUpdated: _updateHabit,
-      onHabitDeleted: _deleteHabit,
-      onProgressChanged: _handleProgressChanged,
+    _tasksPage(),
+    _habitPage(InsightsScreen(habits: _habits, isActive: _selectedIndex == 2)),
+    _habitPage(
+      HistoryScreen(
+        habits: _habits,
+        isActive: _selectedIndex == 3,
+        onHabitUpdated: _updateHabit,
+        onHabitDeleted: _deleteHabit,
+        onProgressChanged: _handleProgressChanged,
+      ),
     ),
     SettingsScreen(
       onDataRestored: _reloadAllData,
       onManageTags: _openManageTags,
     ),
   ];
+
+  /// [page], unless the habits it depends on couldn't be loaded.
+  Widget _habitPage(Widget page) {
+    if (!_habitsFailed) return page;
+
+    return LoadErrorView(
+      title: "Couldn't load your habits",
+      onRetry: _loadHabits,
+    );
+  }
+
+  Widget _tasksPage() {
+    if (_tasksFailed) {
+      return LoadErrorView(
+        title: "Couldn't load your tasks",
+        onRetry: () => _loadDailyTasks(_selectedTaskDate),
+      );
+    }
+
+    // Tasks still work without tags, so only warn about those.
+    return Column(
+      children: [
+        if (_tagsFailed)
+          SafeArea(
+            bottom: false,
+            child: LoadErrorBanner(
+              message: "Couldn't load your tags.",
+              onRetry: _loadTags,
+            ),
+          ),
+        Expanded(
+          // Keeps the screen's state when the banner comes and goes.
+          key: const ValueKey('tasks-screen'),
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: _tagsFailed,
+            child: DailyTasksScreen(
+              tasks: _dailyTasks,
+              allTasks: _allDailyTasks,
+              selectedDate: _selectedTaskDate,
+              onDateChanged: _selectTaskDate,
+              onTaskTapped: _openEditTaskScreen,
+              onTaskUpdated: _updateDailyTask,
+              onTaskDeleted: _deleteDailyTask,
+              tags: _tags,
+              onManageTags: _openManageTags,
+              onTasksReordered: _reorderDailyTasks,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 
   @override
   void initState() {
@@ -80,14 +146,28 @@ class _AppShellState extends State<AppShell> {
     _loadTags();
   }
 
+  void _logLoadError(String what, Object error, StackTrace stackTrace) {
+    debugPrint('Failed to load $what: $error');
+    debugPrintStack(stackTrace: stackTrace);
+  }
+
   Future<void> _loadHabits() async {
-    final savedHabits = await _habitDataSource.getAllHabits();
+    try {
+      final savedHabits = await _habitDataSource.getAllHabits();
+      if (!mounted) return;
 
-    if (!mounted) return;
+      setState(() {
+        _habits
+          ..clear()
+          ..addAll(savedHabits);
+        _habitsFailed = false;
+      });
+    } catch (error, stackTrace) {
+      _logLoadError('habits', error, stackTrace);
+      if (!mounted) return;
 
-    setState(() {
-      _habits.addAll(savedHabits);
-    });
+      setState(() => _habitsFailed = true);
+    }
   }
 
   /// Progress was edited from another tab; make Home re-read it.
@@ -98,16 +178,11 @@ class _AppShellState extends State<AppShell> {
 
   /// Reloads everything from the database (used after restoring a backup).
   Future<void> _reloadAllData() async {
-    final savedHabits = await _habitDataSource.getAllHabits();
+    await _loadHabits();
     if (!mounted) return;
 
-    setState(() {
-      _habits
-        ..clear()
-        ..addAll(savedHabits);
-      // A new key makes Home rebuild its state and re-read progress.
-      _dataVersion++;
-    });
+    // A new key makes Home rebuild its state and re-read progress.
+    setState(() => _dataVersion++);
 
     await _loadTags();
     await _loadDailyTasks(_selectedTaskDate);
@@ -165,14 +240,22 @@ class _AppShellState extends State<AppShell> {
   }
 
   Future<void> _loadTags() async {
-    final saved = await _tagDataSource.getAllTags();
-    if (!mounted) return;
+    try {
+      final saved = await _tagDataSource.getAllTags();
+      if (!mounted) return;
 
-    setState(() {
-      _tags
-        ..clear()
-        ..addAll(saved);
-    });
+      setState(() {
+        _tags
+          ..clear()
+          ..addAll(saved);
+        _tagsFailed = false;
+      });
+    } catch (error, stackTrace) {
+      _logLoadError('tags', error, stackTrace);
+      if (!mounted) return;
+
+      setState(() => _tagsFailed = true);
+    }
   }
 
   /// Saves a new tag (from the task form) and returns it.
@@ -327,25 +410,31 @@ class _AppShellState extends State<AppShell> {
   }
 
   Future<void> _loadDailyTasks(DateTime date) async {
-    final results = await Future.wait([
-      _dailyTaskDataSource.getTasksForDate(date),
-      _dailyTaskDataSource.getAllTasks(),
-    ]);
+    final requestId = ++_tasksRequestId;
 
-    final savedTasks = results[0];
-    final allSavedTasks = results[1];
+    try {
+      final results = await Future.wait([
+        _dailyTaskDataSource.getTasksForDate(date),
+        _dailyTaskDataSource.getAllTasks(),
+      ]);
 
-    if (!mounted) return;
+      if (!mounted || requestId != _tasksRequestId) return;
 
-    setState(() {
-      _dailyTasks
-        ..clear()
-        ..addAll(savedTasks);
+      setState(() {
+        _dailyTasks
+          ..clear()
+          ..addAll(results[0]);
+        _allDailyTasks
+          ..clear()
+          ..addAll(results[1]);
+        _tasksFailed = false;
+      });
+    } catch (error, stackTrace) {
+      _logLoadError('tasks', error, stackTrace);
+      if (!mounted || requestId != _tasksRequestId) return;
 
-      _allDailyTasks
-        ..clear()
-        ..addAll(allSavedTasks);
-    });
+      setState(() => _tasksFailed = true);
+    }
   }
 
   Future<void> _updateHabit(Habit habit) async {
@@ -423,7 +512,7 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(index: _selectedIndex, children: _pages),
-      floatingActionButton: _selectedIndex == 1
+      floatingActionButton: _selectedIndex == 1 && !_tasksFailed
           ? FloatingActionButton.extended(
               onPressed: _openAddTaskScreen,
               icon: const Icon(Icons.add),
