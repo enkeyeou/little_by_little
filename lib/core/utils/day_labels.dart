@@ -24,6 +24,14 @@ int daysBetween(DateTime from, DateTime to) {
   return end.difference(start).inDays;
 }
 
+/// The calendar date [days] after [date] (before it, if negative), at
+/// midnight.
+///
+/// Use this instead of adding a [Duration]: a day is 23 or 25 hours long when
+/// the clocks change, so 24-hour steps can land on the wrong date.
+DateTime addDays(DateTime date, int days) =>
+    DateTime(date.year, date.month, date.day + days);
+
 /// A friendly label for [day]: "Today", "Yesterday", "Mon, Dec 14", or
 /// "Mon, Dec 14, 2025" when it falls in a different year than [today].
 String describeDay(DateTime day, {required DateTime today}) {

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/utils/calendar_dates.dart';
+import '../../../../core/utils/day_labels.dart';
 import '../../../habits/domain/models/habit.dart';
 import '../../../habits/domain/models/habit_progress.dart';
 
@@ -71,7 +72,7 @@ class _HabitProgressCalendarState extends State<HabitProgressCalendar> {
           _visibleMonth.month + direction,
         );
       } else {
-        _focusedDate = _focusedDate.add(Duration(days: direction * 7));
+        _focusedDate = addDays(_focusedDate, direction * 7);
 
         _visibleMonth = DateTime(_focusedDate.year, _focusedDate.month);
       }
@@ -195,7 +196,7 @@ class _HabitProgressCalendarState extends State<HabitProgressCalendar> {
       padding: const EdgeInsets.only(top: 14),
       child: Row(
         children: List.generate(7, (index) {
-          final date = weekStart.add(Duration(days: index));
+          final date = addDays(weekStart, index);
 
           return Expanded(
             child: Column(

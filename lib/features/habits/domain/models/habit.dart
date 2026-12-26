@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'dart:convert';
 
+import '../../../../core/utils/day_labels.dart';
 import 'habit_icon.dart';
 
 enum TrackingType { completion, counter }
@@ -68,15 +69,7 @@ class Habit {
       case HabitScheduleType.everyNDays:
         if (everyNDays <= 0) return false;
 
-        final startDate = DateTime(
-          createdAt.year,
-          createdAt.month,
-          createdAt.day,
-        );
-
-        final targetDate = DateTime(date.year, date.month, date.day);
-
-        final difference = targetDate.difference(startDate).inDays;
+        final difference = daysBetween(createdAt, date);
 
         return difference >= 0 && difference % everyNDays == 0;
 

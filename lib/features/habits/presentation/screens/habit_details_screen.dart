@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/utils/calendar_dates.dart';
+import '../../../../core/utils/day_labels.dart';
 import '../../domain/habit_outcome_calculator.dart';
 import '../../domain/models/habit.dart';
 import 'add_habit_screen.dart';
@@ -155,7 +156,7 @@ class _HabitDetailsScreenState extends State<HabitDetailsScreen> {
     final selectedDay = _dateOnly(selectedDate);
 
     final weekStart = CalendarDates.startOfWeek(selectedDay);
-    final weekEnd = weekStart.add(const Duration(days: 6));
+    final weekEnd = addDays(weekStart, 6);
 
     int total = 0;
 
@@ -481,11 +482,11 @@ class _HabitDetailsScreenState extends State<HabitDetailsScreen> {
       return createdWeek;
     }
 
-    return createdWeek.add(const Duration(days: 7));
+    return addDays(createdWeek, 7);
   }
 
   bool _isWeekSuccessful(DateTime weekStart) {
-    final weekEnd = weekStart.add(const Duration(days: 6));
+    final weekEnd = addDays(weekStart, 6);
     final today = DateTime.now();
     final effectiveWeekEnd = today.isBefore(weekEnd)
         ? DateTime(today.year, today.month, today.day)
@@ -564,7 +565,7 @@ class _HabitDetailsScreenState extends State<HabitDetailsScreen> {
 
       if (today.weekday != DateTime.saturday &&
           !_isWeekSuccessful(currentWeek)) {
-        week = week.subtract(const Duration(days: 7));
+        week = addDays(week, -7);
       }
 
       while (!week.isBefore(createdWeek)) {
@@ -573,7 +574,7 @@ class _HabitDetailsScreenState extends State<HabitDetailsScreen> {
         }
 
         streak++;
-        week = week.subtract(const Duration(days: 7));
+        week = addDays(week, -7);
       }
 
       return streak;
@@ -622,7 +623,7 @@ class _HabitDetailsScreenState extends State<HabitDetailsScreen> {
           currentStreak = 0;
         }
 
-        week = week.add(const Duration(days: 7));
+        week = addDays(week, 7);
       }
 
       return bestStreak;
@@ -695,7 +696,7 @@ class _HabitDetailsScreenState extends State<HabitDetailsScreen> {
 
     if (isWeeklyCounter) {
       final weekStart = CalendarDates.startOfWeek(normalizedDate);
-      final weekEnd = weekStart.add(const Duration(days: 6));
+      final weekEnd = addDays(weekStart, 6);
 
       final weeklyTotal = _progressHistory
           .where((item) {
