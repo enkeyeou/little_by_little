@@ -9,10 +9,14 @@ class HabitProgressCalendar extends StatefulWidget {
   final List<Habit> habits;
   final List<HabitProgress> progressHistory;
 
+  /// The current day, without a time.
+  final DateTime today;
+
   const HabitProgressCalendar({
     super.key,
     required this.habits,
     required this.progressHistory,
+    required this.today,
   });
 
   @override
@@ -29,7 +33,24 @@ class _HabitProgressCalendarState extends State<HabitProgressCalendar> {
   void initState() {
     super.initState();
 
-    _focusedDate = _dateOnly(DateTime.now());
+    _showToday();
+  }
+
+  @override
+  void didUpdateWidget(covariant HabitProgressCalendar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final oldToday = oldWidget.today;
+    if (oldToday == widget.today) return;
+
+    // Follow the new day, unless another week or month is being browsed.
+    if (_focusedDate == oldToday &&
+        _visibleMonth == DateTime(oldToday.year, oldToday.month)) {
+      _showToday();
+    }
+  }
+
+  void _showToday() {
+    _focusedDate = widget.today;
     _visibleMonth = DateTime(_focusedDate.year, _focusedDate.month);
   }
 
@@ -258,7 +279,7 @@ class _HabitProgressCalendarState extends State<HabitProgressCalendar> {
   }
 
   Widget _buildDayIndicator(DateTime date) {
-    final isToday = DateUtils.isSameDay(date, DateTime.now());
+    final isToday = DateUtils.isSameDay(date, widget.today);
 
     final progress = _getDailyProgress(date);
 

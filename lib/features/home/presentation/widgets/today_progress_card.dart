@@ -10,6 +10,7 @@ class TodayProgressCard extends StatelessWidget {
   final int scheduledHabits;
   final List<Habit> habits;
   final List<HabitProgress> progressHistory;
+  final DateTime today;
 
   const TodayProgressCard({
     super.key,
@@ -17,6 +18,7 @@ class TodayProgressCard extends StatelessWidget {
     required this.scheduledHabits,
     required this.habits,
     required this.progressHistory,
+    required this.today,
   });
 
   @override
@@ -114,6 +116,7 @@ class TodayProgressCard extends StatelessWidget {
           HabitProgressCalendar(
             habits: habits,
             progressHistory: progressHistory,
+            today: today,
           ),
         ],
       ),
