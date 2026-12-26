@@ -40,9 +40,10 @@ class BackupCodec {
   /// Version 2: a task's date may be null (undated tasks).
   /// Version 3: adds tags, and each task lists its tag ids.
   /// Version 4: habits and tasks carry their custom order.
+  /// Version 5: habits carry their earlier settings.
   ///
-  /// Older backups still restore: they simply have no tags or custom order.
-  static const int currentVersion = 4;
+  /// Older backups still restore: they simply lack what was added later.
+  static const int currentVersion = 5;
 
   static const String notABackupMessage =
       "That doesn't look like a Little by Little backup.";

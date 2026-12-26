@@ -170,7 +170,12 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
       sortOrder: existingHabit?.sortOrder,
     );
 
-    Navigator.pop(context, habit);
+    Navigator.pop(
+      context,
+      existingHabit == null
+          ? habit
+          : habit.keepingHistoryOf(existingHabit, today: DateTime.now()),
+    );
   }
 
   void _revealFirstError(GlobalKey key) {

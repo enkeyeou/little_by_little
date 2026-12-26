@@ -31,7 +31,7 @@ class AppDatabase {
 
     return await openDatabase(
       path,
-      version: 8,
+      version: 9,
       onCreate: _createDatabase,
       onUpgrade: _upgradeDatabase,
     );
@@ -62,6 +62,7 @@ class AppDatabase {
     await _createDailyTasksTable(db);
     await createTagTables(db);
     await addSortOrderColumns(db);
+    await addPastRulesColumn(db);
   }
 
   Future<void> _upgradeDatabase(
@@ -117,6 +118,9 @@ class AppDatabase {
     }
     if (oldVersion < 8) {
       await addSortOrderColumns(db);
+    }
+    if (oldVersion < 9) {
+      await addPastRulesColumn(db);
     }
   }
 
@@ -219,4 +223,16 @@ Future<void> addSortOrderColumns(Database db) async {
 
     await db.execute('ALTER TABLE $table ADD COLUMN sort_order INTEGER');
   }
+}
+
+/// Schema version 9: habits remember their earlier settings.
+///
+/// Existing habits start with no history. Like [addSortOrderColumns], running
+/// this twice is harmless.
+Future<void> addPastRulesColumn(Database db) async {
+  final columns = await db.rawQuery('PRAGMA table_info(habits)');
+  if (columns.isEmpty) return;
+  if (columns.any((column) => column['name'] == 'past_rules')) return;
+
+  await db.execute('ALTER TABLE habits ADD COLUMN past_rules TEXT');
 }
