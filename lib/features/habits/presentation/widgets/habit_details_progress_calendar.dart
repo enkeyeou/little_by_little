@@ -249,12 +249,14 @@ class _HabitDetailsProgressCalendarState
     final isSuccessful = widget.isSuccessfulForDate(date, progress);
 
     final count = progress?.count ?? 0;
+    // The goal that applied on this day.
+    final rules = habit.rulesOn(date);
 
     final hasDailyCounterGoal =
-        habit.trackingType == TrackingType.counter &&
-        habit.counterGoalPeriod == CounterGoalPeriod.daily &&
-        habit.counterGoal != null &&
-        habit.counterGoal! > 0;
+        rules.trackingType == TrackingType.counter &&
+        rules.counterGoalPeriod == CounterGoalPeriod.daily &&
+        rules.counterGoal != null &&
+        rules.counterGoal! > 0;
 
     final showProgressRing =
         habit.trackingType == TrackingType.counter && hasDailyCounterGoal;
@@ -262,10 +264,10 @@ class _HabitDetailsProgressCalendarState
     final showCounterOutline =
         habit.trackingType == TrackingType.counter &&
         !hasDailyCounterGoal &&
-        count > 0;
+        (count > 0 || isSuccessful);
 
     final ringProgress = showProgressRing
-        ? (count / habit.counterGoal!).clamp(0.0, 1.0)
+        ? (count / rules.counterGoal!).clamp(0.0, 1.0)
         : 0.0;
 
     return GestureDetector(

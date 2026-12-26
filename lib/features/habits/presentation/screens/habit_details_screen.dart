@@ -93,7 +93,8 @@ class _HabitDetailsScreenState extends State<HabitDetailsScreen> {
       progressDescription = 'Upcoming';
     } else if (progress == null) {
       progressDescription = 'No progress recorded for this date.';
-    } else if (widget.habit.trackingType == TrackingType.completion) {
+    } else if (widget.habit.rulesOn(date).trackingType ==
+        TrackingType.completion) {
       progressDescription = progress.isCompleted
           ? 'Completed'
           : 'Not completed';
@@ -109,7 +110,7 @@ class _HabitDetailsScreenState extends State<HabitDetailsScreen> {
     );
 
     if (shouldEdit == true && mounted && !isBeforeCreation && !isFutureDate) {
-      if (widget.habit.trackingType == TrackingType.completion) {
+      if (widget.habit.rulesOn(date).trackingType == TrackingType.completion) {
         await _editCompletion(date, progress);
       } else {
         await _editCounter(date, progress);
@@ -125,7 +126,7 @@ class _HabitDetailsScreenState extends State<HabitDetailsScreen> {
   }
 
   Future<void> _editCounter(DateTime date, HabitProgress? progress) {
-    final habit = widget.habit;
+    final habit = widget.habit.rulesOn(date);
 
     return showCounterProgressEditor(
       context,

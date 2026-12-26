@@ -89,39 +89,41 @@ class HabitDetailStats {
     );
   }
 
-  bool usesWeeklyStreak() {
-    return habit.scheduleType == HabitScheduleType.weeklyTarget ||
-        (habit.trackingType == TrackingType.counter &&
-            habit.counterGoalPeriod == CounterGoalPeriod.weekly);
+  bool usesWeeklyStreak() => _isWeekly(habit);
+
+  bool _isWeekly(Habit rules) {
+    return !HabitOutcomeCalculator.countsTowardDailyStreak(rules);
   }
 
   bool _isProgressSuccessful(HabitProgress? progress) {
     if (progress == null) return false;
+    final rules = habit.rulesOn(progress.date);
 
-    if (habit.trackingType == TrackingType.completion) {
+    if (rules.trackingType == TrackingType.completion) {
       return progress.isCompleted;
     }
 
-    if (habit.counterGoalPeriod == CounterGoalPeriod.weekly) {
+    if (rules.counterGoalPeriod == CounterGoalPeriod.weekly) {
       return progress.isCompleted;
     }
 
-    final goal = habit.counterGoal;
+    final goal = rules.counterGoal;
     return goal == null ? progress.count > 0 : progress.count >= goal;
   }
 
   bool _isWeeklyTargetSession(HabitProgress? progress) {
     if (progress == null) return false;
+    final rules = habit.rulesOn(progress.date);
 
-    if (habit.trackingType == TrackingType.completion) {
+    if (rules.trackingType == TrackingType.completion) {
       return progress.isCompleted;
     }
 
-    if (habit.counterGoalPeriod == CounterGoalPeriod.weekly) {
+    if (rules.counterGoalPeriod == CounterGoalPeriod.weekly) {
       return progress.count > 0;
     }
 
-    final goal = habit.counterGoal;
+    final goal = rules.counterGoal;
 
     return goal == null ? progress.count > 0 : progress.count >= goal;
   }
@@ -143,6 +145,9 @@ class HabitDetailStats {
         ? DateTime(today.year, today.month, today.day)
         : weekEnd;
 
+    // A week with an edit in it follows the settings it ended with.
+    final rules = habit.rulesOn(effectiveWeekEnd);
+
     final createdDate = DateTime(
       habit.createdAt.year,
       habit.createdAt.month,
@@ -163,31 +168,50 @@ class HabitDetailStats {
           !weekStart.isBefore(_getFirstFullWeekStart());
     }).toList();
 
-    if (habit.scheduleType == HabitScheduleType.weeklyTarget) {
+    // Before an edit made this a weekly habit, a week counts if every day that
+    // was due got done.
+    if (!_isWeekly(rules)) {
+      if (weekStart.isBefore(_getFirstFullWeekStart())) return false;
+      final due = [
+        for (var i = 0; i < 7; i++)
+          if (habit.isScheduledFor(addDays(weekStart, i)))
+            addDays(weekStart, i),
+      ];
+      return due.isNotEmpty &&
+          due.every(
+            (day) => relevantProgress.any(
+              (progress) =>
+                  _dateOnly(progress.date) == day &&
+                  HabitOutcomeCalculator.isSuccessful(habit, progress),
+            ),
+          );
+    }
+
+    if (rules.scheduleType == HabitScheduleType.weeklyTarget) {
       final successfulOccurrences = relevantProgress.where((progress) {
-        if (habit.trackingType == TrackingType.completion) {
+        if (rules.trackingType == TrackingType.completion) {
           return progress.isCompleted;
         }
 
-        if (habit.counterGoalPeriod == CounterGoalPeriod.weekly) {
+        if (rules.counterGoalPeriod == CounterGoalPeriod.weekly) {
           return progress.count > 0;
         }
 
-        final goal = habit.counterGoal;
+        final goal = rules.counterGoal;
 
         return goal == null ? progress.count > 0 : progress.count >= goal;
       }).length;
 
-      final meetsWeeklyTarget = successfulOccurrences >= habit.weeklyTarget;
+      final meetsWeeklyTarget = successfulOccurrences >= rules.weeklyTarget;
 
-      if (habit.trackingType == TrackingType.counter &&
-          habit.counterGoalPeriod == CounterGoalPeriod.weekly) {
+      if (rules.trackingType == TrackingType.counter &&
+          rules.counterGoalPeriod == CounterGoalPeriod.weekly) {
         final totalCount = relevantProgress.fold<int>(
           0,
           (total, progress) => total + progress.count,
         );
 
-        return meetsWeeklyTarget && totalCount >= (habit.counterGoal ?? 0);
+        return meetsWeeklyTarget && totalCount >= (rules.counterGoal ?? 0);
       }
 
       return meetsWeeklyTarget;
@@ -198,7 +222,7 @@ class HabitDetailStats {
       (total, progress) => total + progress.count,
     );
 
-    final goal = habit.counterGoal;
+    final goal = rules.counterGoal;
 
     return goal == null ? totalCount > 0 : totalCount >= goal;
   }
@@ -283,14 +307,16 @@ class HabitDetailStats {
     final day = _dateOnly(date);
     if (day.isBefore(_createdDate) || day.isAfter(_today)) return false;
 
-    if (habit.scheduleType == HabitScheduleType.weeklyTarget) {
+    final rules = habit.rulesOn(day);
+
+    if (rules.scheduleType == HabitScheduleType.weeklyTarget) {
       return _isWeeklyTargetSession(progress);
     }
 
     if (!habit.isScheduledFor(day)) return false;
 
-    if (habit.trackingType == TrackingType.counter &&
-        habit.counterGoalPeriod == CounterGoalPeriod.weekly) {
+    if (rules.trackingType == TrackingType.counter &&
+        rules.counterGoalPeriod == CounterGoalPeriod.weekly) {
       final weekStart = CalendarDates.startOfWeek(day);
       final weekEnd = addDays(weekStart, 6);
 
@@ -306,7 +332,7 @@ class HabitDetailStats {
           })
           .fold<int>(0, (total, item) => total + item.count);
 
-      final goal = habit.counterGoal;
+      final goal = rules.counterGoal;
       return goal != null && weeklyTotal >= goal;
     }
 

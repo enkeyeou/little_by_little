@@ -126,7 +126,7 @@ class _EntryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final habit = entry.habit;
-    final amount = describeEntryAmount(habit, entry.count);
+    final amount = describeEntryAmount(entry.rules, entry.count);
 
     return Semantics(
       button: onTap != null,

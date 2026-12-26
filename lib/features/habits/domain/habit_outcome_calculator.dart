@@ -37,6 +37,12 @@ class HabitDayEntry {
 
   final bool isDone;
 
+  /// The habit's settings on that day.
+  Habit get rules => habit.rulesOn(date ?? DateTime.now());
+
+  /// The day this entry is for.
+  final DateTime? date;
+
   /// What was logged that day for counter habits (0 when nothing was logged).
   final int count;
 
@@ -45,6 +51,7 @@ class HabitDayEntry {
     required this.isDue,
     required this.isDone,
     this.count = 0,
+    this.date,
   });
 }
 
@@ -64,7 +71,16 @@ class HabitOutcomeCalculator {
     for (final item in progress) {
       (_progressByHabit[item.habitId] ??= {})[_dateOnly(item.date)] = item;
     }
-    _dailyHabits = this.habits.where(countsTowardDailyStreak).toList();
+    // Including habits that were daily before an edit.
+    _dailyHabits = this.habits
+        .where(
+          (habit) =>
+              countsTowardDailyStreak(habit) ||
+              habit.pastRules.any(
+                (past) => countsTowardDailyStreak(past.habit),
+              ),
+        )
+        .toList();
   }
 
   static DateTime _dateOnly(DateTime date) =>
@@ -73,13 +89,14 @@ class HabitOutcomeCalculator {
   /// Whether a single logged session counts as a success for [habit].
   static bool isSuccessful(Habit habit, HabitProgress? progress) {
     if (progress == null) return false;
-    if (habit.trackingType == TrackingType.completion) {
+    final rules = habit.rulesOn(progress.date);
+    if (rules.trackingType == TrackingType.completion) {
       return progress.isCompleted;
     }
-    if (habit.counterGoalPeriod == CounterGoalPeriod.weekly) {
+    if (rules.counterGoalPeriod == CounterGoalPeriod.weekly) {
       return progress.count > 0;
     }
-    final goal = habit.counterGoal;
+    final goal = rules.counterGoal;
     return goal == null ? progress.count > 0 : progress.count >= goal;
   }
 
@@ -97,10 +114,11 @@ class HabitOutcomeCalculator {
     final date = _dateOnly(day);
     final weekStart = CalendarDates.startOfWeek(date);
     final created = _dateOnly(habit.createdAt);
+    final rules = habit.rulesOn(date);
     final weeklyGoal =
-        habit.trackingType == TrackingType.counter &&
-            habit.counterGoalPeriod == CounterGoalPeriod.weekly
-        ? habit.counterGoal
+        rules.trackingType == TrackingType.counter &&
+            rules.counterGoalPeriod == CounterGoalPeriod.weekly
+        ? rules.counterGoal
         : null;
 
     HabitProgress? onDay;
@@ -165,14 +183,26 @@ class HabitOutcomeCalculator {
       final done = isSuccessful(habit, progress);
       final count = progress?.count ?? 0;
 
-      if (countsTowardDailyStreak(habit)) {
+      if (countsTowardDailyStreak(habit.rulesOn(date))) {
         if (!habit.isScheduledFor(date)) continue;
         entries.add(
-          HabitDayEntry(habit: habit, isDue: true, isDone: done, count: count),
+          HabitDayEntry(
+            habit: habit,
+            date: date,
+            isDue: true,
+            isDone: done,
+            count: count,
+          ),
         );
       } else if (done) {
         entries.add(
-          HabitDayEntry(habit: habit, isDue: false, isDone: true, count: count),
+          HabitDayEntry(
+            habit: habit,
+            date: date,
+            isDue: false,
+            isDone: true,
+            count: count,
+          ),
         );
       }
     }
@@ -187,6 +217,7 @@ class HabitOutcomeCalculator {
     var met = 0;
     for (final habit in _dailyHabits) {
       if (date.isBefore(_dateOnly(habit.createdAt)) ||
+          !countsTowardDailyStreak(habit.rulesOn(date)) ||
           !habit.isScheduledFor(date)) {
         continue;
       }
@@ -239,6 +270,7 @@ class HabitOutcomeCalculator {
 
       final ok = isSuccessful(habit, byDate[day]);
       if (daily) {
+        if (!countsTowardDailyStreak(habit.rulesOn(day))) continue;
         if (!habit.isScheduledFor(day)) continue;
         // Gentle: today is still in progress, so only count it once done.
         if (day == end && !ok) continue;
