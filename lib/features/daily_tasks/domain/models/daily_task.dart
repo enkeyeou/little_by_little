@@ -1,5 +1,8 @@
 import '../../../../core/utils/day_labels.dart';
 
+/// How often a task comes back after it is completed.
+enum TaskRepeat { none, daily, weekly }
+
 class DailyTask {
   final String id;
   final String title;
@@ -19,6 +22,10 @@ class DailyTask {
   /// leaves them out; use [toBackupMap] when they should travel with the task.
   final List<String> tagIds;
 
+  /// Null if never set. [TaskRepeat.none] records that it was turned off, so
+  /// that turning it off is saved over the old value.
+  final TaskRepeat? repeat;
+
   const DailyTask({
     required this.id,
     required this.title,
@@ -29,7 +36,35 @@ class DailyTask {
     required this.createdAt,
     this.tagIds = const [],
     this.sortOrder,
+    this.repeat,
   });
+
+  bool get repeats => repeat == TaskRepeat.daily || repeat == TaskRepeat.weekly;
+
+  /// The occurrence that follows this one, on the first of its dates that is
+  /// after this one and not before [today]. Null if the task doesn't repeat.
+  DailyTask? nextOccurrence({required DateTime today}) {
+    final current = date;
+    if (!repeats || current == null) return null;
+
+    final step = repeat == TaskRepeat.daily ? 1 : 7;
+    var next = addDays(current, step);
+    while (next.isBefore(DateTime(today.year, today.month, today.day))) {
+      next = addDays(next, step);
+    }
+
+    return DailyTask(
+      // The same date always gives the same id, so it is only created once.
+      id: '${id.split('@').first}@${dateKey(next)}',
+      title: title,
+      description: description,
+      date: next,
+      isPinned: isPinned,
+      createdAt: createdAt,
+      tagIds: tagIds,
+      repeat: repeat,
+    );
+  }
 
   bool get isUndated => date == null;
 
@@ -50,6 +85,7 @@ class DailyTask {
       'is_pinned': isPinned ? 1 : 0,
       'created_at': createdAt.toIso8601String(),
       'sort_order': sortOrder,
+      if (repeat != null) 'repeat': repeat!.name,
     };
   }
 
@@ -68,6 +104,9 @@ class DailyTask {
       isPinned: (map['is_pinned'] as int? ?? 0) == 1,
       createdAt: DateTime.parse(map['created_at'] as String),
       sortOrder: map['sort_order'] as int?,
+      repeat: map['repeat'] == null
+          ? null
+          : TaskRepeat.values.byName(map['repeat'] as String),
       tagIds: [
         // Only present in backups; database rows keep tags in their own table.
         if (map['tag_ids'] is List)
@@ -104,6 +143,7 @@ class DailyTask {
       isPinned: isPinned ?? this.isPinned,
       createdAt: createdAt,
       tagIds: tagIds ?? this.tagIds,
+      repeat: repeat,
       sortOrder:
           sortOrder ?? (isSameDay(newDate, this.date) ? this.sortOrder : null),
     );

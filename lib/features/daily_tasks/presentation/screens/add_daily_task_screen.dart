@@ -41,6 +41,7 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
 
   /// False when the task should have no date.
   late bool _hasDate;
+  late TaskRepeat _repeat;
 
   /// The tags on offer (grows when a new tag is created from this screen).
   late List<Tag> _tags;
@@ -62,6 +63,7 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
     );
     _selectedDate = widget.task?.date ?? widget.initialDate;
     _hasDate = widget.task == null || !widget.task!.isUndated;
+    _repeat = widget.task?.repeat ?? TaskRepeat.none;
     _tags = List.of(widget.tags);
     _selectedTagIds = {...?widget.task?.tagIds};
   }
@@ -129,7 +131,13 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
 
     final now = DateTime.now();
 
+    // Only a task with a date can repeat.
+    final repeat = _hasDate ? _repeat : TaskRepeat.none;
+
     final task = DailyTask(
+      repeat: repeat == TaskRepeat.none && widget.task?.repeat == null
+          ? null
+          : repeat,
       id: widget.task?.id ?? now.microsecondsSinceEpoch.toString(),
       title: _titleController.text.trim(),
       description: _descriptionController.text.trim(),
@@ -397,6 +405,56 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
                   ],
                 ),
               ),
+            if (_hasDate) ...[
+              const SizedBox(height: 24),
+              const Text(
+                'Repeat',
+                style: TextStyle(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: SegmentedButton<TaskRepeat>(
+                  segments: const [
+                    ButtonSegment(value: TaskRepeat.none, label: Text('Never')),
+                    ButtonSegment(
+                      value: TaskRepeat.daily,
+                      label: Text('Daily'),
+                    ),
+                    ButtonSegment(
+                      value: TaskRepeat.weekly,
+                      label: Text('Weekly'),
+                    ),
+                  ],
+                  selected: {_repeat},
+                  showSelectedIcon: false,
+                  onSelectionChanged: (selection) {
+                    setState(() => _repeat = selection.first);
+                  },
+                  style: SegmentedButton.styleFrom(
+                    foregroundColor: AppColors.textSecondary,
+                    selectedForegroundColor: AppColors.primary,
+                    selectedBackgroundColor: AppColors.primary.withValues(
+                      alpha: 0.15,
+                    ),
+                    side: const BorderSide(color: AppColors.border),
+                  ),
+                ),
+              ),
+              if (_repeat != TaskRepeat.none) ...[
+                const SizedBox(height: 8),
+                const Text(
+                  'The next one is added when you complete this one.',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ],
             const SizedBox(height: 32),
             FilledButton(
               onPressed: _saveTask,

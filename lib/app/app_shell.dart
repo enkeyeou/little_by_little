@@ -60,6 +60,7 @@ class _AppShellState extends State<AppShell> {
   late final TasksController _tasks = TasksController(
     widget.dailyTaskDataSource ?? DailyTaskLocalDataSource(),
     selectedDate: widget.clock(),
+    clock: widget.clock,
   );
   late final TagsController _tags = TagsController(
     widget.tagDataSource ?? TagLocalDataSource(),
