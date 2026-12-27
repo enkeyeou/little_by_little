@@ -12,6 +12,9 @@ class DailyTaskList extends StatelessWidget {
   final ValueChanged<DailyTask> onTaskUpdated;
   final ValueChanged<DailyTask> onTaskTapped;
 
+  /// When given, each card gets a delete button that asks first.
+  final ValueChanged<String>? onTaskDeleted;
+
   /// Called with a dragged group in its new order.
   final ValueChanged<List<DailyTask>>? onReorder;
 
@@ -20,6 +23,7 @@ class DailyTaskList extends StatelessWidget {
     required this.tasks,
     required this.onTaskUpdated,
     required this.onTaskTapped,
+    this.onTaskDeleted,
     this.onReorder,
   });
 
@@ -71,6 +75,7 @@ class DailyTaskList extends StatelessWidget {
           tasks: activeTasks,
           onTaskUpdated: onTaskUpdated,
           onTaskTapped: onTaskTapped,
+          onTaskDeleted: onTaskDeleted,
           onReorder: onReorder,
         ),
         if (completedTasks.isNotEmpty) ...[
@@ -85,6 +90,7 @@ class DailyTaskList extends StatelessWidget {
                     task: task,
                     onTaskUpdated: onTaskUpdated,
                     onTaskTapped: onTaskTapped,
+                    onTaskDeleted: onTaskDeleted,
                   ),
                 ),
             ],
