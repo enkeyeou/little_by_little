@@ -109,7 +109,7 @@ void main() {
         tags: [work, home],
         interact: () async {
           await addTitle(tester, 'Buy milk');
-          await tester.tap(find.text('Add Task'));
+          await tester.tap(find.text('Add task'));
         },
       );
 
@@ -138,7 +138,7 @@ void main() {
           await tester.pump();
           await tester.tap(chip('Work'));
           await tester.pump();
-          await tester.tap(find.text('Add Task'));
+          await tester.tap(find.text('Add task'));
         },
       );
 
@@ -156,7 +156,7 @@ void main() {
           await tester.pump();
           await tester.tap(chip('Work'));
           await tester.pump();
-          await tester.tap(find.text('Add Task'));
+          await tester.tap(find.text('Add task'));
         },
       );
 
@@ -172,7 +172,7 @@ void main() {
           // Add Home on top of the existing Work tag.
           await tester.tap(chip('Home'));
           await tester.pump();
-          await tester.tap(find.text('Save Changes'));
+          await tester.tap(find.text('Save changes'));
         },
       );
 
@@ -190,7 +190,7 @@ void main() {
           await tester.pump();
           await tester.tap(chip('Home'));
           await tester.pump();
-          await tester.tap(find.text('Save Changes'));
+          await tester.tap(find.text('Save changes'));
         },
       );
 
@@ -205,7 +205,7 @@ void main() {
         task: existing(tags: ['work', 'deleted']),
         tags: [work, home],
         interact: () async {
-          await tester.tap(find.text('Save Changes'));
+          await tester.tap(find.text('Save changes'));
         },
       );
 
@@ -238,7 +238,7 @@ void main() {
           expect(created.single.name, 'Health');
           expect(chip('Health'), findsOneWidget);
 
-          await tester.tap(find.text('Add Task'));
+          await tester.tap(find.text('Add task'));
         },
       );
 
@@ -329,7 +329,7 @@ void main() {
           // The new tag is selected, and no longer offered as a suggestion.
           expect(chip('School'), findsOneWidget);
 
-          await tester.tap(find.text('Add Task'));
+          await tester.tap(find.text('Add task'));
         },
       );
 

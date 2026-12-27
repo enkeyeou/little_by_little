@@ -47,6 +47,9 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
 
   late Set<String> _selectedTagIds;
 
+  final _scrollController = ScrollController();
+  bool _showTitleError = false;
+
   bool get _isEditing => widget.task != null;
 
   @override
@@ -67,6 +70,7 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
   void dispose() {
     _titleController.dispose();
     _descriptionController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -113,8 +117,12 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
 
   void _saveTask() {
     if (_titleController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a task title.')),
+      setState(() => _showTitleError = true);
+      // The title is at the top, and may be scrolled out of view.
+      _scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
       );
       return;
     }
@@ -181,9 +189,10 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: Text(_isEditing ? 'Edit Task' : 'New Task')),
+      appBar: AppBar(title: Text(_isEditing ? 'Edit task' : 'New task')),
       body: SafeArea(
         child: ListView(
+          controller: _scrollController,
           padding: const EdgeInsets.all(20),
           children: [
             const Text(
@@ -204,10 +213,18 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
             const SizedBox(height: 10),
             TextField(
               controller: _titleController,
+              textCapitalization: TextCapitalization.sentences,
+              onChanged: (value) {
+                if (_showTitleError && value.trim().isNotEmpty) {
+                  setState(() => _showTitleError = false);
+                }
+              },
               style: const TextStyle(color: AppColors.textPrimary),
               decoration: InputDecoration(
                 hintText: 'e.g. Submit assignment',
-                errorText: null,
+                errorText: _showTitleError
+                    ? 'Please enter a task title.'
+                    : null,
                 filled: true,
                 fillColor: AppColors.surface,
                 border: OutlineInputBorder(
@@ -231,6 +248,7 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
             const SizedBox(height: 10),
             TextField(
               controller: _descriptionController,
+              textCapitalization: TextCapitalization.sentences,
               style: const TextStyle(color: AppColors.textPrimary),
               minLines: 3,
               maxLines: 3,
@@ -382,14 +400,14 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
             const SizedBox(height: 32),
             FilledButton(
               onPressed: _saveTask,
-              child: Text(_isEditing ? 'Save Changes' : 'Add Task'),
+              child: Text(_isEditing ? 'Save changes' : 'Add task'),
             ),
             if (_isEditing) ...[
               const SizedBox(height: 16),
               OutlinedButton.icon(
                 onPressed: _confirmDeleteTask,
                 icon: const Icon(Icons.delete_outline),
-                label: const Text('Delete Task'),
+                label: const Text('Delete task'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.danger,
                   side: BorderSide(
