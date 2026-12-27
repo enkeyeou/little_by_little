@@ -76,7 +76,7 @@ void main() {
           expect(find.text('Scheduled for'), findsOneWidget);
 
           await tester.enterText(find.byType(TextField).first, 'Buy milk');
-          await tester.tap(find.text('Add Task'));
+          await tester.tap(find.text('Add task'));
         },
       );
 
@@ -95,7 +95,7 @@ void main() {
           expect(find.textContaining('Undated section'), findsOneWidget);
 
           await tester.enterText(find.byType(TextField).first, 'Learn guitar');
-          await tester.tap(find.text('Add Task'));
+          await tester.tap(find.text('Add task'));
         },
       );
 
@@ -110,7 +110,7 @@ void main() {
         interact: () async {
           expect(selectedMode(tester), {false});
           expect(find.text('Scheduled for'), findsNothing);
-          expect(find.text('Edit Task'), findsOneWidget);
+          expect(find.text('Edit task'), findsOneWidget);
         },
       );
     });
@@ -126,7 +126,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(find.text('Scheduled for'), findsOneWidget);
 
-          await tester.tap(find.text('Save Changes'));
+          await tester.tap(find.text('Save changes'));
         },
       );
 
@@ -146,7 +146,7 @@ void main() {
 
           await tester.tap(find.text('No date'));
           await tester.pumpAndSettle();
-          await tester.tap(find.text('Save Changes'));
+          await tester.tap(find.text('Save changes'));
         },
       );
 
@@ -164,12 +164,28 @@ void main() {
         interact: () async {
           await tester.tap(find.text('No date'));
           await tester.pumpAndSettle();
-          await tester.tap(find.text('Add Task'));
+          await tester.tap(find.text('Add task'));
         },
       );
 
       expect(saved, isNull);
       expect(find.text('Please enter a task title.'), findsOneWidget);
+    });
+
+    testWidgets('the title error clears once a title is typed', (tester) async {
+      await useForm(
+        tester,
+        interact: () async {
+          await tester.tap(find.text('Add task'));
+          await tester.pumpAndSettle();
+          expect(find.text('Please enter a task title.'), findsOneWidget);
+          expect(find.byType(SnackBar), findsNothing);
+
+          await tester.enterText(find.byType(TextField).first, 'Buy milk');
+          await tester.pumpAndSettle();
+          expect(find.text('Please enter a task title.'), findsNothing);
+        },
+      );
     });
   });
 }
