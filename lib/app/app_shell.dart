@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/widgets/load_error_view.dart';
@@ -23,8 +25,12 @@ class AppShell extends StatefulWidget {
   final DailyTaskLocalDataSource? dailyTaskDataSource;
   final TagLocalDataSource? tagDataSource;
 
+  /// Swap in a fixed clock for tests.
+  final DateTime Function() clock;
+
   const AppShell({
     super.key,
+    this.clock = DateTime.now,
     this.habitDataSource,
     this.dailyTaskDataSource,
     this.tagDataSource,
@@ -34,7 +40,7 @@ class AppShell extends StatefulWidget {
   State<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   int _selectedIndex = 0;
   int _dataVersion = 0;
   final List<Habit> _habits = [];
@@ -44,7 +50,11 @@ class _AppShellState extends State<AppShell> {
   final List<DailyTask> _allDailyTasks = [];
   late final DailyTaskLocalDataSource _dailyTaskDataSource =
       widget.dailyTaskDataSource ?? DailyTaskLocalDataSource();
-  DateTime _selectedTaskDate = DateTime.now();
+  late DateTime _selectedTaskDate = widget.clock();
+
+  /// The day last seen, to notice when a new one starts.
+  late DateTime _today;
+  Timer? _midnightTimer;
 
   final List<Tag> _tags = [];
   late final TagLocalDataSource _tagDataSource =
@@ -121,6 +131,7 @@ class _AppShellState extends State<AppShell> {
             context: context,
             removeTop: _tagsFailed,
             child: DailyTasksScreen(
+              clock: widget.clock,
               tasks: _dailyTasks,
               allTasks: _allDailyTasks,
               selectedDate: _selectedTaskDate,
@@ -141,9 +152,58 @@ class _AppShellState extends State<AppShell> {
   @override
   void initState() {
     super.initState();
+    _today = _currentDay;
+    WidgetsBinding.instance.addObserver(this);
+    _scheduleMidnightRefresh();
     _loadHabits();
-    _loadDailyTasks(DateTime.now());
+    _loadDailyTasks(_selectedTaskDate);
     _loadTags();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _midnightTimer?.cancel();
+    super.dispose();
+  }
+
+  /// Timers don't reliably run while the app is in the background, so check
+  /// again on return.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _handleTimePassed();
+  }
+
+  DateTime get _currentDay {
+    final now = widget.clock();
+    return DateTime(now.year, now.month, now.day);
+  }
+
+  /// Covers an app left open overnight.
+  void _scheduleMidnightRefresh() {
+    _midnightTimer?.cancel();
+    final now = widget.clock();
+    final nextDay = DateTime(now.year, now.month, now.day + 1);
+    _midnightTimer = Timer(
+      nextDay.difference(now) + const Duration(seconds: 1),
+      _handleTimePassed,
+    );
+  }
+
+  /// On a new day, moves Tasks on from "today" and rebuilds it, so the Backlog
+  /// is current. A date the person picked themselves is kept.
+  void _handleTimePassed() {
+    _scheduleMidnightRefresh();
+
+    final today = _currentDay;
+    if (today == _today) return;
+
+    final wasOnToday = DailyTask.isSameDay(_selectedTaskDate, _today);
+    setState(() {
+      _today = today;
+      if (wasOnToday) _selectedTaskDate = today;
+    });
+    _loadDailyTasks(_selectedTaskDate);
   }
 
   void _logLoadError(String what, Object error, StackTrace stackTrace) {
