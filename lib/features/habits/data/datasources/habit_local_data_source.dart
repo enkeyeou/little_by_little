@@ -2,6 +2,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../domain/models/habit.dart';
+import '../../domain/models/habit_progress.dart';
 
 class HabitLocalDataSource {
   final AppDatabase _appDatabase;
@@ -59,6 +60,39 @@ class HabitLocalDataSource {
           {'sort_order': i},
           where: 'id = ?',
           whereArgs: [ids[i]],
+        );
+      }
+    });
+  }
+
+  /// Everything logged for a habit, to put back if a delete is undone.
+  Future<List<HabitProgress>> getHistory(String id) async {
+    final db = await _appDatabase.database;
+
+    final results = await db.query(
+      'habit_logs',
+      where: 'habit_id = ?',
+      whereArgs: [id],
+    );
+
+    return results.map(HabitProgress.fromMap).toList();
+  }
+
+  /// Puts a deleted habit back together with its history.
+  Future<void> restoreHabit(Habit habit, List<HabitProgress> history) async {
+    final db = await _appDatabase.database;
+
+    await db.transaction((txn) async {
+      await txn.insert(
+        'habits',
+        habit.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      for (final progress in history) {
+        await txn.insert(
+          'habit_logs',
+          progress.toMap(),
+          conflictAlgorithm: ConflictAlgorithm.replace,
         );
       }
     });
