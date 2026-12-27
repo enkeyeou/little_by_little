@@ -31,7 +31,7 @@ class AppDatabase {
 
     return await openDatabase(
       path,
-      version: 11,
+      version: 12,
       onCreate: _createDatabase,
       onUpgrade: _upgradeDatabase,
     );
@@ -65,6 +65,7 @@ class AppDatabase {
     await addPastRulesColumn(db);
     await addBreaksColumn(db);
     await addReminderColumn(db);
+    await addRepeatColumn(db);
   }
 
   Future<void> _upgradeDatabase(
@@ -129,6 +130,9 @@ class AppDatabase {
     }
     if (oldVersion < 11) {
       await addReminderColumn(db);
+    }
+    if (oldVersion < 12) {
+      await addRepeatColumn(db);
     }
   }
 
@@ -261,4 +265,13 @@ Future<void> addReminderColumn(Database db) async {
   if (columns.any((column) => column['name'] == 'reminder_minutes')) return;
 
   await db.execute('ALTER TABLE habits ADD COLUMN reminder_minutes INTEGER');
+}
+
+/// Schema version 12: daily tasks can repeat.
+Future<void> addRepeatColumn(Database db) async {
+  final columns = await db.rawQuery('PRAGMA table_info(daily_tasks)');
+  if (columns.isEmpty) return;
+  if (columns.any((column) => column['name'] == 'repeat')) return;
+
+  await db.execute('ALTER TABLE daily_tasks ADD COLUMN repeat TEXT');
 }

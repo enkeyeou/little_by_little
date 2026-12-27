@@ -14,7 +14,13 @@ class TasksController extends DataController {
   /// Lets a slow, outdated load be ignored.
   int _requestId = 0;
 
-  TasksController(this._source, {required this.selectedDate});
+  final DateTime Function() _clock;
+
+  TasksController(
+    this._source, {
+    required this.selectedDate,
+    DateTime Function() clock = DateTime.now,
+  }) : _clock = clock;
 
   Future<void> load() async {
     final requestId = ++_requestId;
@@ -59,9 +65,20 @@ class TasksController extends DataController {
     await load();
   }
 
+  /// Saves a task. Completing a repeating one creates the next occurrence.
   Future<void> update(DailyTask task) async {
+    final wasOpen = allTasks.any(
+      (saved) => saved.id == task.id && !saved.isCompleted,
+    );
+
     await _source.updateTask(task);
     await load();
+
+    if (!wasOpen || !task.isCompleted) return;
+    final next = task.nextOccurrence(today: _clock());
+    if (next != null && !allTasks.any((saved) => saved.id == next.id)) {
+      await add(next);
+    }
   }
 
   /// Shows the new order straight away, so cards don't jump back while saving.
