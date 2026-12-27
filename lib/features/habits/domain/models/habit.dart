@@ -69,6 +69,10 @@ class Habit {
   /// Pauses and archives, oldest first. Only the last one can be ongoing.
   final List<HabitBreak> breaks;
 
+  /// When to remind, in minutes after midnight. Null if never set, and -1
+  /// once turned off, so that turning it off is saved over the old time.
+  final int? reminderMinutes;
+
   /// The saved fields that decide whether a day was due or done.
   static const _ruleKeys = [
     'tracking_type',
@@ -99,7 +103,10 @@ class Habit {
     this.sortOrder,
     this.pastRules = const [],
     this.breaks = const [],
+    this.reminderMinutes,
   });
+
+  bool get hasReminder => (reminderMinutes ?? -1) >= 0;
 
   HabitBreak? get _ongoingBreak =>
       breaks.isNotEmpty && breaks.last.until == null ? breaks.last : null;
@@ -291,6 +298,7 @@ class Habit {
       'sort_order': sortOrder,
       if (pastRules.isNotEmpty) 'past_rules': _encodeRules(pastRules),
       if (breaks.isNotEmpty) 'breaks': _encodeBreaks(breaks),
+      if (reminderMinutes != null) 'reminder_minutes': reminderMinutes,
     };
   }
 
@@ -325,6 +333,7 @@ class Habit {
       sortOrder: map['sort_order'] as int?,
       pastRules: _decodeRules(map),
       breaks: _decodeBreaks(map),
+      reminderMinutes: map['reminder_minutes'] as int?,
     );
   }
 }

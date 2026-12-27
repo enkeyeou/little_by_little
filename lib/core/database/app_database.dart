@@ -31,7 +31,7 @@ class AppDatabase {
 
     return await openDatabase(
       path,
-      version: 10,
+      version: 11,
       onCreate: _createDatabase,
       onUpgrade: _upgradeDatabase,
     );
@@ -64,6 +64,7 @@ class AppDatabase {
     await addSortOrderColumns(db);
     await addPastRulesColumn(db);
     await addBreaksColumn(db);
+    await addReminderColumn(db);
   }
 
   Future<void> _upgradeDatabase(
@@ -125,6 +126,9 @@ class AppDatabase {
     }
     if (oldVersion < 10) {
       await addBreaksColumn(db);
+    }
+    if (oldVersion < 11) {
+      await addReminderColumn(db);
     }
   }
 
@@ -248,4 +252,13 @@ Future<void> addBreaksColumn(Database db) async {
   if (columns.any((column) => column['name'] == 'breaks')) return;
 
   await db.execute('ALTER TABLE habits ADD COLUMN breaks TEXT');
+}
+
+/// Schema version 11: habits can have a daily reminder time.
+Future<void> addReminderColumn(Database db) async {
+  final columns = await db.rawQuery('PRAGMA table_info(habits)');
+  if (columns.isEmpty) return;
+  if (columns.any((column) => column['name'] == 'reminder_minutes')) return;
+
+  await db.execute('ALTER TABLE habits ADD COLUMN reminder_minutes INTEGER');
 }

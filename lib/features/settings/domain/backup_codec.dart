@@ -42,9 +42,10 @@ class BackupCodec {
   /// Version 4: habits and tasks carry their custom order.
   /// Version 5: habits carry their earlier settings.
   /// Version 6: habits carry their pauses and archives.
+  /// Version 7: habits carry their reminder times.
   ///
   /// Older backups still restore: they simply lack what was added later.
-  static const int currentVersion = 6;
+  static const int currentVersion = 7;
 
   static const String notABackupMessage =
       "That doesn't look like a Little by Little backup.";
