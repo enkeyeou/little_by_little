@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/utils/day_labels.dart';
+import '../../data/backup_files.dart';
 import '../../data/backup_service.dart';
 import '../../domain/backup_codec.dart';
 
@@ -12,6 +14,9 @@ class SettingsScreen extends StatefulWidget {
   /// Swap in a fake for tests; defaults to the real database-backed service.
   final BackupService? backupService;
 
+  /// Swap in a fake for tests; defaults to the system file screen.
+  final BackupFiles backupFiles;
+
   /// Opens tag management. When null, the Tags card is hidden.
   final VoidCallback? onManageTags;
 
@@ -19,6 +24,7 @@ class SettingsScreen extends StatefulWidget {
     super.key,
     this.onDataRestored,
     this.backupService,
+    this.backupFiles = const BackupFiles(),
     this.onManageTags,
   });
 
@@ -66,15 +72,52 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  Future<void> _restoreBackup() async {
+  Future<void> _saveBackupFile() async {
     setState(() => _busy = true);
     try {
+      final data = await _service.collect();
+      final saved = await widget.backupFiles.save(
+        'little_by_little_backup_${dateKey(DateTime.now())}.json',
+        BackupCodec.encode(data),
+      );
+      if (saved) _showMessage('Backup saved: ${_describe(data)}.');
+    } catch (error) {
+      _showMessage('Could not save the backup: $error');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _restoreFromClipboard() {
+    return _restoreBackup(() async {
       final clipboard = await Clipboard.getData(Clipboard.kTextPlain);
       final text = clipboard?.text;
       if (text == null || text.trim().isEmpty) {
         _showMessage('Your clipboard is empty. Copy a backup first.');
-        return;
+        return null;
       }
+      return text;
+    });
+  }
+
+  Future<void> _restoreFromFile() {
+    return _restoreBackup(() async {
+      try {
+        return await widget.backupFiles.open();
+      } on FormatException {
+        _showMessage("That file isn't a Little by Little backup.");
+        return null;
+      }
+    });
+  }
+
+  /// Restores the backup returned by [read], after checking and confirming it.
+  /// [read] returns null when there is nothing to restore.
+  Future<void> _restoreBackup(Future<String?> Function() read) async {
+    setState(() => _busy = true);
+    try {
+      final text = await read();
+      if (text == null) return;
 
       final BackupData data;
       try {
@@ -216,9 +259,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
-                    onPressed: _busy ? null : _copyBackup,
-                    icon: const Icon(Icons.copy_rounded, size: 18),
-                    label: const Text('Copy backup'),
+                    onPressed: _busy ? null : _saveBackupFile,
+                    icon: const Icon(Icons.save_alt_rounded, size: 18),
+                    label: const Text('Save to file'),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: AppColors.background,
@@ -229,7 +272,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
-                    onPressed: _busy ? null : _restoreBackup,
+                    onPressed: _busy ? null : _restoreFromFile,
+                    icon: const Icon(Icons.folder_open_rounded, size: 18),
+                    label: const Text('Restore from file'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(color: AppColors.border),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: _busy ? null : _copyBackup,
+                    icon: const Icon(Icons.copy_rounded, size: 18),
+                    label: const Text('Copy backup'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(color: AppColors.border),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: _busy ? null : _restoreFromClipboard,
                     icon: const Icon(Icons.restore_rounded, size: 18),
                     label: const Text('Restore from clipboard'),
                     style: OutlinedButton.styleFrom(

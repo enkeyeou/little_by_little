@@ -39,6 +39,7 @@ dependencies:
   path: ^1.9.1
 
   material_ui: ^1.14.0
+  file_picker: ^13.6.0
   
 dev_dependencies:
   flutter_test:
