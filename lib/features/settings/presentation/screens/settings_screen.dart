@@ -20,12 +20,16 @@ class SettingsScreen extends StatefulWidget {
   /// Opens tag management. When null, the Tags card is hidden.
   final VoidCallback? onManageTags;
 
+  /// Opens the archived habits.
+  final VoidCallback? onShowArchived;
+
   const SettingsScreen({
     super.key,
     this.onDataRestored,
     this.backupService,
     this.backupFiles = const BackupFiles(),
     this.onManageTags,
+    this.onShowArchived,
   });
 
   @override
@@ -224,6 +228,43 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       onPressed: widget.onManageTags,
                       icon: const Icon(Icons.sell_outlined, size: 18),
                       label: const Text('Manage tags'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.primary,
+                        side: const BorderSide(color: AppColors.border),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+            ],
+            if (widget.onShowArchived != null) ...[
+              _card(
+                children: [
+                  const Text(
+                    'Archived habits',
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'See habits you have put away, and bring them back.',
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 13,
+                      height: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: widget.onShowArchived,
+                      icon: const Icon(Icons.inventory_2_outlined, size: 18),
+                      label: const Text('View archived'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.primary,
                         side: const BorderSide(color: AppColors.border),

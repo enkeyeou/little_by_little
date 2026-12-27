@@ -203,6 +203,37 @@ class _HabitDetailsScreenState extends State<HabitDetailsScreen> {
               }
             },
           ),
+          PopupMenuButton<Habit>(
+            tooltip: 'Pause or archive',
+            // The caller saves the returned habit, as it does after an edit.
+            onSelected: (changed) => Navigator.pop(context, changed),
+            itemBuilder: (context) {
+              final habit = widget.habit;
+
+              return [
+                if (!habit.isPaused && !habit.isArchived)
+                  PopupMenuItem(
+                    value: habit.pause(today: _today),
+                    child: const Text('Pause'),
+                  ),
+                if (habit.isPaused)
+                  PopupMenuItem(
+                    value: habit.resume(today: _today),
+                    child: const Text('Resume'),
+                  ),
+                if (!habit.isArchived)
+                  PopupMenuItem(
+                    value: habit.pause(today: _today, archived: true),
+                    child: const Text('Archive'),
+                  )
+                else
+                  PopupMenuItem(
+                    value: habit.resume(today: _today),
+                    child: const Text('Unarchive'),
+                  ),
+              ];
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.delete_outline),
             tooltip: 'Delete habit',
@@ -230,6 +261,16 @@ class _HabitDetailsScreenState extends State<HabitDetailsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             HabitDetailsHeader(habit: widget.habit),
+
+            if (widget.habit.isPaused || widget.habit.isArchived) ...[
+              const SizedBox(height: 12),
+              Text(
+                widget.habit.isArchived
+                    ? 'Archived. Its history is kept.'
+                    : 'Paused. Days off do not break your streak.',
+                style: const TextStyle(color: AppColors.warning, fontSize: 13),
+              ),
+            ],
 
             const SizedBox(height: 32),
 
