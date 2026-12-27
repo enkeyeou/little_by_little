@@ -6,6 +6,7 @@ import '../../domain/models/tag.dart';
 import '../../domain/overdue_tasks.dart';
 import '../../domain/task_filters.dart';
 import '../../domain/task_order.dart';
+import '../../domain/task_search.dart';
 import '../../domain/task_sections.dart';
 import '../widgets/daily_task_calendar.dart';
 import '../widgets/daily_task_list.dart';
@@ -13,6 +14,8 @@ import '../widgets/overdue_tasks_section.dart';
 import '../widgets/tag_filter_bar.dart';
 import '../widgets/tags_scope.dart';
 import '../widgets/task_list_view.dart';
+import '../widgets/task_search_field.dart';
+import '../widgets/task_search_results.dart';
 import '../widgets/undated_tasks_section.dart';
 
 /// The two ways to look at tasks.
@@ -64,6 +67,9 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
 
   DailyTasksView _view = DailyTasksView.calendar;
 
+  /// What the List view is being searched for.
+  final _searchController = TextEditingController();
+
   /// Tags the list is filtered by. Empty means no filter.
   final Set<String> _filterTagIds = {};
 
@@ -86,6 +92,7 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
   @override
   void dispose() {
     _taskScrollController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -168,13 +175,34 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
   }
 
   Widget _buildListView(DateTime today, List<DailyTask> allTasks) {
-    return TaskListView(
-      allTasks: allTasks,
-      today: today,
-      onTaskUpdated: widget.onTaskUpdated,
-      onTaskTapped: widget.onTaskTapped,
-      onTaskDeleted: widget.onTaskDeleted,
-      onReorder: _onReorder,
+    final query = _searchController.text;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TaskSearchField(
+          controller: _searchController,
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: 16),
+        if (query.trim().isEmpty)
+          TaskListView(
+            allTasks: allTasks,
+            today: today,
+            onTaskUpdated: widget.onTaskUpdated,
+            onTaskTapped: widget.onTaskTapped,
+            onTaskDeleted: widget.onTaskDeleted,
+            onReorder: _onReorder,
+          )
+        else
+          TaskSearchResults(
+            tasks: searchTasks(allTasks, query),
+            today: today,
+            onTaskUpdated: widget.onTaskUpdated,
+            onTaskTapped: widget.onTaskTapped,
+            onTaskDeleted: widget.onTaskDeleted,
+          ),
+      ],
     );
   }
 
