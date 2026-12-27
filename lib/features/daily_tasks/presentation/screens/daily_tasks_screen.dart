@@ -37,8 +37,12 @@ class DailyTasksScreen extends StatefulWidget {
   /// tasks can't be reordered.
   final ValueChanged<List<DailyTask>>? onTasksReordered;
 
+  /// Swap in a fixed clock for tests.
+  final DateTime Function() clock;
+
   const DailyTasksScreen({
     super.key,
+    this.clock = DateTime.now,
     required this.tasks,
     required this.allTasks,
     required this.selectedDate,
@@ -175,7 +179,7 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
+    final now = widget.clock();
     final today = DateTime(now.year, now.month, now.day);
 
     // Ignore filter tags that no longer exist (for example after deleting one).
