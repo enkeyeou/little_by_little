@@ -4,6 +4,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../domain/models/habit.dart';
 import '../widgets/habit_appearance_fields.dart';
 import '../widgets/habit_form_style.dart';
+import '../widgets/habit_reminder_field.dart';
 import '../widgets/habit_schedule_fields.dart';
 import '../../domain/models/habit_icon.dart';
 
@@ -34,6 +35,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
 
   late int _everyNDays;
   late int _weeklyTarget;
+  int? _reminderMinutes;
 
   bool _showNameError = false;
   bool _showCounterGoalError = false;
@@ -86,6 +88,9 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     _selectedWeekdays = Set<int>.from(habit?.selectedWeekdays ?? {});
     _everyNDays = habit?.everyNDays ?? 2;
     _weeklyTarget = habit?.weeklyTarget ?? 3;
+    _reminderMinutes = habit != null && habit.hasReminder
+        ? habit.reminderMinutes
+        : null;
   }
 
   @override
@@ -168,6 +173,10 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
       weeklyTarget: _weeklyTarget,
       createdAt: existingHabit?.createdAt ?? DateTime.now(),
       sortOrder: existingHabit?.sortOrder,
+      // -1 records that a reminder was turned off.
+      reminderMinutes:
+          _reminderMinutes ??
+          (existingHabit?.reminderMinutes == null ? null : -1),
     );
 
     Navigator.pop(
@@ -345,6 +354,12 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
         onWeeklyTargetChanged: (value) {
           setState(() => _weeklyTarget = value);
         },
+      ),
+      const SizedBox(height: 24),
+      const HabitFieldLabel('Reminder'),
+      HabitReminderField(
+        minutes: _reminderMinutes,
+        onChanged: (minutes) => setState(() => _reminderMinutes = minutes),
       ),
     ];
   }

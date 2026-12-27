@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/widgets/load_error_view.dart';
 import '../features/history/presentation/screens/history_screen.dart';
+import '../features/reminders/reminders.dart';
 import '../features/home/presentation/screens/home_screen.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
 import '../features/insights/presentation/screens/insights_screen.dart';
@@ -33,8 +34,12 @@ class AppShell extends StatefulWidget {
   /// Swap in a fixed clock for tests.
   final DateTime Function() clock;
 
+  /// The app passes the real one; tests get none.
+  final Reminders reminders;
+
   const AppShell({
     super.key,
+    this.reminders = const NoReminders(),
     this.clock = DateTime.now,
     this.habitDataSource,
     this.dailyTaskDataSource,
@@ -61,7 +66,11 @@ class _AppShellState extends State<AppShell> {
   );
   late final DayWatcher _dayWatcher = DayWatcher(
     clock: widget.clock,
-    onNewDay: _tasks.startNewDay,
+    onNewDay: (previous, today) {
+      _tasks.startNewDay(previous, today);
+      // Plans further ahead as the days pass.
+      _syncReminders();
+    },
   );
 
   List<Widget> get _pages => [
@@ -133,6 +142,7 @@ class _AppShellState extends State<AppShell> {
     for (final controller in [_habits, _tasks, _tags]) {
       controller.addListener(_rebuild);
     }
+    _habits.addListener(_syncReminders);
     _dayWatcher.start();
     _habits.load();
     _tasks.load();
@@ -149,6 +159,11 @@ class _AppShellState extends State<AppShell> {
   }
 
   void _rebuild() => setState(() {});
+
+  void _syncReminders() {
+    // A failed load has no habits, which would cancel every reminder.
+    if (!_habits.failed) widget.reminders.sync(_habits.habits);
+  }
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)

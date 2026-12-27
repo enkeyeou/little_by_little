@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../features/reminders/local_reminders.dart';
 import 'theme/app_theme.dart';
 import 'app_shell.dart';
 
@@ -12,7 +13,7 @@ class LittleByLittleApp extends StatelessWidget {
       title: 'Little by Little',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.darkTheme,
-      home: const AppShell(),
+      home: AppShell(reminders: LocalReminders()),
     );
   }
 }
