@@ -146,6 +146,7 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
           tasks: dayTasks,
           onTaskUpdated: widget.onTaskUpdated,
           onTaskTapped: widget.onTaskTapped,
+          onTaskDeleted: widget.onTaskDeleted,
           onReorder: _onReorder,
         ),
         if (overdue.isNotEmpty) ...[
