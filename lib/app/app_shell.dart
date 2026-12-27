@@ -452,11 +452,50 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     }
   }
 
+  /// Shows [message] with a few seconds to take the deletion back.
+  void _offerUndo(String message, Future<void> Function() restore) {
+    final messenger = ScaffoldMessenger.of(context);
+
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          duration: const Duration(seconds: 6),
+          // A snackbar with an action would otherwise stay until dismissed.
+          persist: false,
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () async {
+              try {
+                await restore();
+              } catch (error) {
+                messenger.showSnackBar(
+                  const SnackBar(
+                    content: Text('Could not undo. Please try again.'),
+                  ),
+                );
+              }
+            },
+          ),
+        ),
+      );
+  }
+
   Future<void> _deleteDailyTask(String id) async {
+    // Kept, with its tags and position, in case of Undo.
+    final task = _allDailyTasks.where((task) => task.id == id).firstOrNull;
+
     try {
       await _dailyTaskDataSource.deleteTask(id);
 
       if (!mounted) return;
+      if (task != null) {
+        _offerUndo('Task deleted', () async {
+          await _dailyTaskDataSource.insertTask(task);
+          if (mounted) await _loadDailyTasks(_selectedTaskDate);
+        });
+      }
       await _loadDailyTasks(_selectedTaskDate);
     } catch (error) {
       if (!mounted) return;
@@ -545,7 +584,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   }
 
   Future<bool> _deleteHabit(String id) async {
+    final habit = _habits.where((habit) => habit.id == id).firstOrNull;
+
     try {
+      // Read before deleting, because deleting removes the history too.
+      final history = await _habitDataSource.getHistory(id);
       await _habitDataSource.deleteHabit(id);
 
       if (!mounted) return false;
@@ -553,6 +596,12 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       setState(() {
         _habits.removeWhere((habit) => habit.id == id);
       });
+      if (habit != null) {
+        _offerUndo('Habit deleted', () async {
+          await _habitDataSource.restoreHabit(habit, history);
+          if (mounted) await _loadHabits();
+        });
+      }
 
       return true;
     } catch (error) {
