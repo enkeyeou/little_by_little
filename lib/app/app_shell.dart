@@ -6,6 +6,7 @@ import '../features/home/presentation/screens/home_screen.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
 import '../features/insights/presentation/screens/insights_screen.dart';
 import '../features/habits/presentation/screens/add_habit_screen.dart';
+import '../features/habits/presentation/screens/archived_habits_screen.dart';
 import '../features/habits/domain/models/habit.dart';
 import '../features/habits/data/datasources/habit_local_data_source.dart';
 import '../features/daily_tasks/domain/models/daily_task.dart';
@@ -90,6 +91,7 @@ class _AppShellState extends State<AppShell> {
     SettingsScreen(
       onDataRestored: _reloadAllData,
       onManageTags: _openManageTags,
+      onShowArchived: _openArchivedHabits,
     ),
   ];
 
@@ -277,6 +279,19 @@ class _AppShellState extends State<AppShell> {
       if (mounted) _showMessage('Could not save the tag. Please try again.');
       return null;
     }
+  }
+
+  Future<void> _openArchivedHabits() async {
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ArchivedHabitsScreen(
+          habits: _habits.habits,
+          onHabitUpdated: _updateHabit,
+          onHabitDeleted: _deleteHabit,
+        ),
+      ),
+    );
   }
 
   Future<void> _openManageTags() async {

@@ -14,6 +14,7 @@ import '../widgets/home_greeting.dart';
 import '../widgets/home_habit_list.dart';
 import '../widgets/home_habit_tile.dart';
 import '../widgets/no_habits_card.dart';
+import '../widgets/paused_habits_section.dart';
 import '../widgets/today_progress_card.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -304,6 +305,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 tileBuilder: (habit, dragHandle) =>
                     _buildHabitTile(habit, dragHandle: dragHandle),
               ),
+            if (widget.habits.any((habit) => habit.isPaused)) ...[
+              const SizedBox(height: 16),
+              PausedHabitsSection(
+                habits: [
+                  for (final habit in widget.habits)
+                    if (habit.isPaused) habit,
+                ],
+                onHabitTapped: _openHabitDetails,
+              ),
+            ],
           ],
         ),
       ),

@@ -31,7 +31,7 @@ class AppDatabase {
 
     return await openDatabase(
       path,
-      version: 9,
+      version: 10,
       onCreate: _createDatabase,
       onUpgrade: _upgradeDatabase,
     );
@@ -63,6 +63,7 @@ class AppDatabase {
     await createTagTables(db);
     await addSortOrderColumns(db);
     await addPastRulesColumn(db);
+    await addBreaksColumn(db);
   }
 
   Future<void> _upgradeDatabase(
@@ -121,6 +122,9 @@ class AppDatabase {
     }
     if (oldVersion < 9) {
       await addPastRulesColumn(db);
+    }
+    if (oldVersion < 10) {
+      await addBreaksColumn(db);
     }
   }
 
@@ -235,4 +239,13 @@ Future<void> addPastRulesColumn(Database db) async {
   if (columns.any((column) => column['name'] == 'past_rules')) return;
 
   await db.execute('ALTER TABLE habits ADD COLUMN past_rules TEXT');
+}
+
+/// Schema version 10: habits can be paused and archived.
+Future<void> addBreaksColumn(Database db) async {
+  final columns = await db.rawQuery('PRAGMA table_info(habits)');
+  if (columns.isEmpty) return;
+  if (columns.any((column) => column['name'] == 'breaks')) return;
+
+  await db.execute('ALTER TABLE habits ADD COLUMN breaks TEXT');
 }

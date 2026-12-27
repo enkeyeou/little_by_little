@@ -22,6 +22,23 @@ class PastRules {
   const PastRules({required this.until, required this.habit});
 }
 
+/// A stretch of days a habit was paused or archived.
+class HabitBreak {
+  /// The first day off.
+  final DateTime from;
+
+  /// The first day back, or null while the break is still going.
+  final DateTime? until;
+
+  /// Archived habits are put away; paused ones are expected back.
+  final bool archived;
+
+  const HabitBreak({required this.from, this.until, this.archived = false});
+
+  bool includes(DateTime day) =>
+      !day.isBefore(from) && (until == null || day.isBefore(until!));
+}
+
 class Habit {
   final String id;
   final String name;
@@ -48,6 +65,9 @@ class Habit {
 
   /// Settings replaced by edits, oldest first. Past days are judged by these.
   final List<PastRules> pastRules;
+
+  /// Pauses and archives, oldest first. Only the last one can be ongoing.
+  final List<HabitBreak> breaks;
 
   /// The saved fields that decide whether a day was due or done.
   static const _ruleKeys = [
@@ -78,7 +98,81 @@ class Habit {
     required this.createdAt,
     this.sortOrder,
     this.pastRules = const [],
+    this.breaks = const [],
   });
+
+  HabitBreak? get _ongoingBreak =>
+      breaks.isNotEmpty && breaks.last.until == null ? breaks.last : null;
+
+  bool get isPaused => _ongoingBreak?.archived == false;
+
+  bool get isArchived => _ongoingBreak?.archived == true;
+
+  /// Whether [date] falls in a pause or archive.
+  bool isInactiveOn(DateTime date) {
+    final day = DateTime(date.year, date.month, date.day);
+    return breaks.any((pause) => pause.includes(day));
+  }
+
+  /// Stops the habit being due from [today]. Also switches a paused habit to
+  /// archived, or back, keeping the day it first stopped.
+  Habit pause({required DateTime today, bool archived = false}) {
+    final ongoing = _ongoingBreak;
+
+    return _withBreaks([
+      ...breaks.take(ongoing == null ? breaks.length : breaks.length - 1),
+      HabitBreak(
+        from: ongoing?.from ?? DateTime(today.year, today.month, today.day),
+        archived: archived,
+      ),
+    ]);
+  }
+
+  /// Makes a paused or archived habit due again from [today].
+  Habit resume({required DateTime today}) {
+    final ongoing = _ongoingBreak;
+    if (ongoing == null) return this;
+
+    // A same-day resume leaves an empty range, which covers no days.
+    return _withBreaks([
+      ...breaks.take(breaks.length - 1),
+      HabitBreak(
+        from: ongoing.from,
+        until: DateTime(today.year, today.month, today.day),
+        archived: ongoing.archived,
+      ),
+    ]);
+  }
+
+  Habit _withBreaks(List<HabitBreak> changed) =>
+      Habit.fromMap({...toMap(), 'breaks': _encodeBreaks(changed)});
+
+  static String _encodeBreaks(List<HabitBreak> breaks) {
+    return jsonEncode([
+      for (final pause in breaks)
+        {
+          'from': dateKey(pause.from),
+          'until': pause.until == null ? null : dateKey(pause.until!),
+          'archived': pause.archived,
+        },
+    ]);
+  }
+
+  static List<HabitBreak> _decodeBreaks(Map<String, dynamic> map) {
+    final encoded = map['breaks'] as String?;
+    if (encoded == null) return const [];
+
+    return [
+      for (final entry in jsonDecode(encoded) as List)
+        HabitBreak(
+          from: DateTime.parse((entry as Map)['from'] as String),
+          until: entry['until'] == null
+              ? null
+              : DateTime.parse(entry['until'] as String),
+          archived: entry['archived'] as bool,
+        ),
+    ];
+  }
 
   /// The habit with the settings that applied on [date].
   Habit rulesOn(DateTime date) {
@@ -104,6 +198,8 @@ class Habit {
 
     return Habit.fromMap({
       ...toMap(),
+      // The form doesn't know about pauses, so carry them over.
+      'breaks': previous.breaks.isEmpty ? null : _encodeBreaks(previous.breaks),
       'past_rules': _encodeRules([
         ...history,
         if (needsRecord) PastRules(until: day, habit: previous),
@@ -151,6 +247,8 @@ class Habit {
       Habit.fromMap({...toMap(), 'sort_order': sortOrder});
 
   bool isScheduledFor(DateTime date) {
+    if (isInactiveOn(date)) return false;
+
     final rules = rulesOn(date);
 
     switch (rules.scheduleType) {
@@ -192,6 +290,7 @@ class Habit {
       'created_at': createdAt.toIso8601String(),
       'sort_order': sortOrder,
       if (pastRules.isNotEmpty) 'past_rules': _encodeRules(pastRules),
+      if (breaks.isNotEmpty) 'breaks': _encodeBreaks(breaks),
     };
   }
 
@@ -225,6 +324,7 @@ class Habit {
       createdAt: DateTime.parse(map['created_at'] as String),
       sortOrder: map['sort_order'] as int?,
       pastRules: _decodeRules(map),
+      breaks: _decodeBreaks(map),
     );
   }
 }

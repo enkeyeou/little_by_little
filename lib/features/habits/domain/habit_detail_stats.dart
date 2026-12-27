@@ -227,6 +227,12 @@ class HabitDetailStats {
     return goal == null ? totalCount > 0 : totalCount >= goal;
   }
 
+  /// A week with a pause in it doesn't break a weekly streak if it was missed.
+  bool _isWeekExcused(DateTime weekStart) {
+    return [for (var i = 0; i < 7; i++) addDays(weekStart, i)]
+        .any(habit.isInactiveOn);
+  }
+
   int currentStreak() {
     if (usesWeeklyStreak()) {
       final today = now();
@@ -242,11 +248,12 @@ class HabitDetailStats {
       }
 
       while (!week.isBefore(createdWeek)) {
-        if (!_isWeekSuccessful(week)) {
+        if (_isWeekSuccessful(week)) {
+          streak++;
+        } else if (!_isWeekExcused(week)) {
           break;
         }
 
-        streak++;
         week = addDays(week, -7);
       }
 
@@ -289,7 +296,7 @@ class HabitDetailStats {
           if (run > best) {
             best = run;
           }
-        } else {
+        } else if (!_isWeekExcused(week)) {
           run = 0;
         }
 
