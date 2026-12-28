@@ -123,7 +123,7 @@ class DailyCompletionChart extends StatelessWidget {
                 softWrap: false,
                 style: TextStyle(
                   color: isToday ? AppColors.primary : AppColors.textMuted,
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),

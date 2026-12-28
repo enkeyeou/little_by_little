@@ -145,11 +145,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('History', style: Theme.of(context).textTheme.headlineMedium),
-            const SizedBox(height: 6),
-            Text(
-              'A look back at your days.',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
             const SizedBox(height: 24),
             if (widget.habits.isEmpty)
               _buildMessage(
@@ -181,7 +176,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
@@ -202,7 +196,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.textSecondary,
-              fontSize: 13,
+              fontSize: 14,
               height: 1.5,
             ),
           ),
@@ -226,7 +220,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       side: BorderSide(color: selected ? AppColors.primary : AppColors.border),
       labelStyle: TextStyle(
         color: selected ? AppColors.primary : AppColors.textSecondary,
-        fontSize: 13,
+        fontSize: 14,
         fontWeight: FontWeight.w600,
       ),
     );
@@ -331,7 +325,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             side: const BorderSide(color: AppColors.border),
             labelStyle: const TextStyle(
               color: AppColors.textSecondary,
-              fontSize: 13,
+              fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -346,7 +340,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               side: const BorderSide(color: AppColors.border),
               labelStyle: const TextStyle(
                 color: AppColors.primary,
-                fontSize: 13,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
             ),
