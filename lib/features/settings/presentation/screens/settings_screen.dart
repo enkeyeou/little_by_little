@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/widgets/confirm_dialog.dart';
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../../../core/utils/day_labels.dart';
 import '../../data/backup_files.dart';
 import '../../data/backup_service.dart';
@@ -169,15 +169,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
             padding: const EdgeInsets.only(left: 4, bottom: 8),
             child: Text(
               title,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: context.colors.textSecondary,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
             ),
           ),
           Material(
-            color: AppColors.surface,
+            color: context.colors.surface,
             clipBehavior: Clip.antiAlias,
             borderRadius: BorderRadius.circular(14),
             child: Column(children: children),
@@ -187,8 +187,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
               child: Text(
                 note,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: context.colors.textSecondary,
                   fontSize: 12,
                 ),
               ),
@@ -202,11 +202,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return ListTile(
       enabled: onTap != null,
       onTap: onTap,
-      leading: Icon(icon, size: 22, color: AppColors.primary),
+      leading: Icon(icon, size: 22, color: context.colors.primary),
       title: Text(label),
-      trailing: const Icon(
+      trailing: Icon(
         Icons.chevron_right_rounded,
-        color: AppColors.textMuted,
+        color: context.colors.textMuted,
       ),
     );
   }
@@ -262,10 +262,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   'Your data stays on this device. Back it up before you '
                   'switch phones or reinstall.',
             ),
-            const Center(
+            Center(
               child: Text(
                 'Little by Little. Small steps still count.',
-                style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                style: TextStyle(color: context.colors.textMuted, fontSize: 12),
               ),
             ),
           ],

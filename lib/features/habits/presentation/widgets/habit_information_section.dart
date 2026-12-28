@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../domain/models/habit.dart';
 
 /// How the habit is tracked, when it is due and when it was created.
@@ -53,10 +53,10 @@ class HabitInformationSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text(
+        Text(
           'Habit information',
           style: TextStyle(
-            color: AppColors.textPrimary,
+            color: context.colors.textPrimary,
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
@@ -66,15 +66,16 @@ class HabitInformationSection extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: context.colors.surface,
             borderRadius: BorderRadius.circular(14),
           ),
           child: Column(
             children: [
-              _buildRow('Tracking type', _getTrackingDescription()),
-              _buildRow('Schedule', _getScheduleDescription()),
+              _buildRow(context, 'Tracking type', _getTrackingDescription()),
+              _buildRow(context, 'Schedule', _getScheduleDescription()),
               if (habit.trackingType == TrackingType.counter)
                 _buildRow(
+                  context,
                   'Counter goal',
                   goal == null
                       ? 'No goal set'
@@ -82,6 +83,7 @@ class HabitInformationSection extends StatelessWidget {
                             '${habit.counterGoalPeriod.name}',
                 ),
               _buildRow(
+                context,
                 'Created on',
                 MaterialLocalizations.of(context)
                     .formatMediumDate(habit.createdAt),
@@ -93,7 +95,7 @@ class HabitInformationSection extends StatelessWidget {
     );
   }
 
-  Widget _buildRow(String title, String value) {
+  Widget _buildRow(BuildContext context, String title, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -101,18 +103,15 @@ class HabitInformationSection extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 14,
-            ),
+            style: TextStyle(color: context.colors.textSecondary, fontSize: 14),
           ),
           const SizedBox(width: 16),
           Expanded(
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: context.colors.textPrimary,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),

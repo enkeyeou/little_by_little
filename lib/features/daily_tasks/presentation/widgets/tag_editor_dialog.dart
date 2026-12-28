@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../domain/models/tag.dart';
 import '../../domain/tag_rules.dart';
 
@@ -76,7 +76,7 @@ class _TagEditorDialogState extends State<_TagEditorDialog> {
               autofocus: true,
               maxLength: maxTagNameLength,
               textCapitalization: TextCapitalization.sentences,
-              style: const TextStyle(color: AppColors.textPrimary),
+              style: TextStyle(color: context.colors.textPrimary),
               onChanged: (_) {
                 if (_error != null) setState(() => _error = null);
               },
@@ -86,14 +86,14 @@ class _TagEditorDialogState extends State<_TagEditorDialog> {
                 counterText: '',
                 errorText: _error,
                 // Stands out from the dialog behind it.
-                fillColor: AppColors.surfaceElevated,
+                fillColor: context.colors.surfaceElevated,
               ),
             ),
             const SizedBox(height: 18),
-            const Text(
+            Text(
               'Color',
               style: TextStyle(
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
@@ -158,15 +158,15 @@ class _ColorSwatch extends StatelessWidget {
             color: color,
             shape: BoxShape.circle,
             border: Border.all(
-              color: selected ? AppColors.textPrimary : Colors.transparent,
+              color: selected ? context.colors.textPrimary : Colors.transparent,
               width: 2.5,
             ),
           ),
           child: selected
-              ? const Icon(
+              ? Icon(
                   Icons.check_rounded,
                   size: 18,
-                  color: AppColors.background,
+                  color: context.colors.background,
                 )
               : null,
         ),

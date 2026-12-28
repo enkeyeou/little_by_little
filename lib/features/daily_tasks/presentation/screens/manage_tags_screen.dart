@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/widgets/confirm_dialog.dart';
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../data/datasources/tag_local_data_source.dart';
 import '../../domain/models/tag.dart';
 import '../../domain/tag_rules.dart';
@@ -96,16 +96,16 @@ class _ManageTagsScreenState extends State<ManageTagsScreen> {
     final suggestions = missingSuggestions(_tags);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(title: const Text('Tags')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Text(
+            Text(
               'Deleting a tag keeps its tasks.',
               style: TextStyle(
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
                 fontSize: 14,
                 height: 1.5,
               ),
@@ -121,21 +121,21 @@ class _ManageTagsScreenState extends State<ManageTagsScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
+                  color: context.colors.surface,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Column(
+                child: Column(
                   children: [
                     Icon(
                       Icons.sell_outlined,
-                      color: AppColors.primary,
+                      color: context.colors.primary,
                       size: 36,
                     ),
                     SizedBox(height: 12),
                     Text(
                       'No tags yet',
                       style: TextStyle(
-                        color: AppColors.textPrimary,
+                        color: context.colors.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
@@ -145,7 +145,7 @@ class _ManageTagsScreenState extends State<ManageTagsScreen> {
                       'Create your own, or start from a suggestion below.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: AppColors.textSecondary,
+                        color: context.colors.textSecondary,
                         fontSize: 14,
                       ),
                     ),
@@ -172,10 +172,10 @@ class _ManageTagsScreenState extends State<ManageTagsScreen> {
               ),
               if (suggestions.isNotEmpty) ...[
                 const SizedBox(height: 28),
-                const Text(
+                Text(
                   'Suggestions',
                   style: TextStyle(
-                    color: AppColors.textSecondary,
+                    color: context.colors.textSecondary,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
@@ -187,18 +187,18 @@ class _ManageTagsScreenState extends State<ManageTagsScreen> {
                   children: [
                     for (final name in suggestions)
                       ActionChip(
-                        avatar: const Icon(
+                        avatar: Icon(
                           Icons.add_rounded,
                           size: 18,
-                          color: AppColors.primary,
+                          color: context.colors.primary,
                         ),
                         label: Text(name),
                         onPressed: () =>
                             _add(name, TagPalette.colorAt(_tags.length)),
-                        backgroundColor: AppColors.surface,
-                        side: const BorderSide(color: AppColors.border),
-                        labelStyle: const TextStyle(
-                          color: AppColors.textSecondary,
+                        backgroundColor: context.colors.surface,
+                        side: BorderSide(color: context.colors.border),
+                        labelStyle: TextStyle(
+                          color: context.colors.textSecondary,
                           fontSize: 14,
                         ),
                       ),
@@ -233,7 +233,7 @@ class _TagRow extends StatelessWidget {
         : '$uses ${uses == 1 ? 'task' : 'tasks'}';
 
     return Material(
-      color: AppColors.surface,
+      color: context.colors.surface,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: InkWell(
@@ -268,8 +268,8 @@ class _TagRow extends StatelessWidget {
                       tag.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
+                      style: TextStyle(
+                        color: context.colors.textPrimary,
                         fontWeight: FontWeight.w600,
                         fontSize: 16,
                       ),
@@ -277,8 +277,8 @@ class _TagRow extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       usage,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
+                      style: TextStyle(
+                        color: context.colors.textSecondary,
                         fontSize: 12,
                       ),
                     ),
@@ -288,17 +288,17 @@ class _TagRow extends StatelessWidget {
               IconButton(
                 onPressed: onEdit,
                 tooltip: 'Edit tag',
-                icon: const Icon(
+                icon: Icon(
                   Icons.edit_outlined,
-                  color: AppColors.textMuted,
+                  color: context.colors.textMuted,
                 ),
               ),
               IconButton(
                 onPressed: onDelete,
                 tooltip: 'Delete tag',
-                icon: const Icon(
+                icon: Icon(
                   Icons.delete_outline_rounded,
-                  color: AppColors.textMuted,
+                  color: context.colors.textMuted,
                 ),
               ),
             ],

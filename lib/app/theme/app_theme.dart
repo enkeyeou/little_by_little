@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
+import 'app_palette.dart';
 import 'app_tokens.dart';
 
 class AppTheme {
@@ -17,6 +18,7 @@ class AppTheme {
 
   static ThemeData get darkTheme {
     return ThemeData(
+      extensions: const [AppPalette.dark],
       useMaterial3: true,
       brightness: Brightness.dark,
       scaffoldBackgroundColor: AppColors.background,

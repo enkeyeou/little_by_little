@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../../../core/utils/calendar_dates.dart';
 import '../../../../core/utils/day_labels.dart';
 import '../../domain/models/habit.dart';
@@ -94,8 +94,8 @@ class _HabitDetailsProgressCalendarState
                     children: [
                       Text(
                         _monthLabel(_visibleMonth),
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
+                        style: TextStyle(
+                          color: context.colors.textPrimary,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
@@ -105,7 +105,7 @@ class _HabitDetailsProgressCalendarState
                         _isExpanded
                             ? Icons.keyboard_arrow_up_rounded
                             : Icons.keyboard_arrow_down_rounded,
-                        color: AppColors.textSecondary,
+                        color: context.colors.textSecondary,
                         size: 20,
                       ),
                     ],
@@ -116,13 +116,13 @@ class _HabitDetailsProgressCalendarState
               IconButton(
                 onPressed: () => _changePeriod(-1),
                 icon: const Icon(Icons.chevron_left_rounded),
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
                 visualDensity: VisualDensity.compact,
               ),
               IconButton(
                 onPressed: () => _changePeriod(1),
                 icon: const Icon(Icons.chevron_right_rounded),
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
                 visualDensity: VisualDensity.compact,
               ),
             ],
@@ -150,8 +150,8 @@ class _HabitDetailsProgressCalendarState
               children: [
                 Text(
                   CalendarDates.weekdayAbbreviations[index].toUpperCase(),
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: context.colors.textSecondary,
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
                   ),
@@ -195,8 +195,8 @@ class _HabitDetailsProgressCalendarState
                 child: Center(
                   child: Text(
                     day.toUpperCase(),
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                    style: TextStyle(
+                      color: context.colors.textSecondary,
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
                     ),
@@ -295,8 +295,8 @@ class _HabitDetailsProgressCalendarState
                         value: ringProgress,
                         strokeWidth: 3,
                         strokeCap: StrokeCap.round,
-                        backgroundColor: AppColors.surfaceElevated,
-                        color: AppColors.primary,
+                        backgroundColor: context.colors.surfaceElevated,
+                        color: context.colors.primary,
                       ),
                     )
                   else if (habit.trackingType == TrackingType.completion)
@@ -307,8 +307,8 @@ class _HabitDetailsProgressCalendarState
                         value: isSuccessful ? 1.0 : 0.0,
                         strokeWidth: 3,
                         strokeCap: StrokeCap.round,
-                        backgroundColor: AppColors.border,
-                        color: AppColors.primary,
+                        backgroundColor: context.colors.border,
+                        color: context.colors.primary,
                       ),
                     )
                   else if (showCounterOutline)
@@ -317,7 +317,10 @@ class _HabitDetailsProgressCalendarState
                       height: 36,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.primary, width: 3),
+                        border: Border.all(
+                          color: context.colors.primary,
+                          width: 3,
+                        ),
                       ),
                     ),
                   if (isToday)
@@ -325,14 +328,14 @@ class _HabitDetailsProgressCalendarState
                       width: 28,
                       height: 28,
                       alignment: Alignment.center,
-                      decoration: const BoxDecoration(
-                        color: AppColors.surfaceElevated,
+                      decoration: BoxDecoration(
+                        color: context.colors.surfaceElevated,
                         shape: BoxShape.circle,
                       ),
                       child: Text(
                         '${date.day}',
-                        style: const TextStyle(
-                          color: AppColors.primary,
+                        style: TextStyle(
+                          color: context.colors.primary,
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
                         ),
@@ -342,8 +345,8 @@ class _HabitDetailsProgressCalendarState
                     Center(
                       child: Text(
                         '${date.day}',
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
+                        style: TextStyle(
+                          color: context.colors.textPrimary,
                           fontWeight: FontWeight.w500,
                           fontSize: 13,
                         ),
@@ -359,8 +362,8 @@ class _HabitDetailsProgressCalendarState
                   height: 14,
                   child: Text(
                     count > 0 ? '$count' : '',
-                    style: const TextStyle(
-                      color: AppColors.primary,
+                    style: TextStyle(
+                      color: context.colors.primary,
                       fontSize: 9,
                       fontWeight: FontWeight.w600,
                     ),

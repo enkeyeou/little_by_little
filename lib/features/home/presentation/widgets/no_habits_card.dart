@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 
 /// Shown when no habit is due today.
 class NoHabitsCard extends StatelessWidget {
@@ -14,27 +14,27 @@ class NoHabitsCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         children: [
-          const Icon(Icons.spa_outlined, color: AppColors.primary, size: 40),
+          Icon(Icons.spa_outlined, color: context.colors.primary, size: 40),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Start small. Grow steadily.',
             style: TextStyle(
-              color: AppColors.textPrimary,
+              color: context.colors.textPrimary,
               fontSize: 16,
               fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Add one small thing you want to do regularly.',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: AppColors.textSecondary,
+              color: context.colors.textSecondary,
               fontSize: 14,
               height: 1.5,
             ),

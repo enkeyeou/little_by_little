@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 
 /// Shared pieces of the habit form, styled like the task form.
 
@@ -16,8 +16,8 @@ class HabitFieldLabel extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Text(
         text,
-        style: const TextStyle(
-          color: AppColors.textPrimary,
+        style: TextStyle(
+          color: context.colors.textPrimary,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -84,12 +84,12 @@ class HabitChoiceChip extends StatelessWidget {
       selected: selected,
       child: Material(
         color: selected
-            ? AppColors.primary.withValues(alpha: 0.15)
-            : AppColors.surface,
+            ? context.colors.primary.withValues(alpha: 0.15)
+            : context.colors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
           side: BorderSide(
-            color: selected ? AppColors.primary : AppColors.border,
+            color: selected ? context.colors.primary : context.colors.border,
           ),
         ),
         child: InkWell(
@@ -107,8 +107,8 @@ class HabitChoiceChip extends StatelessWidget {
                   label,
                   style: TextStyle(
                     color: selected
-                        ? AppColors.primary
-                        : AppColors.textSecondary,
+                        ? context.colors.primary
+                        : context.colors.textSecondary,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -148,12 +148,12 @@ class HabitStepperTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         children: [
-          Icon(icon, color: AppColors.primary),
+          Icon(icon, color: context.colors.primary),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -161,16 +161,16 @@ class HabitStepperTile extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(
-                    color: AppColors.textMuted,
+                  style: TextStyle(
+                    color: context.colors.textMuted,
                     fontSize: 12,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   value,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: context.colors.textPrimary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

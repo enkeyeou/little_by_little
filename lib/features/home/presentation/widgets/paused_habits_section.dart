@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../../habits/domain/models/habit.dart';
 import '../../../habits/presentation/widgets/inactive_habit_tile.dart';
 
@@ -26,14 +26,14 @@ class PausedHabitsSection extends StatelessWidget {
         leading: const Icon(Icons.pause_circle_outline, size: 21),
         title: Text(
           'Paused (${habits.length})',
-          style: const TextStyle(
-            color: AppColors.textPrimary,
+          style: TextStyle(
+            color: context.colors.textPrimary,
             fontWeight: FontWeight.w600,
             fontSize: 14,
           ),
         ),
-        iconColor: AppColors.textSecondary,
-        collapsedIconColor: AppColors.textSecondary,
+        iconColor: context.colors.textSecondary,
+        collapsedIconColor: context.colors.textSecondary,
         children: [
           for (final habit in habits)
             InactiveHabitTile(habit: habit, onTap: () => onHabitTapped(habit)),

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../domain/models/daily_task.dart';
 import '../../domain/task_order.dart';
 import 'completed_tasks_section.dart';
@@ -42,13 +42,13 @@ class DailyTaskList extends StatelessWidget {
         if (activeTasks.isNotEmpty) ...[
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Your tasks',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: AppColors.textPrimary,
+                    color: context.colors.textPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),
@@ -57,8 +57,8 @@ class DailyTaskList extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 '${activeTasks.length} remaining',
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: context.colors.textSecondary,
                   fontSize: 12,
                 ),
               ),
@@ -112,24 +112,24 @@ class _DailyTaskEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.checklist_rounded,
-              color: AppColors.primary,
+              color: context.colors.primary,
               size: 48,
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Nothing on your list yet.',
               style: TextStyle(
-                color: AppColors.textPrimary,
+                color: context.colors.textPrimary,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Add a small task and get started.',
-              style: TextStyle(color: AppColors.textSecondary),
+              style: TextStyle(color: context.colors.textSecondary),
             ),
           ],
         ),
@@ -147,19 +147,25 @@ class _AllTasksCompletedCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
       decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.08),
+        color: context.colors.primary.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.18)),
+        border: Border.all(
+          color: context.colors.primary.withValues(alpha: 0.18),
+        ),
       ),
-      child: const Column(
+      child: Column(
         children: [
-          Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 42),
+          Icon(
+            Icons.check_circle_rounded,
+            color: context.colors.primary,
+            size: 42,
+          ),
           SizedBox(height: 16),
           Text(
             'One day, one step at a time.',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: AppColors.textPrimary,
+              color: context.colors.textPrimary,
               fontSize: 16,
               fontWeight: FontWeight.w600,
             ),
@@ -170,7 +176,7 @@ class _AllTasksCompletedCard extends StatelessWidget {
             'Take a breath and give yourself credit for showing up.',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: AppColors.textSecondary,
+              color: context.colors.textSecondary,
               fontSize: 13,
               height: 1.5,
             ),

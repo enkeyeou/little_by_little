@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../domain/habit_detail_stats.dart';
 import '../../domain/models/habit.dart';
 import 'add_habit_screen.dart';
@@ -180,11 +180,11 @@ class _HabitDetailsScreenState extends State<HabitDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
         title: const Text('Habit details'),
-        backgroundColor: AppColors.background,
-        foregroundColor: AppColors.textPrimary,
+        backgroundColor: context.colors.background,
+        foregroundColor: context.colors.textPrimary,
         elevation: 0,
         actions: [
           IconButton(
@@ -268,16 +268,16 @@ class _HabitDetailsScreenState extends State<HabitDetailsScreen> {
                 widget.habit.isArchived
                     ? 'Archived. Its history is kept.'
                     : 'Paused. Days off do not break your streak.',
-                style: const TextStyle(color: AppColors.warning, fontSize: 13),
+                style: TextStyle(color: context.colors.warning, fontSize: 13),
               ),
             ],
 
             const SizedBox(height: 24),
 
-            const Text(
+            Text(
               'Statistics',
               style: TextStyle(
-                color: AppColors.textPrimary,
+                color: context.colors.textPrimary,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
@@ -295,7 +295,7 @@ class _HabitDetailsScreenState extends State<HabitDetailsScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.fromLTRB(14, 8, 14, 16),
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
+                  color: context.colors.surface,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: HabitDetailsProgressCalendar(

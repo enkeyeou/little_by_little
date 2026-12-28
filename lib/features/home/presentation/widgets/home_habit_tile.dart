@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../../habits/domain/models/habit.dart';
 import '../../../habits/domain/models/habit_icon.dart';
 
@@ -49,8 +49,8 @@ class HomeHabitTile extends StatelessWidget {
       curve: Curves.easeOut,
       decoration: BoxDecoration(
         color: isDone
-            ? AppColors.primary.withValues(alpha: 0.06)
-            : AppColors.surface,
+            ? context.colors.primary.withValues(alpha: 0.06)
+            : context.colors.surface,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Material(
@@ -64,12 +64,12 @@ class HomeHabitTile extends StatelessWidget {
               children: [
                 _buildIcon(duration),
                 const SizedBox(width: 14),
-                Expanded(child: _buildText(duration)),
+                Expanded(child: _buildText(context, duration)),
                 const SizedBox(width: 8),
                 if (habit.trackingType == TrackingType.counter)
-                  _buildCounter(duration)
+                  _buildCounter(context, duration)
                 else
-                  _buildCheck(duration),
+                  _buildCheck(context, duration),
                 ?dragHandle,
               ],
             ),
@@ -100,7 +100,7 @@ class HomeHabitTile extends StatelessWidget {
     );
   }
 
-  Widget _buildText(Duration duration) {
+  Widget _buildText(BuildContext context, Duration duration) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -108,11 +108,13 @@ class HomeHabitTile extends StatelessWidget {
         AnimatedDefaultTextStyle(
           duration: duration,
           style: TextStyle(
-            color: isDone ? AppColors.textMuted : AppColors.textPrimary,
+            color: isDone
+                ? context.colors.textMuted
+                : context.colors.textPrimary,
             fontWeight: FontWeight.w600,
             fontSize: 16,
             decoration: isDone ? TextDecoration.lineThrough : null,
-            decorationColor: AppColors.textMuted,
+            decorationColor: context.colors.textMuted,
             decorationThickness: 1,
           ),
           child: Text(habit.name, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -124,7 +126,9 @@ class HomeHabitTile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: isDone ? AppColors.primaryMuted : AppColors.textSecondary,
+              color: isDone
+                  ? context.colors.primaryMuted
+                  : context.colors.textSecondary,
               fontSize: 12,
             ),
           ),
@@ -133,7 +137,7 @@ class HomeHabitTile extends StatelessWidget {
     );
   }
 
-  Widget _buildCheck(Duration duration) {
+  Widget _buildCheck(BuildContext context, Duration duration) {
     return Semantics(
       button: true,
       label: isDone ? 'Mark as incomplete' : 'Mark as complete',
@@ -152,19 +156,21 @@ class HomeHabitTile extends StatelessWidget {
               height: 28,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isDone ? AppColors.primary : Colors.transparent,
+                color: isDone ? context.colors.primary : Colors.transparent,
                 border: Border.all(
-                  color: isDone ? AppColors.primary : AppColors.textMuted,
+                  color: isDone
+                      ? context.colors.primary
+                      : context.colors.textMuted,
                   width: 2,
                 ),
               ),
               child: AnimatedOpacity(
                 duration: duration,
                 opacity: isDone ? 1 : 0,
-                child: const Icon(
+                child: Icon(
                   Icons.check_rounded,
                   size: 18,
-                  color: AppColors.background,
+                  color: context.colors.background,
                 ),
               ),
             ),
@@ -174,12 +180,12 @@ class HomeHabitTile extends StatelessWidget {
     );
   }
 
-  Widget _buildCounter(Duration duration) {
+  Widget _buildCounter(BuildContext context, Duration duration) {
     return AnimatedContainer(
       duration: duration,
       padding: const EdgeInsets.symmetric(horizontal: 2),
       decoration: BoxDecoration(
-        color: AppColors.surfaceElevated,
+        color: context.colors.surfaceElevated,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -188,7 +194,7 @@ class HomeHabitTile extends StatelessWidget {
           _CounterButton(
             icon: Icons.remove_rounded,
             tooltip: 'Decrease',
-            color: AppColors.textSecondary,
+            color: context.colors.textSecondary,
             onPressed: canDecrement ? onDecrement : null,
           ),
           SizedBox(
@@ -197,7 +203,9 @@ class HomeHabitTile extends StatelessWidget {
               '$displayCount',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: isDone ? AppColors.primary : AppColors.textPrimary,
+                color: isDone
+                    ? context.colors.primary
+                    : context.colors.textPrimary,
                 fontWeight: FontWeight.w700,
                 fontSize: 15,
               ),
@@ -206,7 +214,7 @@ class HomeHabitTile extends StatelessWidget {
           _CounterButton(
             icon: Icons.add_rounded,
             tooltip: 'Increase',
-            color: AppColors.primary,
+            color: context.colors.primary,
             onPressed: onIncrement,
           ),
         ],
@@ -236,7 +244,7 @@ class _CounterButton extends StatelessWidget {
       icon: Icon(icon),
       iconSize: 20,
       color: color,
-      disabledColor: AppColors.textMuted.withValues(alpha: 0.5),
+      disabledColor: context.colors.textMuted.withValues(alpha: 0.5),
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
     );

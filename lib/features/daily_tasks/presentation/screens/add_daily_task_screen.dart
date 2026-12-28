@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/widgets/confirm_dialog.dart';
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../domain/models/daily_task.dart';
 import '../../domain/models/tag.dart';
 import '../../domain/task_sections.dart';
@@ -181,7 +181,7 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(title: Text(_isEditing ? 'Edit task' : 'New task')),
       body: SafeArea(
         child: ListView(
@@ -201,7 +201,7 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
                   setState(() => _showTitleError = false);
                 }
               },
-              style: const TextStyle(color: AppColors.textPrimary),
+              style: TextStyle(color: context.colors.textPrimary),
               decoration: InputDecoration(
                 hintText: 'e.g. Submit assignment',
                 errorText: _showTitleError
@@ -221,7 +221,7 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
             TextField(
               controller: _descriptionController,
               textCapitalization: TextCapitalization.sentences,
-              style: const TextStyle(color: AppColors.textPrimary),
+              style: TextStyle(color: context.colors.textPrimary),
               minLines: 3,
               maxLines: 3,
               textAlignVertical: TextAlignVertical.top,
@@ -246,10 +246,10 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
                   : _addSuggestedTag,
             ),
             const SizedBox(height: 24),
-            const Text(
+            Text(
               'Task date',
               style: TextStyle(
-                color: AppColors.textPrimary,
+                color: context.colors.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -279,25 +279,25 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
                     vertical: 16,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: context.colors.surface,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: context.colors.border),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.calendar_month_outlined,
-                        color: AppColors.primary,
+                        color: context.colors.primary,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Scheduled for',
                               style: TextStyle(
-                                color: AppColors.textMuted,
+                                color: context.colors.textMuted,
                                 fontSize: 12,
                               ),
                             ),
@@ -307,17 +307,17 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
                                 _selectedDate,
                                 today: DateTime.now(),
                               ),
-                              style: const TextStyle(
-                                color: AppColors.textPrimary,
+                              style: TextStyle(
+                                color: context.colors.textPrimary,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const Icon(
+                      Icon(
                         Icons.chevron_right,
-                        color: AppColors.textMuted,
+                        color: context.colors.textMuted,
                       ),
                     ],
                   ),
@@ -328,21 +328,24 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
+                  color: context.colors.surface,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: context.colors.border),
                 ),
-                child: const Row(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.inbox_outlined, color: AppColors.textSecondary),
+                    Icon(
+                      Icons.inbox_outlined,
+                      color: context.colors.textSecondary,
+                    ),
                     SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         'This task will wait in the Undated section until '
                         'you give it a date.',
                         style: TextStyle(
-                          color: AppColors.textSecondary,
+                          color: context.colors.textSecondary,
                           fontSize: 13,
                           height: 1.4,
                         ),
@@ -353,10 +356,10 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
               ),
             if (_hasDate) ...[
               const SizedBox(height: 24),
-              const Text(
+              Text(
                 'Repeat',
                 style: TextStyle(
-                  color: AppColors.textPrimary,
+                  color: context.colors.textPrimary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -381,21 +384,21 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
                     setState(() => _repeat = selection.first);
                   },
                   style: SegmentedButton.styleFrom(
-                    foregroundColor: AppColors.textSecondary,
-                    selectedForegroundColor: AppColors.primary,
-                    selectedBackgroundColor: AppColors.primary.withValues(
+                    foregroundColor: context.colors.textSecondary,
+                    selectedForegroundColor: context.colors.primary,
+                    selectedBackgroundColor: context.colors.primary.withValues(
                       alpha: 0.15,
                     ),
-                    side: const BorderSide(color: AppColors.border),
+                    side: BorderSide(color: context.colors.border),
                   ),
                 ),
               ),
               if (_repeat != TaskRepeat.none) ...[
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'The next one is added when you complete this one.',
                   style: TextStyle(
-                    color: AppColors.textSecondary,
+                    color: context.colors.textSecondary,
                     fontSize: 13,
                   ),
                 ),
@@ -413,9 +416,9 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
                 icon: const Icon(Icons.delete_outline),
                 label: const Text('Delete task'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.danger,
+                  foregroundColor: context.colors.danger,
                   side: BorderSide(
-                    color: AppColors.danger.withValues(alpha: 0.5),
+                    color: context.colors.danger.withValues(alpha: 0.5),
                   ),
                   minimumSize: const Size(double.infinity, 52),
                   shape: RoundedRectangleBorder(

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 
 /// Small pill shown beside the greeting, e.g. "6d streak".
 class StreakChip extends StatelessWidget {
@@ -16,19 +16,21 @@ class StreakChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
-          color: AppColors.primary.withValues(alpha: 0.12),
+          color: context.colors.primary.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+          border: Border.all(
+            color: context.colors.primary.withValues(alpha: 0.3),
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.spa_rounded, size: 14, color: AppColors.primary),
+            Icon(Icons.spa_rounded, size: 14, color: context.colors.primary),
             const SizedBox(width: 6),
             Text(
               '${days}d streak',
-              style: const TextStyle(
-                color: AppColors.primary,
+              style: TextStyle(
+                color: context.colors.primary,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),

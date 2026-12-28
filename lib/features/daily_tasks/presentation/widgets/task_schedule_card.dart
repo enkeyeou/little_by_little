@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../domain/models/daily_task.dart';
 import 'confirm_delete_task.dart';
 import 'tag_chip.dart';
@@ -28,8 +28,8 @@ class TaskScheduleCard extends StatelessWidget {
 
   /// Optional line under the task, such as how overdue it is.
   final String? statusLabel;
-  final Color statusColor;
-  final Color borderColor;
+  final Color? statusColor;
+  final Color? borderColor;
 
   /// Whether to show the pin star.
   final bool showPin;
@@ -45,8 +45,8 @@ class TaskScheduleCard extends StatelessWidget {
     required this.scheduleHelpText,
     this.onTaskDeleted,
     this.statusLabel,
-    this.statusColor = AppColors.warning,
-    this.borderColor = AppColors.border,
+    this.statusColor,
+    this.borderColor,
     this.showPin = false,
   });
 
@@ -68,7 +68,7 @@ class TaskScheduleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final actionStyle = TextButton.styleFrom(
-      foregroundColor: AppColors.primary,
+      foregroundColor: context.colors.primary,
       visualDensity: VisualDensity.compact,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
@@ -76,9 +76,9 @@ class TaskScheduleCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor),
+        border: Border.all(color: (borderColor ?? context.colors.border)),
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -94,9 +94,9 @@ class TaskScheduleCard extends StatelessWidget {
                   onPressed: () =>
                       onTaskUpdated(task.copyWith(isCompleted: true)),
                   tooltip: 'Mark as completed',
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.circle_outlined,
-                    color: AppColors.textMuted,
+                    color: context.colors.textMuted,
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -108,8 +108,8 @@ class TaskScheduleCard extends StatelessWidget {
                       children: [
                         Text(
                           task.title,
-                          style: const TextStyle(
-                            color: AppColors.textPrimary,
+                          style: TextStyle(
+                            color: context.colors.textPrimary,
                             fontWeight: FontWeight.w600,
                             fontSize: 14,
                           ),
@@ -118,8 +118,8 @@ class TaskScheduleCard extends StatelessWidget {
                           const SizedBox(height: 4),
                           Text(
                             task.description,
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
+                            style: TextStyle(
+                              color: context.colors.textSecondary,
                               fontSize: 12,
                             ),
                           ),
@@ -130,7 +130,7 @@ class TaskScheduleCard extends StatelessWidget {
                           Text(
                             statusLabel!,
                             style: TextStyle(
-                              color: statusColor,
+                              color: (statusColor ?? context.colors.warning),
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -168,8 +168,8 @@ class TaskScheduleCard extends StatelessWidget {
                           ? Icons.star_rounded
                           : Icons.star_outline_rounded,
                       color: task.isPinned
-                          ? AppColors.primary
-                          : AppColors.textMuted,
+                          ? context.colors.primary
+                          : context.colors.textMuted,
                     ),
                   ),
                 if (onTaskDeleted != null)
@@ -180,9 +180,9 @@ class TaskScheduleCard extends StatelessWidget {
                       }
                     },
                     tooltip: 'Delete task',
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.delete_outline_rounded,
-                      color: AppColors.textMuted,
+                      color: context.colors.textMuted,
                     ),
                   ),
               ],

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../../../core/utils/insights_math.dart';
 import '../../../../core/utils/streak_math.dart';
 import '../../../habits/data/datasources/habit_progress_local_data_source.dart';
@@ -100,17 +100,21 @@ class _InsightsScreenState extends State<InsightsScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(20),
       ),
-      child: const Column(
+      child: Column(
         children: [
-          Icon(Icons.insights_outlined, color: AppColors.primary, size: 40),
+          Icon(
+            Icons.insights_outlined,
+            color: context.colors.primary,
+            size: 40,
+          ),
           SizedBox(height: 16),
           Text(
             'Nothing to show yet',
             style: TextStyle(
-              color: AppColors.textPrimary,
+              color: context.colors.textPrimary,
               fontSize: 16,
               fontWeight: FontWeight.w600,
             ),
@@ -120,7 +124,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
             'Add a habit on Home and your trends will grow here, little by little.',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: AppColors.textSecondary,
+              color: context.colors.textSecondary,
               fontSize: 14,
               height: 1.5,
             ),
@@ -195,7 +199,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
         width: double.infinity,
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.colors.surface,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Column(
@@ -204,15 +208,15 @@ class _InsightsScreenState extends State<InsightsScreen> {
             Text(
               'Daily completion',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: AppColors.textPrimary,
+                color: context.colors.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 4),
             Text(
               'Last $_days days',
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: context.colors.textSecondary,
                 fontSize: 12,
               ),
             ),
@@ -220,13 +224,13 @@ class _InsightsScreenState extends State<InsightsScreen> {
             if (hasDailyData)
               DailyCompletionChart(stats: stats, today: today)
             else
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
                 child: Text(
                   'Daily bars appear once you have a habit that repeats every '
                   'day or on set days.',
                   style: TextStyle(
-                    color: AppColors.textSecondary,
+                    color: context.colors.textSecondary,
                     fontSize: 14,
                     height: 1.5,
                   ),

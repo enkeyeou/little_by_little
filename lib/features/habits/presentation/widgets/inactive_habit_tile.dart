@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../domain/models/habit.dart';
 import '../../domain/models/habit_icon.dart';
 
@@ -21,7 +21,7 @@ class InactiveHabitTile extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: ListTile(
         onTap: onTap,
-        tileColor: AppColors.surface,
+        tileColor: context.colors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         leading: Icon(
           HabitIconCatalog.getByKey(habit.iconKey).icon,
@@ -29,11 +29,11 @@ class InactiveHabitTile extends StatelessWidget {
         ),
         title: Text(
           habit.name,
-          style: const TextStyle(color: AppColors.textPrimary),
+          style: TextStyle(color: context.colors.textPrimary),
         ),
-        trailing: const Icon(
+        trailing: Icon(
           Icons.chevron_right_rounded,
-          color: AppColors.textSecondary,
+          color: context.colors.textSecondary,
         ),
       ),
     );

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_palette.dart';
 
 /// The one "are you sure?" dialog. Completes with true if confirmed.
 ///
@@ -26,8 +26,8 @@ Future<bool> showConfirmDialog(
           onPressed: () => Navigator.pop(context, true),
           style: destructive
               ? FilledButton.styleFrom(
-                  backgroundColor: AppColors.danger,
-                  foregroundColor: AppColors.background,
+                  backgroundColor: context.colors.danger,
+                  foregroundColor: context.colors.background,
                 )
               : null,
           child: Text(confirmLabel),

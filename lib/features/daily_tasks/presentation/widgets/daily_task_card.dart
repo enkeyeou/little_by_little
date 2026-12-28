@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../domain/models/daily_task.dart';
 import 'confirm_delete_task.dart';
 import 'tag_chip.dart';
@@ -31,7 +31,7 @@ class DailyTaskCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // The card is a Material, so the tap ripple shows on top of its colour.
     return Material(
-      color: AppColors.surface,
+      color: context.colors.surface,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: InkWell(
@@ -59,8 +59,8 @@ class DailyTaskCard extends StatelessWidget {
                         : Icons.circle_outlined,
                     key: ValueKey(task.isCompleted),
                     color: task.isCompleted
-                        ? AppColors.primary
-                        : AppColors.textMuted,
+                        ? context.colors.primary
+                        : context.colors.textMuted,
                   ),
                 ),
               ),
@@ -74,8 +74,8 @@ class DailyTaskCard extends StatelessWidget {
                       curve: Curves.easeInOut,
                       style: TextStyle(
                         color: task.isCompleted
-                            ? AppColors.textMuted
-                            : AppColors.textPrimary,
+                            ? context.colors.textMuted
+                            : context.colors.textPrimary,
                         decoration: task.isCompleted
                             ? TextDecoration.lineThrough
                             : TextDecoration.none,
@@ -88,8 +88,8 @@ class DailyTaskCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         task.description,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
+                        style: TextStyle(
+                          color: context.colors.textSecondary,
                           fontSize: 12,
                         ),
                       ),
@@ -107,8 +107,8 @@ class DailyTaskCard extends StatelessWidget {
                         ? Icons.star_rounded
                         : Icons.star_outline_rounded,
                     color: task.isPinned
-                        ? AppColors.primary
-                        : AppColors.textMuted,
+                        ? context.colors.primary
+                        : context.colors.textMuted,
                   ),
                   tooltip: task.isPinned ? 'Unpin task' : 'Pin task',
                 ),
@@ -119,9 +119,9 @@ class DailyTaskCard extends StatelessWidget {
                       onTaskDeleted!(task.id);
                     }
                   },
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.delete_outline_rounded,
-                    color: AppColors.textMuted,
+                    color: context.colors.textMuted,
                   ),
                   tooltip: 'Delete task',
                 ),
