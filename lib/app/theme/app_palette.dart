@@ -48,6 +48,21 @@ class AppPalette extends ThemeExtension<AppPalette> {
     border: AppColors.border,
   );
 
+  static const light = AppPalette(
+    background: Color(0xFFF6F7F9),
+    surface: Color(0xFFFFFFFF),
+    surfaceElevated: Color(0xFFEBEEF3),
+    primary: Color(0xFF2A7450),
+    primaryMuted: Color(0xFF4C9A72),
+    textPrimary: Color(0xFF172033),
+    textSecondary: Color(0xFF4B566B),
+    textMuted: Color(0xFF5E687B),
+    success: Color(0xFF2A7450),
+    warning: Color(0xFF855700),
+    danger: Color(0xFFB03A39),
+    border: Color(0xFFD5DAE3),
+  );
+
   @override
   AppPalette copyWith({
     Color? background,

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_palette.dart';
 import '../../domain/models/tag.dart';
 import '../../domain/tag_rules.dart';
@@ -166,7 +167,8 @@ class _ColorSwatch extends StatelessWidget {
               ? Icon(
                   Icons.check_rounded,
                   size: 18,
-                  color: context.colors.background,
+                  // The swatches are pale in both themes.
+                  color: AppColors.background,
                 )
               : null,
         ),
