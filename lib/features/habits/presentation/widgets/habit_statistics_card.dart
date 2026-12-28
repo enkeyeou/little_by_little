@@ -24,7 +24,6 @@ class HabitStatisticsCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
@@ -34,18 +33,18 @@ class HabitStatisticsCard extends StatelessWidget {
                 : 'Total ${habit.counterUnit}',
             stats.totalCompletions().toString(),
           ),
-          const SizedBox(height: 9),
+          const SizedBox(height: 12),
 
           if (habit.trackingType == TrackingType.counter) ...[
             _buildStatRow(
               'Highest in a day',
               '${stats.highestDailyCount()} ${habit.counterUnit}',
             ),
-            const SizedBox(height: 9),
+            const SizedBox(height: 12),
           ],
 
           _buildStatRow('Current streak', _streakLabel(stats.currentStreak())),
-          const SizedBox(height: 9),
+          const SizedBox(height: 12),
 
           _buildStatRow('Best streak', _streakLabel(stats.bestStreak())),
         ],
@@ -63,7 +62,7 @@ class HabitStatisticsCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: AppColors.textSecondary,
-              fontSize: 12,
+              fontSize: 14,
             ),
           ),
         ),

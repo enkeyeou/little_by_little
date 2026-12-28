@@ -103,11 +103,10 @@ class _ManageTagsScreenState extends State<ManageTagsScreen> {
           padding: const EdgeInsets.all(20),
           children: [
             const Text(
-              'Group your tasks by the parts of your life they belong to. '
-              'Deleting a tag never deletes the tasks that use it.',
+              'Deleting a tag keeps its tasks.',
               style: TextStyle(
                 color: AppColors.textSecondary,
-                fontSize: 13,
+                fontSize: 14,
                 height: 1.5,
               ),
             ),
@@ -124,7 +123,6 @@ class _ManageTagsScreenState extends State<ManageTagsScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.border),
                 ),
                 child: const Column(
                   children: [
@@ -148,7 +146,7 @@ class _ManageTagsScreenState extends State<ManageTagsScreen> {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: AppColors.textSecondary,
-                        fontSize: 13,
+                        fontSize: 14,
                       ),
                     ),
                   ],
@@ -178,7 +176,7 @@ class _ManageTagsScreenState extends State<ManageTagsScreen> {
                   'Suggestions',
                   style: TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -201,7 +199,7 @@ class _ManageTagsScreenState extends State<ManageTagsScreen> {
                         side: const BorderSide(color: AppColors.border),
                         labelStyle: const TextStyle(
                           color: AppColors.textSecondary,
-                          fontSize: 13,
+                          fontSize: 14,
                         ),
                       ),
                   ],
@@ -237,10 +235,7 @@ class _TagRow extends StatelessWidget {
     return Material(
       color: AppColors.surface,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: AppColors.border),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: InkWell(
         onTap: onEdit,
         child: Padding(
@@ -276,7 +271,7 @@ class _TagRow extends StatelessWidget {
                       style: const TextStyle(
                         color: AppColors.textPrimary,
                         fontWeight: FontWeight.w600,
-                        fontSize: 15,
+                        fontSize: 16,
                       ),
                     ),
                     const SizedBox(height: 2),
