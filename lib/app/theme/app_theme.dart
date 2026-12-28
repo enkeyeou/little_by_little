@@ -86,8 +86,21 @@ class AppTheme {
         ),
       ),
 
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: AppColors.surface,
+        shape: _shape(AppRadius.large),
+      ),
+
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: AppColors.surface,
+        shape: _shape(AppRadius.large),
+      ),
+
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.surfaceElevated,
+        contentTextStyle: const TextStyle(color: AppColors.textPrimary),
+        actionTextColor: AppColors.primary,
         shape: _shape(AppRadius.medium),
       ),
 

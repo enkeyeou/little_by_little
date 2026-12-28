@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/widgets/confirm_dialog.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/utils/day_labels.dart';
 import '../../data/backup_files.dart';
@@ -133,7 +134,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
       if (!mounted) return;
       final confirmed = await _confirmRestore(data);
-      if (confirmed != true) return;
+      if (!confirmed) return;
 
       await _service.restore(data);
       await widget.onDataRestored?.call();
@@ -145,27 +146,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  Future<bool?> _confirmRestore(BackupData data) {
-    return showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Restore this backup?'),
-        content: Text(
+  Future<bool> _confirmRestore(BackupData data) {
+    return showConfirmDialog(
+      context,
+      title: 'Restore this backup?',
+      message:
           'Found ${_describe(data)}.\n\n'
           'They will be added to what is on this device. Anything with the '
           'same identity is overwritten by the backup, and nothing is deleted.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Restore'),
-          ),
-        ],
-      ),
+      confirmLabel: 'Restore',
     );
   }
 

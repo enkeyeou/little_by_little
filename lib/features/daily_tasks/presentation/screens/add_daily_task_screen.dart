@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/confirm_dialog.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../domain/models/daily_task.dart';
 import '../../domain/models/tag.dart';
@@ -163,30 +164,15 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
   }
 
   Future<void> _confirmDeleteTask() async {
-    final shouldDelete = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete task?'),
-        content: const Text(
-          'This task will be permanently removed. Are you sure?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text(
-              'Delete',
-              style: TextStyle(color: AppColors.danger),
-            ),
-          ),
-        ],
-      ),
+    final shouldDelete = await showConfirmDialog(
+      context,
+      title: 'Delete task?',
+      message: 'This task will be removed.',
+      confirmLabel: 'Delete',
+      destructive: true,
     );
 
-    if (shouldDelete != true || !mounted) return;
+    if (!shouldDelete || !mounted) return;
 
     widget.onDelete(widget.task!.id);
     Navigator.pop(context);
