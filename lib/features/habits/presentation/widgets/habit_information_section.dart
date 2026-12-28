@@ -47,6 +47,8 @@ class HabitInformationSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final goal = habit.counterGoal;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -55,89 +57,65 @@ class HabitInformationSection extends StatelessWidget {
           'Habit information',
           style: TextStyle(
             color: AppColors.textPrimary,
-            fontSize: 18,
+            fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
         ),
-
-        const SizedBox(height: 16),
-
-        _buildInfoCard(
-          icon: Icons.track_changes_outlined,
-          title: 'Tracking type',
-          value: _getTrackingDescription(),
-        ),
-
         const SizedBox(height: 12),
-
-        _buildInfoCard(
-          icon: Icons.calendar_today_outlined,
-          title: 'Schedule',
-          value: _getScheduleDescription(),
-        ),
-
-        if (habit.trackingType == TrackingType.counter) ...[
-          const SizedBox(height: 12),
-          _buildInfoCard(
-            icon: Icons.flag_outlined,
-            title: 'Counter goal',
-            value: habit.counterGoal == null
-                ? 'No goal set'
-                : '${habit.counterGoal} ${habit.counterUnit} '
-                      '${habit.counterGoalPeriod.name}',
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(14),
           ),
-        ],
-
-        const SizedBox(height: 12),
-
-        _buildInfoCard(
-          icon: Icons.event_outlined,
-          title: 'Created on',
-          value:
-              '${habit.createdAt.month}/${habit.createdAt.day}/${habit.createdAt.year}',
+          child: Column(
+            children: [
+              _buildRow('Tracking type', _getTrackingDescription()),
+              _buildRow('Schedule', _getScheduleDescription()),
+              if (habit.trackingType == TrackingType.counter)
+                _buildRow(
+                  'Counter goal',
+                  goal == null
+                      ? 'No goal set'
+                      : '$goal ${habit.counterUnit} '
+                            '${habit.counterGoalPeriod.name}',
+                ),
+              _buildRow(
+                'Created on',
+                MaterialLocalizations.of(context)
+                    .formatMediumDate(habit.createdAt),
+              ),
+            ],
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildInfoCard({
-    required IconData icon,
-    required String title,
-    required String value,
-  }) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
-      ),
+  Widget _buildRow(String title, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: AppColors.primary, size: 22),
-          const SizedBox(width: 14),
+          Text(
+            title,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 14,
+            ),
+          ),
+          const SizedBox(width: 16),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  value,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

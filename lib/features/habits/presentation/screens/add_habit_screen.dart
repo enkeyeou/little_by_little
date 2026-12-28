@@ -215,18 +215,12 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'What habit do you want to build?',
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 24),
-              ..._buildDetailsFields(),
+              // What the habit is, then when it happens, then how it looks.
+              ..._buildNameField(),
               const SizedBox(height: 24),
               ..._buildTrackingFields(),
+              const SizedBox(height: 24),
+              ..._buildAppearanceFields(),
               const SizedBox(height: 32),
               FilledButton(
                 onPressed: _save,
@@ -239,7 +233,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     );
   }
 
-  List<Widget> _buildDetailsFields() {
+  List<Widget> _buildNameField() {
     return [
       const HabitFieldLabel('Habit name'),
       Row(
@@ -268,7 +262,11 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
           ),
         ],
       ),
-      const SizedBox(height: 24),
+    ];
+  }
+
+  List<Widget> _buildAppearanceFields() {
+    return [
       const HabitFieldLabel('Why it matters (optional)'),
       TextField(
         controller: _descriptionController,

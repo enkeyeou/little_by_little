@@ -189,17 +189,6 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
           padding: const EdgeInsets.all(20),
           children: [
             const Text(
-              'What needs to get done?',
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // Task Title
-            const Text(
               'Task title',
               style: TextStyle(fontWeight: FontWeight.w600),
             ),

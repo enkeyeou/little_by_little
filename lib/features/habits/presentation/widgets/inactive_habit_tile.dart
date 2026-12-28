@@ -22,10 +22,7 @@ class InactiveHabitTile extends StatelessWidget {
       child: ListTile(
         onTap: onTap,
         tileColor: AppColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: AppColors.border),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         leading: Icon(
           HabitIconCatalog.getByKey(habit.iconKey).icon,
           color: habit.color,

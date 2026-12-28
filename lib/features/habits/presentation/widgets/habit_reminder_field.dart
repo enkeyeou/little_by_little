@@ -34,10 +34,7 @@ class HabitReminderField extends StatelessWidget {
     return ListTile(
       onTap: () => _pickTime(context),
       tileColor: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.border),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       leading: const Icon(
         Icons.notifications_outlined,
         color: AppColors.primary,

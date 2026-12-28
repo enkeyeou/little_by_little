@@ -272,14 +272,14 @@ class _HabitDetailsScreenState extends State<HabitDetailsScreen> {
               ),
             ],
 
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
 
             const Text(
               'Statistics',
               style: TextStyle(
                 color: AppColors.textPrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 16),
@@ -297,7 +297,6 @@ class _HabitDetailsScreenState extends State<HabitDetailsScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.border),
                 ),
                 child: HabitDetailsProgressCalendar(
                   habit: widget.habit,
@@ -308,7 +307,7 @@ class _HabitDetailsScreenState extends State<HabitDetailsScreen> {
               ),
             ],
 
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
 
             HabitInformationSection(habit: widget.habit),
           ],
