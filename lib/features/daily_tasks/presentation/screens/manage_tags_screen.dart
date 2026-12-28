@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/confirm_dialog.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../data/datasources/tag_local_data_source.dart';
 import '../../domain/models/tag.dart';
@@ -77,27 +78,14 @@ class _ManageTagsScreenState extends State<ManageTagsScreen> {
         : '"${tag.name}" will be removed from $uses '
               '${uses == 1 ? 'task' : 'tasks'}. The tasks themselves are kept.';
 
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete tag?'),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text(
-              'Delete',
-              style: TextStyle(color: AppColors.danger),
-            ),
-          ),
-        ],
-      ),
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Delete tag?',
+      message: message,
+      confirmLabel: 'Delete',
+      destructive: true,
     );
-    if (confirmed != true) return;
+    if (!confirmed || !mounted) return;
 
     await _source.deleteTag(tag.id);
     await _load();

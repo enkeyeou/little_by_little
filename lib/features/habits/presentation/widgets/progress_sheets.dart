@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../domain/models/habit.dart';
 import '../../domain/models/habit_progress.dart';
 
@@ -13,41 +14,16 @@ Future<bool?> showDateProgressSheet(
 }) {
   return showModalBottomSheet<bool>(
     context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
     builder: (sheetContext) {
-      return Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              formattedDate,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              progressDescription,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 15,
-              ),
-            ),
-            const SizedBox(height: 24),
-            if (canEdit)
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () {
-                    Navigator.pop(sheetContext, true);
-                  },
-                  child: const Text('Edit Progress'),
-                ),
-              ),
-          ],
+      return AppSheet(
+        title: formattedDate,
+        actionLabel: canEdit ? 'Edit progress' : null,
+        onAction: () => Navigator.pop(sheetContext, true),
+        child: Text(
+          progressDescription,
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 16),
         ),
       );
     },
@@ -69,41 +45,36 @@ Future<void> showCounterProgressEditor(
 
   await showModalBottomSheet<void>(
     context: context,
+    showDragHandle: true,
     isScrollControlled: true,
     builder: (sheetContext) {
       return StatefulBuilder(
         builder: (context, setSheetState) {
-          return Padding(
-            padding: EdgeInsets.fromLTRB(
-              24,
-              24,
-              24,
-              24 + MediaQuery.of(context).viewInsets.bottom,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+          return AppSheet(
+            title: 'Edit progress',
+            subtitle: MaterialLocalizations.of(context).formatFullDate(date),
+            actionLabel: 'Save changes',
+            onAction: () async {
+              await onSave(count);
+
+              if (!sheetContext.mounted) return;
+
+              Navigator.pop(sheetContext);
+              await onSaved();
+            },
+            child: Row(
               children: [
-                const Text(
-                  'Edit Progress',
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
+                IconButton.filledTonal(
+                  tooltip: 'Decrease',
+                  onPressed: count > 0
+                      ? () => setSheetState(() => count--)
+                      : null,
+                  icon: const Icon(Icons.remove),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  MaterialLocalizations.of(context).formatFullDate(date),
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Center(
+                Expanded(
                   child: Text(
                     '$count ${habit.counterUnit}',
+                    textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 28,
@@ -111,47 +82,12 @@ Future<void> showCounterProgressEditor(
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    IconButton.filledTonal(
-                      onPressed: count > 0
-                          ? () {
-                              setSheetState(() {
-                                count = (count - 1).clamp(0, 999999);
-                              });
-                            }
-                          : null,
-                      icon: const Icon(Icons.remove),
-                    ),
-                    const SizedBox(width: 32),
-                    IconButton.filled(
-                      onPressed: count < 999999
-                          ? () {
-                              setSheetState(() {
-                                count = (count + 1).clamp(0, 999999);
-                              });
-                            }
-                          : null,
-                      icon: const Icon(Icons.add),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: () async {
-                      await onSave(count);
-
-                      if (!sheetContext.mounted) return;
-
-                      Navigator.pop(sheetContext);
-                      await onSaved();
-                    },
-                    child: const Text('Save Changes'),
-                  ),
+                IconButton.filled(
+                  tooltip: 'Increase',
+                  onPressed: count < 999999
+                      ? () => setSheetState(() => count++)
+                      : null,
+                  icon: const Icon(Icons.add),
                 ),
               ],
             ),
@@ -176,68 +112,32 @@ Future<void> showCompletionProgressEditor(
 
   await showModalBottomSheet<void>(
     context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
     builder: (sheetContext) {
       return StatefulBuilder(
         builder: (context, setSheetState) {
-          return Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Edit Progress',
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  MaterialLocalizations.of(context).formatFullDate(date),
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text(
-                    'Completed',
-                    style: TextStyle(color: AppColors.textPrimary),
-                  ),
-                  subtitle: Text(
-                    isCompleted
-                        ? 'This habit was completed.'
-                        : 'This habit was not completed.',
-                    style: const TextStyle(color: AppColors.textSecondary),
-                  ),
-                  value: isCompleted,
-                  activeTrackColor: AppColors.primary,
-                  onChanged: (value) {
-                    setSheetState(() {
-                      isCompleted = value;
-                    });
-                  },
-                ),
-                const SizedBox(height: 20),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: () async {
-                      await onSave(isCompleted);
+          return AppSheet(
+            title: 'Edit progress',
+            subtitle: MaterialLocalizations.of(context).formatFullDate(date),
+            actionLabel: 'Save changes',
+            onAction: () async {
+              await onSave(isCompleted);
 
-                      if (!sheetContext.mounted) return;
+              if (!sheetContext.mounted) return;
 
-                      Navigator.pop(sheetContext);
-                      await onSaved();
-                    },
-                    child: const Text('Save Changes'),
-                  ),
-                ),
-              ],
+              Navigator.pop(sheetContext);
+              await onSaved();
+            },
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text(
+                'Completed',
+                style: TextStyle(color: AppColors.textPrimary),
+              ),
+              value: isCompleted,
+              activeTrackColor: AppColors.primary,
+              onChanged: (value) => setSheetState(() => isCompleted = value),
             ),
           );
         },

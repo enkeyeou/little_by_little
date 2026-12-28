@@ -100,8 +100,8 @@ class _TagEditorDialogState extends State<_TagEditorDialog> {
             ),
             const SizedBox(height: 10),
             Wrap(
-              spacing: 10,
-              runSpacing: 10,
+              spacing: 8,
+              runSpacing: 8,
               children: [
                 for (var i = 0; i < TagPalette.colors.length; i++)
                   _ColorSwatch(
@@ -152,8 +152,8 @@ class _ColorSwatch extends StatelessWidget {
         onTap: onTap,
         customBorder: const CircleBorder(),
         child: Container(
-          width: 36,
-          height: 36,
+          width: 40,
+          height: 40,
           decoration: BoxDecoration(
             color: color,
             shape: BoxShape.circle,
