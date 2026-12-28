@@ -19,7 +19,7 @@ class TagChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
           color: tag.color.withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(color: tag.color.withValues(alpha: 0.45)),
         ),
         child: Row(
@@ -106,7 +106,7 @@ class TagSelectChip extends StatelessWidget {
         type: MaterialType.transparency,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(20),
           child: Container(
             constraints: const BoxConstraints(minHeight: 40),
             padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -114,7 +114,7 @@ class TagSelectChip extends StatelessWidget {
               color: selected
                   ? tag.color.withValues(alpha: 0.22)
                   : AppColors.surface,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: selected ? tag.color : AppColors.border,
                 width: selected ? 1.5 : 1,

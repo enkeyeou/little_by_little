@@ -265,12 +265,6 @@ class _InsightsScreenState extends State<InsightsScreen> {
         onSelectionChanged: (selection) {
           setState(() => _days = selection.first);
         },
-        style: SegmentedButton.styleFrom(
-          foregroundColor: AppColors.textSecondary,
-          selectedForegroundColor: AppColors.primary,
-          selectedBackgroundColor: AppColors.primary.withValues(alpha: 0.15),
-          side: const BorderSide(color: AppColors.border),
-        ),
       ),
     );
   }

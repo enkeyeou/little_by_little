@@ -65,7 +65,7 @@ class CompletedHabitsHeader extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.surfaceElevated,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           '$count',

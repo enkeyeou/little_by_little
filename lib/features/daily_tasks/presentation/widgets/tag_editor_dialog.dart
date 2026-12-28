@@ -65,7 +65,6 @@ class _TagEditorDialogState extends State<_TagEditorDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: AppColors.surface,
       title: Text(widget.tag == null ? 'New tag' : 'Edit tag'),
       content: SingleChildScrollView(
         child: Column(
@@ -86,12 +85,8 @@ class _TagEditorDialogState extends State<_TagEditorDialog> {
                 hintText: 'e.g. Work',
                 counterText: '',
                 errorText: _error,
-                filled: true,
+                // Stands out from the dialog behind it.
                 fillColor: AppColors.surfaceElevated,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppColors.border),
-                ),
               ),
             ),
             const SizedBox(height: 18),

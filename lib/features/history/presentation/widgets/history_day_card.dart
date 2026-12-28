@@ -45,7 +45,7 @@ class HistoryDayCard extends StatelessWidget {
         color: allDone
             ? AppColors.primary.withValues(alpha: 0.06)
             : AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: allDone
               ? AppColors.primary.withValues(alpha: 0.35)
@@ -136,7 +136,7 @@ class _EntryRow extends StatelessWidget {
       hint: onTap == null ? null : 'Opens this day so you can edit it',
       excludeSemantics: true,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 46),
@@ -150,7 +150,7 @@ class _EntryRow extends StatelessWidget {
                   color: habit.color.withValues(
                     alpha: entry.isDone ? 0.15 : 0.08,
                   ),
-                  borderRadius: BorderRadius.circular(9),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
                   HabitIconCatalog.getByKey(habit.iconKey).icon,

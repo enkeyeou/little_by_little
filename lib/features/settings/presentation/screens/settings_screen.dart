@@ -228,10 +228,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       onPressed: widget.onManageTags,
                       icon: const Icon(Icons.sell_outlined, size: 18),
                       label: const Text('Manage tags'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.primary,
-                        side: const BorderSide(color: AppColors.border),
-                      ),
                     ),
                   ),
                 ],
@@ -265,10 +261,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       onPressed: widget.onShowArchived,
                       icon: const Icon(Icons.inventory_2_outlined, size: 18),
                       label: const Text('View archived'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.primary,
-                        side: const BorderSide(color: AppColors.border),
-                      ),
                     ),
                   ),
                 ],
@@ -303,10 +295,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onPressed: _busy ? null : _saveBackupFile,
                     icon: const Icon(Icons.save_alt_rounded, size: 18),
                     label: const Text('Save to file'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.background,
-                    ),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -316,10 +304,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onPressed: _busy ? null : _restoreFromFile,
                     icon: const Icon(Icons.folder_open_rounded, size: 18),
                     label: const Text('Restore from file'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.primary,
-                      side: const BorderSide(color: AppColors.border),
-                    ),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -329,10 +313,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onPressed: _busy ? null : _copyBackup,
                     icon: const Icon(Icons.copy_rounded, size: 18),
                     label: const Text('Copy backup'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.primary,
-                      side: const BorderSide(color: AppColors.border),
-                    ),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -342,10 +322,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onPressed: _busy ? null : _restoreFromClipboard,
                     icon: const Icon(Icons.restore_rounded, size: 18),
                     label: const Text('Restore from clipboard'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.primary,
-                      side: const BorderSide(color: AppColors.border),
-                    ),
                   ),
                 ),
                 if (_busy) ...[

@@ -19,8 +19,8 @@ class TasksController extends DataController {
   TasksController(
     this._source, {
     required this.selectedDate,
-    DateTime Function() clock = DateTime.now,
-  }) : _clock = clock;
+    this._clock = DateTime.now,
+  });
 
   Future<void> load() async {
     final requestId = ++_requestId;

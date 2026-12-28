@@ -47,7 +47,7 @@ class AppNavigationBar extends StatelessWidget {
         child: Material(
           color: AppColors.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(20),
             side: const BorderSide(color: AppColors.border),
           ),
           child: Padding(
@@ -88,7 +88,7 @@ class _Tab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = isSelected ? AppColors.primary : AppColors.textSecondary;
-    final radius = BorderRadius.circular(18);
+    final radius = BorderRadius.circular(20);
     final duration = MediaQuery.of(context).disableAnimations
         ? Duration.zero
         : const Duration(milliseconds: 200);
