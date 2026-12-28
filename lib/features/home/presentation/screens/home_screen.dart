@@ -279,10 +279,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             const SizedBox(height: 28),
             _buildTodayProgressCard(),
             const SizedBox(height: 28),
-            HabitsSectionHeader(
-              count: _todaysHabits.length,
-              onAddHabit: widget.onAddHabit,
-            ),
+            HabitsSectionHeader(onAddHabit: widget.onAddHabit),
             const SizedBox(height: 16),
             if (_todaysHabits.isEmpty)
               NoHabitsCard(onAddHabit: widget.onAddHabit)

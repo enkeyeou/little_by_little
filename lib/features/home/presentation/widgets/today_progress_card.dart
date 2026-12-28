@@ -34,7 +34,6 @@ class TodayProgressCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,7 +50,7 @@ class TodayProgressCard extends StatelessWidget {
                       "Today's progress",
                       style: TextStyle(
                         color: AppColors.textSecondary,
-                        fontSize: 13,
+                        fontSize: 14,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -64,7 +63,7 @@ class TodayProgressCard extends StatelessWidget {
                               text: '$completedHabits / $scheduledHabits',
                               style: const TextStyle(
                                 color: AppColors.textPrimary,
-                                fontSize: 26,
+                                fontSize: 24,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -72,7 +71,7 @@ class TodayProgressCard extends StatelessWidget {
                               text: '  habits completed',
                               style: TextStyle(
                                 color: AppColors.textSecondary,
-                                fontSize: 13,
+                                fontSize: 14,
                               ),
                             ),
                           ],
@@ -96,21 +95,6 @@ class TodayProgressCard extends StatelessWidget {
               ],
             ],
           ),
-          if (hasScheduledHabits) ...[
-            const SizedBox(height: 14),
-            TweenAnimationBuilder<double>(
-              tween: Tween<double>(end: progress),
-              duration: const Duration(milliseconds: 500),
-              curve: Curves.easeOutCubic,
-              builder: (context, value, _) => LinearProgressIndicator(
-                value: value,
-                minHeight: 7,
-                borderRadius: BorderRadius.circular(8),
-                backgroundColor: AppColors.surfaceElevated,
-                color: AppColors.primary,
-              ),
-            ),
-          ],
           const SizedBox(height: 18),
 
           HabitProgressCalendar(

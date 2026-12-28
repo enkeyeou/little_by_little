@@ -188,7 +188,7 @@ class _HabitProgressCalendarState extends State<HabitProgressCalendar> {
                   CalendarDates.weekdayAbbreviations[index].toUpperCase(),
                   style: const TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -219,7 +219,7 @@ class _HabitProgressCalendarState extends State<HabitProgressCalendar> {
                     day.toUpperCase(),
                     style: const TextStyle(
                       color: AppColors.textSecondary,
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
