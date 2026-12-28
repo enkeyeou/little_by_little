@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../domain/models/habit.dart';
 import '../../domain/models/habit_progress.dart';
@@ -23,7 +23,7 @@ Future<bool?> showDateProgressSheet(
         onAction: () => Navigator.pop(sheetContext, true),
         child: Text(
           progressDescription,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 16),
+          style: TextStyle(color: context.colors.textSecondary, fontSize: 16),
         ),
       );
     },
@@ -75,8 +75,8 @@ Future<void> showCounterProgressEditor(
                   child: Text(
                     '$count ${habit.counterUnit}',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
+                    style: TextStyle(
+                      color: context.colors.textPrimary,
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
                     ),
@@ -131,12 +131,12 @@ Future<void> showCompletionProgressEditor(
             },
             child: SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text(
+              title: Text(
                 'Completed',
-                style: TextStyle(color: AppColors.textPrimary),
+                style: TextStyle(color: context.colors.textPrimary),
               ),
               value: isCompleted,
-              activeTrackColor: AppColors.primary,
+              activeTrackColor: context.colors.primary,
               onChanged: (value) => setSheetState(() => isCompleted = value),
             ),
           );

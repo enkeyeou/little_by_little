@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 
 /// The tappable "Completed" row that opens and closes the finished habits.
 class CompletedHabitsHeader extends StatelessWidget {
@@ -36,22 +36,22 @@ class CompletedHabitsHeader extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.check_circle_outline,
-                  color: AppColors.primary,
+                  color: context.colors.primary,
                   size: 21,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Row(
                     children: [
-                      const Flexible(
+                      Flexible(
                         child: Text(
                           'Completed',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: AppColors.textPrimary,
+                            color: context.colors.textPrimary,
                             fontWeight: FontWeight.w600,
                             fontSize: 14,
                           ),
@@ -64,13 +64,13 @@ class CompletedHabitsHeader extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceElevated,
+                          color: context.colors.surfaceElevated,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           '$count',
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
+                          style: TextStyle(
+                            color: context.colors.textSecondary,
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                           ),
@@ -82,9 +82,9 @@ class CompletedHabitsHeader extends StatelessWidget {
                 AnimatedRotation(
                   turns: expanded ? 0.5 : 0,
                   duration: duration,
-                  child: const Icon(
+                  child: Icon(
                     Icons.expand_more_rounded,
-                    color: AppColors.textSecondary,
+                    color: context.colors.textSecondary,
                   ),
                 ),
               ],

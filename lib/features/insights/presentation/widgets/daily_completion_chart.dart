@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../../../core/utils/insights_math.dart';
 
 /// One bar per day, as tall as the share of that day's habits that were met.
@@ -51,6 +51,7 @@ class DailyCompletionChart extends StatelessWidget {
             children: [
               for (var i = 0; i < count; i++)
                 _buildColumn(
+                  context,
                   stat: stats[i],
                   label: _label(i, stats[i].day),
                   isToday: stats[i].day == end,
@@ -64,7 +65,8 @@ class DailyCompletionChart extends StatelessWidget {
     );
   }
 
-  Widget _buildColumn({
+  Widget _buildColumn(
+    BuildContext context, {
     required DayStat stat,
     required String label,
     required bool isToday,
@@ -77,15 +79,15 @@ class DailyCompletionChart extends StatelessWidget {
 
     if (rate == null) {
       height = 3;
-      color = AppColors.border.withValues(alpha: 0.6);
+      color = context.colors.border.withValues(alpha: 0.6);
     } else if (rate == 0) {
       height = 4;
-      color = AppColors.border;
+      color = context.colors.border;
     } else {
       height = math.max(6.0, _barAreaHeight * rate);
       color = stat.outcome.isComplete
-          ? AppColors.primary
-          : AppColors.primary.withValues(alpha: 0.5);
+          ? context.colors.primary
+          : context.colors.primary.withValues(alpha: 0.5);
     }
 
     return SizedBox(
@@ -122,7 +124,9 @@ class DailyCompletionChart extends StatelessWidget {
                 label,
                 softWrap: false,
                 style: TextStyle(
-                  color: isToday ? AppColors.primary : AppColors.textMuted,
+                  color: isToday
+                      ? context.colors.primary
+                      : context.colors.textMuted,
                   fontSize: 12,
                   fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
                 ),

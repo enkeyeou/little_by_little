@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../domain/models/daily_task.dart';
 import '../../domain/overdue_tasks.dart';
 import '../../domain/task_sections.dart';
@@ -72,8 +72,8 @@ class _TaskListViewState extends State<TaskListView> {
               padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
               child: Text(
                 day.label,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: context.colors.textSecondary,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -96,7 +96,9 @@ class _TaskListViewState extends State<TaskListView> {
             child: TextButton(
               onPressed: () =>
                   setState(() => _visibleCompletedDays += _completedPageSize),
-              style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+              style: TextButton.styleFrom(
+                foregroundColor: context.colors.primary,
+              ),
               child: const Text('Show earlier days'),
             ),
           ),
@@ -200,8 +202,8 @@ class _SectionBlock extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: isToday
-                          ? AppColors.primary
-                          : AppColors.textPrimary,
+                          ? context.colors.primary
+                          : context.colors.textPrimary,
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                     ),
@@ -210,8 +212,8 @@ class _SectionBlock extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   '${section.tasks.length} remaining',
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: context.colors.textSecondary,
                     fontSize: 12,
                   ),
                 ),
@@ -248,15 +250,15 @@ class _EmptyMessage extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
       ),
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.checklist_rounded,
-            color: AppColors.primary,
+            color: context.colors.primary,
             size: 40,
           ),
           const SizedBox(height: 16),
@@ -267,8 +269,8 @@ class _EmptyMessage extends StatelessWidget {
                 ? 'No dated tasks yet'
                 : 'Nothing on your list yet.',
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
+            style: TextStyle(
+              color: context.colors.textPrimary,
               fontSize: 16,
               fontWeight: FontWeight.w600,
             ),
@@ -281,8 +283,8 @@ class _EmptyMessage extends StatelessWidget {
                 ? 'Give a task a date and it will appear here, grouped by day.'
                 : 'Add a small task and get started.',
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: context.colors.textSecondary,
               fontSize: 13,
               height: 1.5,
             ),

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../../../core/utils/calendar_dates.dart';
 import 'habit_form_style.dart';
 
@@ -81,9 +81,9 @@ class HabitScheduleFields extends StatelessWidget {
           ),
           if (showScheduleError && selectedWeekdays.isEmpty) ...[
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Please select at least one day.',
-              style: TextStyle(color: AppColors.danger, fontSize: 12),
+              style: TextStyle(color: context.colors.danger, fontSize: 12),
             ),
           ],
         ],
@@ -101,9 +101,9 @@ class HabitScheduleFields extends StatelessWidget {
                 : null,
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Choose a repeat interval from 2 to 30 days.',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            style: TextStyle(color: context.colors.textSecondary, fontSize: 13),
           ),
         ],
         if (scheduleType == 'Weekly target') ...[
@@ -122,9 +122,9 @@ class HabitScheduleFields extends StatelessWidget {
                 : null,
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Complete this habit at least this many times each week.',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            style: TextStyle(color: context.colors.textSecondary, fontSize: 13),
           ),
         ],
       ],

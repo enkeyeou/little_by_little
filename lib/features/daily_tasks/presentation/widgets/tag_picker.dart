@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../domain/models/tag.dart';
 import '../../domain/tag_rules.dart';
 import 'tag_chip.dart';
@@ -37,9 +37,9 @@ class TagPicker extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (tags.isEmpty && onCreate == null)
-          const Text(
+          Text(
             'No tags yet. You can create them from Settings.',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            style: TextStyle(color: context.colors.textSecondary, fontSize: 13),
           ),
         Wrap(
           spacing: 8,
@@ -53,17 +53,17 @@ class TagPicker extends StatelessWidget {
               ),
             if (onCreate != null)
               ActionChip(
-                avatar: const Icon(
+                avatar: Icon(
                   Icons.add_rounded,
                   size: 18,
-                  color: AppColors.primary,
+                  color: context.colors.primary,
                 ),
                 label: const Text('New tag'),
                 onPressed: onCreate,
-                backgroundColor: AppColors.surface,
-                side: const BorderSide(color: AppColors.border),
-                labelStyle: const TextStyle(
-                  color: AppColors.primary,
+                backgroundColor: context.colors.surface,
+                side: BorderSide(color: context.colors.border),
+                labelStyle: TextStyle(
+                  color: context.colors.primary,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -72,9 +72,9 @@ class TagPicker extends StatelessWidget {
         ),
         if (suggestions.isNotEmpty) ...[
           const SizedBox(height: 14),
-          const Text(
+          Text(
             'Suggestions',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+            style: TextStyle(color: context.colors.textSecondary, fontSize: 12),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -85,10 +85,10 @@ class TagPicker extends StatelessWidget {
                 ActionChip(
                   label: Text(name),
                   onPressed: () => onAddSuggestion!(name),
-                  backgroundColor: AppColors.surface,
-                  side: const BorderSide(color: AppColors.border),
-                  labelStyle: const TextStyle(
-                    color: AppColors.textSecondary,
+                  backgroundColor: context.colors.surface,
+                  side: BorderSide(color: context.colors.border),
+                  labelStyle: TextStyle(
+                    color: context.colors.textSecondary,
                     fontSize: 13,
                   ),
                 ),

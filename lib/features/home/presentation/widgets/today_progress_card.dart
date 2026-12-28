@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../../habits/domain/models/habit.dart';
 import '../../../habits/domain/models/habit_progress.dart';
 import 'habit_progress_calendar.dart';
@@ -32,7 +32,7 @@ class TodayProgressCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -46,10 +46,10 @@ class TodayProgressCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       "Today's progress",
                       style: TextStyle(
-                        color: AppColors.textSecondary,
+                        color: context.colors.textSecondary,
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                       ),
@@ -61,16 +61,16 @@ class TodayProgressCard extends StatelessWidget {
                           children: [
                             TextSpan(
                               text: '$completedHabits / $scheduledHabits',
-                              style: const TextStyle(
-                                color: AppColors.textPrimary,
+                              style: TextStyle(
+                                color: context.colors.textPrimary,
                                 fontSize: 24,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
-                            const TextSpan(
+                            TextSpan(
                               text: '  habits completed',
                               style: TextStyle(
-                                color: AppColors.textSecondary,
+                                color: context.colors.textSecondary,
                                 fontSize: 14,
                               ),
                             ),
@@ -78,10 +78,10 @@ class TodayProgressCard extends StatelessWidget {
                         ),
                       )
                     else
-                      const Text(
+                      Text(
                         'No habits scheduled for today',
                         style: TextStyle(
-                          color: AppColors.textPrimary,
+                          color: context.colors.textPrimary,
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
                         ),
@@ -130,15 +130,15 @@ class _ProgressRing extends StatelessWidget {
                 value: value,
                 strokeWidth: 5,
                 strokeCap: StrokeCap.round,
-                backgroundColor: AppColors.surfaceElevated,
-                color: AppColors.primary,
+                backgroundColor: context.colors.surfaceElevated,
+                color: context.colors.primary,
               ),
             ),
           ),
           Text(
             '${(progress * 100).round()}%',
-            style: const TextStyle(
-              color: AppColors.primary,
+            style: TextStyle(
+              color: context.colors.primary,
               fontSize: 12,
               fontWeight: FontWeight.w700,
             ),

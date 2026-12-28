@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../domain/models/daily_task.dart';
 import '../../domain/overdue_tasks.dart';
 import 'task_schedule_card.dart';
@@ -38,20 +38,20 @@ class OverdueTasksSection extends StatelessWidget {
         initiallyExpanded: false,
         tilePadding: const EdgeInsets.symmetric(horizontal: 4),
         childrenPadding: const EdgeInsets.only(top: 8),
-        leading: const Icon(
+        leading: Icon(
           Icons.schedule_rounded,
-          color: AppColors.warning,
+          color: context.colors.warning,
           size: 21,
         ),
         title: Row(
           children: [
-            const Flexible(
+            Flexible(
               child: Text(
                 'Backlog',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: AppColors.textPrimary,
+                  color: context.colors.textPrimary,
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
                 ),
@@ -61,13 +61,13 @@ class OverdueTasksSection extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
-                color: AppColors.warning.withValues(alpha: 0.15),
+                color: context.colors.warning.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 '${tasks.length}',
-                style: const TextStyle(
-                  color: AppColors.warning,
+                style: TextStyle(
+                  color: context.colors.warning,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
@@ -75,12 +75,12 @@ class OverdueTasksSection extends StatelessWidget {
             ),
           ],
         ),
-        subtitle: const Text(
+        subtitle: Text(
           'Unfinished tasks from earlier days',
-          style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+          style: TextStyle(color: context.colors.textSecondary, fontSize: 12),
         ),
-        iconColor: AppColors.textSecondary,
-        collapsedIconColor: AppColors.textSecondary,
+        iconColor: context.colors.textSecondary,
+        collapsedIconColor: context.colors.textSecondary,
         children: [
           for (final task in tasks)
             Padding(
@@ -95,7 +95,7 @@ class OverdueTasksSection extends StatelessWidget {
                 scheduleLabel: 'Reschedule',
                 scheduleHelpText: 'Reschedule task',
                 statusLabel: describeOverdue(task.date!, today: today),
-                borderColor: AppColors.warning.withValues(alpha: 0.25),
+                borderColor: context.colors.warning.withValues(alpha: 0.25),
               ),
             ),
         ],

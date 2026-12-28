@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../domain/models/tag.dart';
 import 'tag_chip.dart';
 
@@ -50,21 +50,21 @@ class TagFilterBar extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                         decoration: BoxDecoration(
                           color: noFilter
-                              ? AppColors.primary.withValues(alpha: 0.15)
-                              : AppColors.surface,
+                              ? context.colors.primary.withValues(alpha: 0.15)
+                              : context.colors.surface,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
                             color: noFilter
-                                ? AppColors.primary
-                                : AppColors.border,
+                                ? context.colors.primary
+                                : context.colors.border,
                           ),
                         ),
                         child: Text(
                           'All',
                           style: TextStyle(
                             color: noFilter
-                                ? AppColors.primary
-                                : AppColors.textSecondary,
+                                ? context.colors.primary
+                                : context.colors.textSecondary,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
@@ -89,9 +89,9 @@ class TagFilterBar extends StatelessWidget {
           IconButton(
             onPressed: onManage,
             tooltip: 'Manage tags',
-            icon: const Icon(
+            icon: Icon(
               Icons.sell_outlined,
-              color: AppColors.textSecondary,
+              color: context.colors.textSecondary,
             ),
           ),
       ],

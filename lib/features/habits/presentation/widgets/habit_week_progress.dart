@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../../../core/utils/calendar_dates.dart';
 import '../../../../core/utils/day_labels.dart';
 import 'habit_day_status.dart';
@@ -47,8 +47,8 @@ class HabitWeekProgress extends StatelessWidget {
                     weekday,
                     style: TextStyle(
                       color: DateUtils.isSameDay(date, today)
-                          ? AppColors.textPrimary
-                          : AppColors.textMuted,
+                          ? context.colors.textPrimary
+                          : context.colors.textMuted,
                       fontSize: 10,
                       fontWeight: DateUtils.isSameDay(date, today)
                           ? FontWeight.bold
@@ -56,12 +56,12 @@ class HabitWeekProgress extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  _buildIndicator(status, count),
+                  _buildIndicator(context, status, count),
                   const SizedBox(height: 2),
                   Text(
                     '${date.day}',
-                    style: const TextStyle(
-                      color: AppColors.textMuted,
+                    style: TextStyle(
+                      color: context.colors.textMuted,
                       fontSize: 9,
                     ),
                   ),
@@ -74,13 +74,18 @@ class HabitWeekProgress extends StatelessWidget {
     );
   }
 
-  Widget _buildIndicator(HabitDayStatus status, int? count) {
+  Widget _buildIndicator(
+    BuildContext context,
+    HabitDayStatus status,
+    int? count,
+  ) {
     final isCompleted = status == HabitDayStatus.completed;
     final color = switch (status) {
-      HabitDayStatus.completed => AppColors.primary,
-      HabitDayStatus.missed => AppColors.danger,
-      HabitDayStatus.upcoming => AppColors.textMuted,
-      HabitDayStatus.notScheduled || HabitDayStatus.today => AppColors.border,
+      HabitDayStatus.completed => context.colors.primary,
+      HabitDayStatus.missed => context.colors.danger,
+      HabitDayStatus.upcoming => context.colors.textMuted,
+      HabitDayStatus.notScheduled ||
+      HabitDayStatus.today => context.colors.border,
     };
 
     return Container(
@@ -88,7 +93,7 @@ class HabitWeekProgress extends StatelessWidget {
       height: 30,
       decoration: BoxDecoration(
         color: isCompleted
-            ? AppColors.primary
+            ? context.colors.primary
             : color.withValues(
                 alpha: status == HabitDayStatus.notScheduled ? 0.3 : 0.16,
               ),
@@ -99,10 +104,10 @@ class HabitWeekProgress extends StatelessWidget {
       ),
       alignment: Alignment.center,
       child: switch (status) {
-        HabitDayStatus.completed => const Icon(
+        HabitDayStatus.completed => Icon(
           Icons.check_rounded,
           size: 20,
-          color: AppColors.background,
+          color: context.colors.background,
         ),
         HabitDayStatus.missed => Icon(
           Icons.close_rounded,
@@ -120,8 +125,8 @@ class HabitWeekProgress extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: Text(
                     '$count',
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                    style: TextStyle(
+                      color: context.colors.textSecondary,
                       fontSize: 9,
                       fontWeight: FontWeight.w600,
                     ),

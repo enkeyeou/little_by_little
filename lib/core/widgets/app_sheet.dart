@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_palette.dart';
 import '../../app/theme/app_tokens.dart';
 
 /// The layout every bottom sheet shares: a title, what it's about, the content
@@ -42,8 +42,8 @@ class AppSheet extends StatelessWidget {
           children: [
             Text(
               title,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: context.colors.textPrimary,
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
               ),
@@ -52,8 +52,8 @@ class AppSheet extends StatelessWidget {
               const SizedBox(height: AppSpacing.xs),
               Text(
                 detail,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: context.colors.textSecondary,
                   fontSize: 14,
                 ),
               ),

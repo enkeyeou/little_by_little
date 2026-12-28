@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../domain/models/habit.dart';
 import '../../domain/models/habit_icon.dart';
 
@@ -35,8 +35,8 @@ class HabitDetailsHeader extends StatelessWidget {
             children: [
               Text(
                 habit.name,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
+                style: TextStyle(
+                  color: context.colors.textPrimary,
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                 ),
@@ -45,8 +45,8 @@ class HabitDetailsHeader extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   habit.description,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: context.colors.textSecondary,
                     fontSize: 14,
                   ),
                 ),

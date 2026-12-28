@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../../../core/utils/calendar_dates.dart';
 import '../../../../core/utils/day_labels.dart';
 import '../../../habits/domain/habit_outcome_calculator.dart';
@@ -108,8 +108,8 @@ class _HabitProgressCalendarState extends State<HabitProgressCalendar> {
 
     return Container(
       padding: const EdgeInsets.only(top: 18),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: context.colors.border)),
       ),
       child: Column(
         children: [
@@ -128,8 +128,8 @@ class _HabitProgressCalendarState extends State<HabitProgressCalendar> {
                             _monthLabel(_visibleMonth),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.textPrimary,
+                            style: TextStyle(
+                              color: context.colors.textPrimary,
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                             ),
@@ -140,7 +140,7 @@ class _HabitProgressCalendarState extends State<HabitProgressCalendar> {
                           _isExpanded
                               ? Icons.keyboard_arrow_up_rounded
                               : Icons.keyboard_arrow_down_rounded,
-                          color: AppColors.textSecondary,
+                          color: context.colors.textSecondary,
                           size: 20,
                         ),
                       ],
@@ -151,13 +151,13 @@ class _HabitProgressCalendarState extends State<HabitProgressCalendar> {
               IconButton(
                 onPressed: () => _changePeriod(-1),
                 icon: const Icon(Icons.chevron_left_rounded),
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
                 visualDensity: VisualDensity.compact,
               ),
               IconButton(
                 onPressed: () => _changePeriod(1),
                 icon: const Icon(Icons.chevron_right_rounded),
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
                 visualDensity: VisualDensity.compact,
               ),
             ],
@@ -186,8 +186,8 @@ class _HabitProgressCalendarState extends State<HabitProgressCalendar> {
               children: [
                 Text(
                   CalendarDates.weekdayAbbreviations[index].toUpperCase(),
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: context.colors.textSecondary,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
@@ -217,8 +217,8 @@ class _HabitProgressCalendarState extends State<HabitProgressCalendar> {
                 child: Center(
                   child: Text(
                     day.toUpperCase(),
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                    style: TextStyle(
+                      color: context.colors.textSecondary,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -280,8 +280,8 @@ class _HabitProgressCalendarState extends State<HabitProgressCalendar> {
               value: progress,
               strokeWidth: 3,
               strokeCap: StrokeCap.round,
-              backgroundColor: AppColors.surfaceElevated,
-              color: AppColors.primary,
+              backgroundColor: context.colors.surfaceElevated,
+              color: context.colors.primary,
             ),
           ),
           Container(
@@ -289,13 +289,17 @@ class _HabitProgressCalendarState extends State<HabitProgressCalendar> {
             height: 28,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: isToday ? AppColors.surfaceElevated : Colors.transparent,
+              color: isToday
+                  ? context.colors.surfaceElevated
+                  : Colors.transparent,
               shape: BoxShape.circle,
             ),
             child: Text(
               '${date.day}',
               style: TextStyle(
-                color: isToday ? AppColors.primary : AppColors.textPrimary,
+                color: isToday
+                    ? context.colors.primary
+                    : context.colors.textPrimary,
                 fontWeight: isToday ? FontWeight.bold : FontWeight.w500,
                 fontSize: 13,
               ),

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../domain/habit_detail_stats.dart';
 import '../../domain/models/habit.dart';
 
@@ -22,12 +22,13 @@ class HabitStatisticsCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
         children: [
           _buildStatRow(
+            context,
             habit.trackingType == TrackingType.completion
                 ? 'Total completions'
                 : 'Total ${habit.counterUnit}',
@@ -37,22 +38,31 @@ class HabitStatisticsCard extends StatelessWidget {
 
           if (habit.trackingType == TrackingType.counter) ...[
             _buildStatRow(
+              context,
               'Highest in a day',
               '${stats.highestDailyCount()} ${habit.counterUnit}',
             ),
             const SizedBox(height: 12),
           ],
 
-          _buildStatRow('Current streak', _streakLabel(stats.currentStreak())),
+          _buildStatRow(
+            context,
+            'Current streak',
+            _streakLabel(stats.currentStreak()),
+          ),
           const SizedBox(height: 12),
 
-          _buildStatRow('Best streak', _streakLabel(stats.bestStreak())),
+          _buildStatRow(
+            context,
+            'Best streak',
+            _streakLabel(stats.bestStreak()),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildStatRow(String label, String value) {
+  Widget _buildStatRow(BuildContext context, String label, String value) {
     return Row(
       children: [
         Expanded(
@@ -60,10 +70,7 @@ class HabitStatisticsCard extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 14,
-            ),
+            style: TextStyle(color: context.colors.textSecondary, fontSize: 14),
           ),
         ),
         const SizedBox(width: 8),
@@ -73,8 +80,8 @@ class HabitStatisticsCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.end,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
+            style: TextStyle(
+              color: context.colors.textPrimary,
               fontSize: 14,
               fontWeight: FontWeight.bold,
             ),

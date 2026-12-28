@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
 /// The bottom navigation: a bordered card like the rest of the app, with the
 /// current tab highlighted the same way as a selected chip.
@@ -45,10 +45,10 @@ class AppNavigationBar extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
         child: Material(
-          color: AppColors.surface,
+          color: context.colors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: AppColors.border),
+            side: BorderSide(color: context.colors.border),
           ),
           child: Padding(
             padding: const EdgeInsets.all(6),
@@ -87,7 +87,9 @@ class _Tab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isSelected ? AppColors.primary : AppColors.textSecondary;
+    final color = isSelected
+        ? context.colors.primary
+        : context.colors.textSecondary;
     final radius = BorderRadius.circular(20);
     final duration = MediaQuery.of(context).disableAnimations
         ? Duration.zero
@@ -105,10 +107,14 @@ class _Tab extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 52),
             padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
             decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: isSelected ? 0.15 : 0),
+              color: context.colors.primary.withValues(
+                alpha: isSelected ? 0.15 : 0,
+              ),
               borderRadius: radius,
               border: Border.all(
-                color: AppColors.primary.withValues(alpha: isSelected ? 1 : 0),
+                color: context.colors.primary.withValues(
+                  alpha: isSelected ? 1 : 0,
+                ),
               ),
             ),
             child: Column(

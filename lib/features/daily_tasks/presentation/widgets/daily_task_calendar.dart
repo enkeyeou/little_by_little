@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../../../core/utils/calendar_dates.dart';
 import '../../../../core/utils/day_labels.dart';
 import '../../domain/models/daily_task.dart';
@@ -71,9 +71,9 @@ class _DailyTaskCalendarState extends State<DailyTaskCalendar> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
       ),
       child: Column(
         children: [
@@ -98,8 +98,8 @@ class _DailyTaskCalendarState extends State<DailyTaskCalendar> {
                               _monthLabel(_visibleMonth),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.textPrimary,
+                              style: TextStyle(
+                                color: context.colors.textPrimary,
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -110,7 +110,7 @@ class _DailyTaskCalendarState extends State<DailyTaskCalendar> {
                             _isExpanded
                                 ? Icons.keyboard_arrow_up_rounded
                                 : Icons.keyboard_arrow_down_rounded,
-                            color: AppColors.textSecondary,
+                            color: context.colors.textSecondary,
                             size: 20,
                           ),
                         ],
@@ -122,13 +122,13 @@ class _DailyTaskCalendarState extends State<DailyTaskCalendar> {
               IconButton(
                 onPressed: () => _changePeriod(-1),
                 icon: const Icon(Icons.chevron_left_rounded),
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
                 visualDensity: VisualDensity.compact,
               ),
               IconButton(
                 onPressed: () => _changePeriod(1),
                 icon: const Icon(Icons.chevron_right_rounded),
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
                 visualDensity: VisualDensity.compact,
               ),
             ],
@@ -147,8 +147,8 @@ class _DailyTaskCalendarState extends State<DailyTaskCalendar> {
                             child: Center(
                               child: Text(
                                 day,
-                                style: const TextStyle(
-                                  color: AppColors.textSecondary,
+                                style: TextStyle(
+                                  color: context.colors.textSecondary,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -184,8 +184,8 @@ class _DailyTaskCalendarState extends State<DailyTaskCalendar> {
                 children: [
                   Text(
                     CalendarDates.weekdayAbbreviations[index].toUpperCase(),
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                    style: TextStyle(
+                      color: context.colors.textSecondary,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -251,13 +251,15 @@ class _DailyTaskCalendarState extends State<DailyTaskCalendar> {
       height: 36,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: isSelected ? AppColors.primary : Colors.transparent,
+        color: isSelected ? context.colors.primary : Colors.transparent,
         shape: BoxShape.circle,
       ),
       child: Text(
         '${date.day}',
         style: TextStyle(
-          color: isSelected ? AppColors.background : AppColors.textPrimary,
+          color: isSelected
+              ? context.colors.background
+              : context.colors.textPrimary,
           fontWeight: FontWeight.w600,
           fontSize: 14,
         ),
@@ -271,7 +273,7 @@ class _DailyTaskCalendarState extends State<DailyTaskCalendar> {
       height: 5,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: hasTasks ? AppColors.primary : Colors.transparent,
+          color: hasTasks ? context.colors.primary : Colors.transparent,
           shape: BoxShape.circle,
         ),
       ),

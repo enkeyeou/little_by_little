@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 
 /// A collapsed-by-default section with an icon, a title, a count badge and a
 /// one-line summary, in the same style as Completed, Backlog and Undated.
@@ -9,11 +9,11 @@ class CollapsibleTaskSection extends StatelessWidget {
   final String storageId;
 
   final IconData icon;
-  final Color iconColor;
+  final Color? iconColor;
   final String title;
   final int count;
   final String subtitle;
-  final Color subtitleColor;
+  final Color? subtitleColor;
   final List<Widget> children;
 
   const CollapsibleTaskSection({
@@ -24,8 +24,8 @@ class CollapsibleTaskSection extends StatelessWidget {
     required this.count,
     required this.subtitle,
     required this.children,
-    this.iconColor = AppColors.textSecondary,
-    this.subtitleColor = AppColors.textSecondary,
+    this.iconColor,
+    this.subtitleColor,
   });
 
   @override
@@ -37,7 +37,11 @@ class CollapsibleTaskSection extends StatelessWidget {
         initiallyExpanded: false,
         tilePadding: const EdgeInsets.symmetric(horizontal: 4),
         childrenPadding: const EdgeInsets.only(top: 8),
-        leading: Icon(icon, color: iconColor, size: 21),
+        leading: Icon(
+          icon,
+          color: (iconColor ?? context.colors.textSecondary),
+          size: 21,
+        ),
         title: Row(
           children: [
             Flexible(
@@ -45,8 +49,8 @@ class CollapsibleTaskSection extends StatelessWidget {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
+                style: TextStyle(
+                  color: context.colors.textPrimary,
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
                 ),
@@ -56,13 +60,13 @@ class CollapsibleTaskSection extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
-                color: AppColors.surfaceElevated,
+                color: context.colors.surfaceElevated,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 '$count',
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: context.colors.textSecondary,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
@@ -72,10 +76,13 @@ class CollapsibleTaskSection extends StatelessWidget {
         ),
         subtitle: Text(
           subtitle,
-          style: TextStyle(color: subtitleColor, fontSize: 12),
+          style: TextStyle(
+            color: (subtitleColor ?? context.colors.textSecondary),
+            fontSize: 12,
+          ),
         ),
-        iconColor: AppColors.textSecondary,
-        collapsedIconColor: AppColors.textSecondary,
+        iconColor: context.colors.textSecondary,
+        collapsedIconColor: context.colors.textSecondary,
         children: children,
       ),
     );

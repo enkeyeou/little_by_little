@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../../../core/utils/calendar_dates.dart';
 import 'habit_day_status.dart';
 
@@ -53,19 +53,19 @@ class HabitCalendar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Align(
+          Align(
             alignment: Alignment.centerLeft,
             child: Text(
               'Completion History',
               style: TextStyle(
-                color: AppColors.textPrimary,
+                color: context.colors.textPrimary,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
@@ -77,7 +77,7 @@ class HabitCalendar extends StatelessWidget {
                 tooltip: 'Previous month',
                 onPressed: () => onMonthChanged(-1),
                 icon: const Icon(Icons.chevron_left),
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
                 visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints.tightFor(
@@ -89,8 +89,8 @@ class HabitCalendar extends StatelessWidget {
                 child: Center(
                   child: Text(
                     CalendarDates.monthYearLabel(month),
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
+                    style: TextStyle(
+                      color: context.colors.textPrimary,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -100,7 +100,7 @@ class HabitCalendar extends StatelessWidget {
                 tooltip: 'Next month',
                 onPressed: () => onMonthChanged(1),
                 icon: const Icon(Icons.chevron_right),
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
                 visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints.tightFor(
@@ -118,8 +118,8 @@ class HabitCalendar extends StatelessWidget {
                     child: Center(
                       child: Text(
                         day,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
+                        style: TextStyle(
+                          color: context.colors.textSecondary,
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                         ),
@@ -144,11 +144,14 @@ class HabitCalendar extends StatelessWidget {
               final day = index - leadingDays + 1;
               if (day < 1 || day > daysInMonth) return const SizedBox();
 
-              return _buildDayCell(DateTime(month.year, month.month, day));
+              return _buildDayCell(
+                context,
+                DateTime(month.year, month.month, day),
+              );
             },
           ),
           const SizedBox(height: 12),
-          _buildLegend(),
+          _buildLegend(context),
           const SizedBox(height: 12),
           selectedDateDetails,
         ],
@@ -156,7 +159,7 @@ class HabitCalendar extends StatelessWidget {
     );
   }
 
-  Widget _buildDayCell(DateTime date) {
+  Widget _buildDayCell(BuildContext context, DateTime date) {
     final status = statusForDate(date);
     final count = isCounter ? countForDate(date) : null;
     final isSelected = DateUtils.isSameDay(date, selectedDate);
@@ -164,7 +167,7 @@ class HabitCalendar extends StatelessWidget {
     final label =
         '${_dateLabel(date)}: ${status.label}'
         '${count == null ? '' : ', $count $counterUnit'}';
-    final color = _statusColor(status);
+    final color = _statusColor(context, status);
 
     return Semantics(
       button: true,
@@ -178,11 +181,11 @@ class HabitCalendar extends StatelessWidget {
           child: Container(
             decoration: BoxDecoration(
               color: isSelected
-                  ? AppColors.surfaceElevated
+                  ? context.colors.surfaceElevated
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: isSelected ? AppColors.primary : Colors.transparent,
+                color: isSelected ? context.colors.primary : Colors.transparent,
               ),
             ),
             child: Column(
@@ -192,8 +195,8 @@ class HabitCalendar extends StatelessWidget {
                   '${date.day}',
                   style: TextStyle(
                     color: status == HabitDayStatus.notScheduled
-                        ? AppColors.textMuted
-                        : AppColors.textPrimary,
+                        ? context.colors.textMuted
+                        : context.colors.textPrimary,
                     fontSize: 12,
                     fontWeight: isSelected
                         ? FontWeight.bold
@@ -221,7 +224,7 @@ class HabitCalendar extends StatelessWidget {
                           ? Colors.transparent
                           : color,
                       border: status == HabitDayStatus.today
-                          ? Border.all(color: AppColors.textMuted)
+                          ? Border.all(color: context.colors.textMuted)
                           : null,
                       shape: BoxShape.circle,
                     ),
@@ -234,21 +237,37 @@ class HabitCalendar extends StatelessWidget {
     );
   }
 
-  Widget _buildLegend() {
+  Widget _buildLegend(BuildContext context) {
     return Wrap(
       alignment: WrapAlignment.center,
       spacing: 12,
       runSpacing: 6,
       children: [
-        _buildLegendItem(HabitDayStatus.completed, AppColors.primary),
-        _buildLegendItem(HabitDayStatus.missed, AppColors.danger),
-        _buildLegendItem(HabitDayStatus.upcoming, AppColors.textMuted),
-        _buildLegendItem(HabitDayStatus.notScheduled, AppColors.border),
+        _buildLegendItem(
+          context,
+          HabitDayStatus.completed,
+          context.colors.primary,
+        ),
+        _buildLegendItem(context, HabitDayStatus.missed, context.colors.danger),
+        _buildLegendItem(
+          context,
+          HabitDayStatus.upcoming,
+          context.colors.textMuted,
+        ),
+        _buildLegendItem(
+          context,
+          HabitDayStatus.notScheduled,
+          context.colors.border,
+        ),
       ],
     );
   }
 
-  Widget _buildLegendItem(HabitDayStatus status, Color color) {
+  Widget _buildLegendItem(
+    BuildContext context,
+    HabitDayStatus status,
+    Color color,
+  ) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -260,18 +279,20 @@ class HabitCalendar extends StatelessWidget {
         const SizedBox(width: 5),
         Text(
           status.label,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
+          style: TextStyle(color: context.colors.textSecondary, fontSize: 10),
         ),
       ],
     );
   }
 
-  Color _statusColor(HabitDayStatus status) => switch (status) {
-    HabitDayStatus.completed => AppColors.primary,
-    HabitDayStatus.missed => AppColors.danger,
-    HabitDayStatus.upcoming => AppColors.textMuted,
-    HabitDayStatus.notScheduled || HabitDayStatus.today => AppColors.border,
-  };
+  Color _statusColor(BuildContext context, HabitDayStatus status) =>
+      switch (status) {
+        HabitDayStatus.completed => context.colors.primary,
+        HabitDayStatus.missed => context.colors.danger,
+        HabitDayStatus.upcoming => context.colors.textMuted,
+        HabitDayStatus.notScheduled ||
+        HabitDayStatus.today => context.colors.border,
+      };
 
   String _dateLabel(DateTime date) =>
       '${_months[date.month - 1]} ${date.day}, ${date.year}';

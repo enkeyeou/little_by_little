@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../domain/models/habit.dart';
 import '../widgets/inactive_habit_tile.dart';
 import 'habit_details_screen.dart';
@@ -46,10 +46,10 @@ class _ArchivedHabitsScreenState extends State<ArchivedHabitsScreen> {
       appBar: AppBar(title: const Text('Archived habits')),
       body: SafeArea(
         child: archived.isEmpty
-            ? const Center(
+            ? Center(
                 child: Text(
                   'No archived habits.',
-                  style: TextStyle(color: AppColors.textSecondary),
+                  style: TextStyle(color: context.colors.textSecondary),
                 ),
               )
             : ListView(

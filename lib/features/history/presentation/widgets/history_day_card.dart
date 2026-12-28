@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../../../core/utils/day_labels.dart';
 import '../../../habits/domain/habit_outcome_calculator.dart';
 import '../../../habits/domain/models/habit_icon.dart';
@@ -43,8 +43,8 @@ class HistoryDayCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: allDone
-            ? AppColors.primary.withValues(alpha: 0.06)
-            : AppColors.surface,
+            ? context.colors.primary.withValues(alpha: 0.06)
+            : context.colors.surface,
         borderRadius: BorderRadius.circular(14),
       ),
       // Lets the rows below show a tap ripple on top of the card colour.
@@ -60,18 +60,18 @@ class HistoryDayCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       describeDay(day, today: today),
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
+                      style: TextStyle(
+                        color: context.colors.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
                   if (allDone) ...[
-                    const Icon(
+                    Icon(
                       Icons.check_circle_rounded,
                       size: 16,
-                      color: AppColors.primary,
+                      color: context.colors.primary,
                     ),
                     const SizedBox(width: 6),
                   ],
@@ -79,8 +79,8 @@ class HistoryDayCard extends StatelessWidget {
                     summary,
                     style: TextStyle(
                       color: allDone
-                          ? AppColors.primary
-                          : AppColors.textSecondary,
+                          ? context.colors.primary
+                          : context.colors.textSecondary,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
@@ -163,8 +163,8 @@ class _EntryRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: entry.isDone
-                        ? AppColors.textPrimary
-                        : AppColors.textSecondary,
+                        ? context.colors.textPrimary
+                        : context.colors.textSecondary,
                     fontSize: 14,
                   ),
                 ),
@@ -175,8 +175,8 @@ class _EntryRow extends StatelessWidget {
                   amount,
                   style: TextStyle(
                     color: entry.isDone
-                        ? AppColors.primary
-                        : AppColors.textSecondary,
+                        ? context.colors.primary
+                        : context.colors.textSecondary,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
@@ -184,25 +184,25 @@ class _EntryRow extends StatelessWidget {
                 const SizedBox(width: 6),
               ],
               if (entry.isDone)
-                const Icon(
+                Icon(
                   Icons.check_circle_rounded,
                   size: 20,
-                  color: AppColors.primary,
+                  color: context.colors.primary,
                 )
               else if (amount == null)
                 Text(
                   _status,
-                  style: const TextStyle(
-                    color: AppColors.textMuted,
+                  style: TextStyle(
+                    color: context.colors.textMuted,
                     fontSize: 12,
                   ),
                 ),
               if (onTap != null) ...[
                 const SizedBox(width: 4),
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
                   size: 18,
-                  color: AppColors.textMuted,
+                  color: context.colors.textMuted,
                 ),
               ],
             ],

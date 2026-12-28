@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../domain/models/habit.dart';
 import '../widgets/habit_appearance_fields.dart';
 import '../widgets/habit_form_style.dart';
@@ -61,6 +62,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     );
 
     _selectedIconKey = habit?.iconKey ?? 'sprout';
+    // Saved with the habit, so it must not depend on the theme.
     _selectedColor = habit?.color ?? AppColors.primary;
 
     _trackingType = habit?.trackingType == TrackingType.counter
@@ -203,7 +205,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
         title: Text(widget.isEditing ? 'Edit habit' : 'New habit'),
       ),
@@ -246,7 +248,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
               key: _nameKey,
               controller: _nameController,
               textCapitalization: TextCapitalization.sentences,
-              style: const TextStyle(color: AppColors.textPrimary),
+              style: TextStyle(color: context.colors.textPrimary),
               onChanged: (value) {
                 if (_showNameError && value.trim().isNotEmpty) {
                   setState(() {
@@ -274,7 +276,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
         maxLines: 3,
         textAlignVertical: TextAlignVertical.top,
         textCapitalization: TextCapitalization.sentences,
-        style: const TextStyle(color: AppColors.textPrimary),
+        style: TextStyle(color: context.colors.textPrimary),
         decoration: habitInputDecoration(
           hintText: 'e.g. Wind down before sleep',
         ),
@@ -380,7 +382,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
             });
           }
         },
-        style: const TextStyle(color: AppColors.textPrimary),
+        style: TextStyle(color: context.colors.textPrimary),
         decoration: habitInputDecoration(
           hintText: 'e.g. 8',
           errorText: _showCounterGoalError
@@ -400,7 +402,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
             });
           }
         },
-        style: const TextStyle(color: AppColors.textPrimary),
+        style: TextStyle(color: context.colors.textPrimary),
         decoration: habitInputDecoration(
           hintText: 'e.g. glasses, pages, minutes',
           errorText: _showCounterUnitError ? 'Please enter a unit.' : null,

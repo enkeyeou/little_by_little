@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../../habits/domain/habit_outcome_calculator.dart';
 import '../../../habits/domain/models/habit_icon.dart';
 
@@ -31,7 +31,7 @@ class HabitRateTile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.colors.surface,
           borderRadius: BorderRadius.circular(14),
         ),
         child: Column(
@@ -61,8 +61,8 @@ class HabitRateTile extends StatelessWidget {
                         habit.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
+                        style: TextStyle(
+                          color: context.colors.textPrimary,
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -70,8 +70,8 @@ class HabitRateTile extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         _caption,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
+                        style: TextStyle(
+                          color: context.colors.textSecondary,
                           fontSize: 12,
                         ),
                       ),
@@ -81,8 +81,8 @@ class HabitRateTile extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   _trailing,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: context.colors.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),
@@ -101,7 +101,7 @@ class HabitRateTile extends StatelessWidget {
                   value: value,
                   minHeight: 6,
                   borderRadius: BorderRadius.circular(8),
-                  backgroundColor: AppColors.surfaceElevated,
+                  backgroundColor: context.colors.surfaceElevated,
                   color: habit.color,
                 ),
               ),

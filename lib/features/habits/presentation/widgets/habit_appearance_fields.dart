@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../domain/models/habit_icon.dart';
 
 /// The icon grid on the habit form.
@@ -40,11 +41,11 @@ class HabitIconPicker extends StatelessWidget {
               key: ValueKey('habit-icon-${habitIcon.key}'),
               color: isSelected
                   ? selectedColor.withValues(alpha: 0.15)
-                  : AppColors.surface,
+                  : context.colors.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
                 side: BorderSide(
-                  color: isSelected ? selectedColor : AppColors.border,
+                  color: isSelected ? selectedColor : context.colors.border,
                 ),
               ),
               child: InkWell(
@@ -55,7 +56,9 @@ class HabitIconPicker extends StatelessWidget {
                 child: Icon(
                   habitIcon.icon,
                   size: 22,
-                  color: isSelected ? selectedColor : AppColors.textSecondary,
+                  color: isSelected
+                      ? selectedColor
+                      : context.colors.textSecondary,
                 ),
               ),
             ),
@@ -112,15 +115,15 @@ class HabitColorPicker extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: isSelected
-                      ? AppColors.textPrimary
+                      ? context.colors.textPrimary
                       : Colors.transparent,
                   width: 2.5,
                 ),
               ),
               child: isSelected
-                  ? const Icon(
+                  ? Icon(
                       Icons.check_rounded,
-                      color: AppColors.background,
+                      color: context.colors.background,
                       size: 18,
                     )
                   : null,

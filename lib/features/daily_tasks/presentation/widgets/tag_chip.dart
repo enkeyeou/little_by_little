@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../domain/models/tag.dart';
 import 'tags_scope.dart';
 
@@ -39,8 +39,8 @@ class TagChip extends StatelessWidget {
                 tag.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
+                style: TextStyle(
+                  color: context.colors.textPrimary,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -113,10 +113,10 @@ class TagSelectChip extends StatelessWidget {
             decoration: BoxDecoration(
               color: selected
                   ? tag.color.withValues(alpha: 0.22)
-                  : AppColors.surface,
+                  : context.colors.surface,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: selected ? tag.color : AppColors.border,
+                color: selected ? tag.color : context.colors.border,
                 width: selected ? 1.5 : 1,
               ),
             ),
@@ -139,8 +139,8 @@ class TagSelectChip extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: selected
-                          ? AppColors.textPrimary
-                          : AppColors.textSecondary,
+                          ? context.colors.textPrimary
+                          : context.colors.textSecondary,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -148,10 +148,10 @@ class TagSelectChip extends StatelessWidget {
                 ),
                 if (selected) ...[
                   const SizedBox(width: 6),
-                  const Icon(
+                  Icon(
                     Icons.check_rounded,
                     size: 16,
-                    color: AppColors.textPrimary,
+                    color: context.colors.textPrimary,
                   ),
                 ],
               ],

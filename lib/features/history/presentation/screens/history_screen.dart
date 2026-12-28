@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../../../core/utils/day_labels.dart';
 import '../../../habits/data/datasources/habit_progress_local_data_source.dart';
 import '../../../habits/domain/habit_outcome_calculator.dart';
@@ -174,18 +174,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         children: [
-          Icon(icon, color: AppColors.primary, size: 40),
+          Icon(icon, color: context.colors.primary, size: 40),
           const SizedBox(height: 16),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
+            style: TextStyle(
+              color: context.colors.textPrimary,
               fontSize: 16,
               fontWeight: FontWeight.w600,
             ),
@@ -194,8 +194,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
           Text(
             body,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: context.colors.textSecondary,
               fontSize: 14,
               height: 1.5,
             ),
@@ -215,11 +215,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
       selected: selected,
       onSelected: (_) => onPressed(),
       showCheckmark: false,
-      backgroundColor: AppColors.surface,
-      selectedColor: AppColors.primary.withValues(alpha: 0.18),
-      side: BorderSide(color: selected ? AppColors.primary : AppColors.border),
+      backgroundColor: context.colors.surface,
+      selectedColor: context.colors.primary.withValues(alpha: 0.18),
+      side: BorderSide(
+        color: selected ? context.colors.primary : context.colors.border,
+      ),
       labelStyle: TextStyle(
-        color: selected ? AppColors.primary : AppColors.textSecondary,
+        color: selected ? context.colors.primary : context.colors.textSecondary,
         fontSize: 14,
         fontWeight: FontWeight.w600,
       ),
@@ -310,10 +312,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           ActionChip(
-            avatar: const Icon(
+            avatar: Icon(
               Icons.calendar_month_outlined,
               size: 16,
-              color: AppColors.primary,
+              color: context.colors.primary,
             ),
             label: Text(
               isJumped
@@ -321,10 +323,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   : 'Jump to date',
             ),
             onPressed: () => _pickDate(firstDay, today, anchor),
-            backgroundColor: AppColors.surface,
-            side: const BorderSide(color: AppColors.border),
-            labelStyle: const TextStyle(
-              color: AppColors.textSecondary,
+            backgroundColor: context.colors.surface,
+            side: BorderSide(color: context.colors.border),
+            labelStyle: TextStyle(
+              color: context.colors.textSecondary,
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
@@ -336,10 +338,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 _anchorDay = null;
                 _visibleDays = _pageSize;
               }),
-              backgroundColor: AppColors.surface,
-              side: const BorderSide(color: AppColors.border),
-              labelStyle: const TextStyle(
-                color: AppColors.primary,
+              backgroundColor: context.colors.surface,
+              side: BorderSide(color: context.colors.border),
+              labelStyle: TextStyle(
+                color: context.colors.primary,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
@@ -366,7 +368,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
         Center(
           child: TextButton(
             onPressed: () => setState(() => _visibleDays += _pageSize),
-            style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+            style: TextButton.styleFrom(
+              foregroundColor: context.colors.primary,
+            ),
             child: const Text('Show earlier days'),
           ),
         ),

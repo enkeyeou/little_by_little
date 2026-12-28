@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 
 /// The "Completed" dropdown, collapsed by default. Used by the Calendar and
 /// List views.
@@ -23,25 +23,25 @@ class CompletedTasksSection extends StatelessWidget {
       child: ExpansionTile(
         tilePadding: const EdgeInsets.symmetric(horizontal: 4),
         childrenPadding: const EdgeInsets.only(top: 8),
-        leading: const Icon(
+        leading: Icon(
           Icons.check_circle_outline,
-          color: AppColors.primary,
+          color: context.colors.primary,
           size: 21,
         ),
-        title: const Text(
+        title: Text(
           'Completed',
           style: TextStyle(
-            color: AppColors.textPrimary,
+            color: context.colors.textPrimary,
             fontWeight: FontWeight.w600,
             fontSize: 14,
           ),
         ),
         subtitle: Text(
           '$count ${count == 1 ? 'task' : 'tasks'} completed',
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+          style: TextStyle(color: context.colors.textSecondary, fontSize: 12),
         ),
-        iconColor: AppColors.textSecondary,
-        collapsedIconColor: AppColors.textSecondary,
+        iconColor: context.colors.textSecondary,
+        collapsedIconColor: context.colors.textSecondary,
         children: children,
       ),
     );

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 import '../../domain/models/daily_task.dart';
 import '../../domain/task_sections.dart';
 import 'daily_task_card.dart';
@@ -31,13 +31,13 @@ class TaskSearchResults extends StatelessWidget {
     return date == null ? 'Undated' : describeTaskDay(date, today: today);
   }
 
-  Widget _note(String text) {
+  Widget _note(BuildContext context, String text) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
       child: Text(
         text,
-        style: const TextStyle(
-          color: AppColors.textSecondary,
+        style: TextStyle(
+          color: context.colors.textSecondary,
           fontSize: 12,
           fontWeight: FontWeight.w600,
         ),
@@ -47,7 +47,7 @@ class TaskSearchResults extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (tasks.isEmpty) return _note('No tasks match your search.');
+    if (tasks.isEmpty) return _note(context, 'No tasks match your search.');
 
     final shown = tasks.take(_limit).toList();
 
@@ -56,7 +56,7 @@ class TaskSearchResults extends StatelessWidget {
       children: [
         for (final (index, task) in shown.indexed) ...[
           if (index == 0 || _dayOf(task) != _dayOf(shown[index - 1]))
-            _note(_dayOf(task)),
+            _note(context, _dayOf(task)),
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: DailyTaskCard(
@@ -68,7 +68,10 @@ class TaskSearchResults extends StatelessWidget {
           ),
         ],
         if (tasks.length > _limit)
-          _note('Showing the first $_limit. Type more to narrow it down.'),
+          _note(
+            context,
+            'Showing the first $_limit. Type more to narrow it down.',
+          ),
       ],
     );
   }

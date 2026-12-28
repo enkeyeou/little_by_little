@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_palette.dart';
 
 /// Turns a habit's reminder on or off, and picks its time.
 class HabitReminderField extends StatelessWidget {
@@ -33,15 +33,15 @@ class HabitReminderField extends StatelessWidget {
 
     return ListTile(
       onTap: () => _pickTime(context),
-      tileColor: AppColors.surface,
+      tileColor: context.colors.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      leading: const Icon(
+      leading: Icon(
         Icons.notifications_outlined,
-        color: AppColors.primary,
+        color: context.colors.primary,
       ),
       title: Text(
         current == null ? 'Off' : _timeOf(current).format(context),
-        style: const TextStyle(color: AppColors.textPrimary),
+        style: TextStyle(color: context.colors.textPrimary),
       ),
       trailing: Switch(
         value: current != null,
