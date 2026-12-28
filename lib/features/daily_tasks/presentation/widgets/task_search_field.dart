@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
-
 class TaskSearchField extends StatelessWidget {
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
@@ -14,11 +12,6 @@ class TaskSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: AppColors.border),
-    );
-
     return TextField(
       controller: controller,
       onChanged: onChanged,
@@ -37,10 +30,6 @@ class TaskSearchField extends StatelessWidget {
                   onChanged('');
                 },
               ),
-        filled: true,
-        fillColor: AppColors.surface,
-        border: border,
-        enabledBorder: border,
       ),
     );
   }

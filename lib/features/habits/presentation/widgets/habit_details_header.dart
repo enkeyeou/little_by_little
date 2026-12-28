@@ -23,7 +23,7 @@ class HabitDetailsHeader extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: habit.color.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(20),
             ),
             child: Icon(
               HabitIconCatalog.getByKey(habit.iconKey).icon,

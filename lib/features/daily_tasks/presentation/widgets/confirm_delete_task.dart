@@ -8,7 +8,6 @@ Future<bool> confirmDeleteTask(BuildContext context, DailyTask task) async {
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      backgroundColor: AppColors.surface,
       title: const Text('Delete task?'),
       content: Text(
         '"${task.title}" will be permanently removed. Are you sure?',

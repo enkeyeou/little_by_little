@@ -80,7 +80,6 @@ class _ManageTagsScreenState extends State<ManageTagsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surface,
         title: const Text('Delete tag?'),
         content: Text(message),
         actions: [
@@ -251,7 +250,7 @@ class _TagRow extends StatelessWidget {
       color: AppColors.surface,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         side: const BorderSide(color: AppColors.border),
       ),
       child: InkWell(

@@ -54,7 +54,7 @@ class HabitCalendar extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -173,14 +173,14 @@ class HabitCalendar extends StatelessWidget {
       child: Tooltip(
         message: label,
         child: InkWell(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(8),
           onTap: () => onDateSelected(date),
           child: Container(
             decoration: BoxDecoration(
               color: isSelected
                   ? AppColors.surfaceElevated
                   : Colors.transparent,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: isSelected ? AppColors.primary : Colors.transparent,
               ),

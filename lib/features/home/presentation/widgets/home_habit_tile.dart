@@ -51,7 +51,7 @@ class HomeHabitTile extends StatelessWidget {
         color: isDone
             ? AppColors.primary.withValues(alpha: 0.06)
             : AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isDone
               ? AppColors.primary.withValues(alpha: 0.35)
@@ -61,7 +61,7 @@ class HomeHabitTile extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(20),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -185,7 +185,7 @@ class HomeHabitTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 2),
       decoration: BoxDecoration(
         color: AppColors.surfaceElevated,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

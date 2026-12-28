@@ -13,10 +13,6 @@ Future<bool?> showDateProgressSheet(
 }) {
   return showModalBottomSheet<bool>(
     context: context,
-    backgroundColor: AppColors.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
     builder: (sheetContext) {
       return Padding(
         padding: const EdgeInsets.all(24),
@@ -74,10 +70,6 @@ Future<void> showCounterProgressEditor(
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
     builder: (sheetContext) {
       return StatefulBuilder(
         builder: (context, setSheetState) {
@@ -184,10 +176,6 @@ Future<void> showCompletionProgressEditor(
 
   await showModalBottomSheet<void>(
     context: context,
-    backgroundColor: AppColors.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
     builder: (sheetContext) {
       return StatefulBuilder(
         builder: (context, setSheetState) {

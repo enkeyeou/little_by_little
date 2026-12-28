@@ -166,7 +166,6 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
     final shouldDelete = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surface,
         title: const Text('Delete task?'),
         content: const Text(
           'This task will be permanently removed. Are you sure?',
@@ -233,16 +232,6 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
                 errorText: _showTitleError
                     ? 'Please enter a task title.'
                     : null,
-                filled: true,
-                fillColor: AppColors.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppColors.border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppColors.border),
-                ),
               ),
             ),
 
@@ -263,16 +252,6 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
               textAlignVertical: TextAlignVertical.top,
               decoration: InputDecoration(
                 hintText: 'Add a little more detail...',
-                filled: true,
-                fillColor: AppColors.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppColors.border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppColors.border),
-                ),
               ),
             ),
 
@@ -312,14 +291,6 @@ class _AddDailyTaskScreenState extends State<AddDailyTaskScreen> {
                 onSelectionChanged: (selection) {
                   setState(() => _hasDate = selection.first);
                 },
-                style: SegmentedButton.styleFrom(
-                  foregroundColor: AppColors.textSecondary,
-                  selectedForegroundColor: AppColors.primary,
-                  selectedBackgroundColor: AppColors.primary.withValues(
-                    alpha: 0.15,
-                  ),
-                  side: const BorderSide(color: AppColors.border),
-                ),
               ),
             ),
             const SizedBox(height: 12),

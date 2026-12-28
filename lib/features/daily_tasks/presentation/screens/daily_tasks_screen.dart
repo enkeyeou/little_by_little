@@ -112,13 +112,6 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
         onSelectionChanged: (selection) {
           setState(() => _view = selection.first);
         },
-        style: SegmentedButton.styleFrom(
-          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-          foregroundColor: AppColors.textSecondary,
-          selectedForegroundColor: AppColors.primary,
-          selectedBackgroundColor: AppColors.primary.withValues(alpha: 0.15),
-          side: const BorderSide(color: AppColors.border),
-        ),
       ),
     );
   }

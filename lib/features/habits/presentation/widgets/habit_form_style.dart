@@ -29,19 +29,7 @@ InputDecoration habitInputDecoration({
   required String hintText,
   String? errorText,
 }) {
-  final border = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(14),
-    borderSide: const BorderSide(color: AppColors.border),
-  );
-
-  return InputDecoration(
-    hintText: hintText,
-    errorText: errorText,
-    filled: true,
-    fillColor: AppColors.surface,
-    border: border,
-    enabledBorder: border,
-  );
+  return InputDecoration(hintText: hintText, errorText: errorText);
 }
 
 /// A full-width choice between a few short options.
@@ -69,12 +57,6 @@ class HabitSegmentedButton extends StatelessWidget {
         selected: {selected},
         showSelectedIcon: false,
         onSelectionChanged: (selection) => onSelected(selection.first),
-        style: SegmentedButton.styleFrom(
-          foregroundColor: AppColors.textSecondary,
-          selectedForegroundColor: AppColors.primary,
-          selectedBackgroundColor: AppColors.primary.withValues(alpha: 0.15),
-          side: const BorderSide(color: AppColors.border),
-        ),
       ),
     );
   }
@@ -95,7 +77,7 @@ class HabitChoiceChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(18);
+    final radius = BorderRadius.circular(20);
 
     return Semantics(
       button: true,

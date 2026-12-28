@@ -43,7 +43,7 @@ class TagFilterBar extends StatelessWidget {
                     type: MaterialType.transparency,
                     child: InkWell(
                       onTap: onClear,
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(20),
                       child: Container(
                         constraints: const BoxConstraints(minHeight: 40),
                         alignment: Alignment.center,
@@ -52,7 +52,7 @@ class TagFilterBar extends StatelessWidget {
                           color: noFilter
                               ? AppColors.primary.withValues(alpha: 0.15)
                               : AppColors.surface,
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.circular(20),
                           border: Border.all(
                             color: noFilter
                                 ? AppColors.primary

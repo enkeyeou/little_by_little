@@ -296,7 +296,7 @@ class _HabitDetailsScreenState extends State<HabitDetailsScreen> {
                 padding: const EdgeInsets.fromLTRB(14, 8, 14, 16),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: AppColors.border),
                 ),
                 child: HabitDetailsProgressCalendar(
