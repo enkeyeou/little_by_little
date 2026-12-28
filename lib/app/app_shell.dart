@@ -21,6 +21,7 @@ import 'controllers/habits_controller.dart';
 import 'controllers/tags_controller.dart';
 import 'controllers/tasks_controller.dart';
 import 'day_watcher.dart';
+import 'theme/theme_controller.dart';
 import 'widgets/app_navigation_bar.dart';
 import 'widgets/tasks_tab.dart';
 import 'widgets/undo_snack_bar.dart';
@@ -37,8 +38,12 @@ class AppShell extends StatefulWidget {
   /// The app passes the real one; tests get none.
   final Reminders reminders;
 
+  /// Shown as a choice in Settings when given.
+  final ThemeController? theme;
+
   const AppShell({
     super.key,
+    this.theme,
     this.reminders = const NoReminders(),
     this.clock = DateTime.now,
     this.habitDataSource,
@@ -102,6 +107,7 @@ class _AppShellState extends State<AppShell> {
       onDataRestored: _reloadAllData,
       onManageTags: _openManageTags,
       onShowArchived: _openArchivedHabits,
+      theme: widget.theme,
     ),
   ];
 

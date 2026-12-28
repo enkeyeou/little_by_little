@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/widgets/confirm_dialog.dart';
 import '../../../../app/theme/app_palette.dart';
+import '../../../../app/theme/theme_controller.dart';
 import '../../../../core/utils/day_labels.dart';
 import '../../data/backup_files.dart';
 import '../../data/backup_service.dart';
@@ -24,6 +25,9 @@ class SettingsScreen extends StatefulWidget {
   /// Opens the archived habits.
   final VoidCallback? onShowArchived;
 
+  /// The theme choice; hidden when null.
+  final ThemeController? theme;
+
   const SettingsScreen({
     super.key,
     this.onDataRestored,
@@ -31,6 +35,7 @@ class SettingsScreen extends StatefulWidget {
     this.backupFiles = const BackupFiles(),
     this.onManageTags,
     this.onShowArchived,
+    this.theme,
   });
 
   @override
@@ -221,6 +226,38 @@ class _SettingsScreenState extends State<SettingsScreen> {
           children: [
             Text('Settings', style: Theme.of(context).textTheme.headlineMedium),
             const SizedBox(height: 24),
+            if (widget.theme case final theme?)
+              _section('Theme', [
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: ValueListenableBuilder<ThemeMode>(
+                      valueListenable: theme,
+                      builder: (context, mode, _) => SegmentedButton<ThemeMode>(
+                        segments: const [
+                          ButtonSegment(
+                            value: ThemeMode.system,
+                            label: Text('System'),
+                          ),
+                          ButtonSegment(
+                            value: ThemeMode.light,
+                            label: Text('Light'),
+                          ),
+                          ButtonSegment(
+                            value: ThemeMode.dark,
+                            label: Text('Dark'),
+                          ),
+                        ],
+                        selected: {mode},
+                        showSelectedIcon: false,
+                        onSelectionChanged: (selection) =>
+                            theme.select(selection.first),
+                      ),
+                    ),
+                  ),
+                ),
+              ]),
             if (widget.onManageTags != null)
               _section('Tags', [
                 _row(Icons.sell_outlined, 'Manage tags', widget.onManageTags),

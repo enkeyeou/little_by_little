@@ -123,7 +123,7 @@ class HabitColorPicker extends StatelessWidget {
               child: isSelected
                   ? Icon(
                       Icons.check_rounded,
-                      color: context.colors.background,
+                      color: AppColors.background,
                       size: 18,
                     )
                   : null,
