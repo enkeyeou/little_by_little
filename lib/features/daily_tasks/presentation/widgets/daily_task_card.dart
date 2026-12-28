@@ -33,10 +33,7 @@ class DailyTaskCard extends StatelessWidget {
     return Material(
       color: AppColors.surface,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: AppColors.border),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: InkWell(
         onTap: () => onTaskTapped(task),
         child: Padding(
@@ -83,7 +80,7 @@ class DailyTaskCard extends StatelessWidget {
                             ? TextDecoration.lineThrough
                             : TextDecoration.none,
                         fontWeight: FontWeight.w600,
-                        fontSize: 14,
+                        fontSize: 16,
                       ),
                       child: Text(task.title),
                     ),

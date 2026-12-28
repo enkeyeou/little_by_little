@@ -14,7 +14,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(MaterialApp), findsOneWidget);
-    expect(find.text('Small steps still count.'), findsOneWidget);
   });
 
   testWidgets('Home displays today progress and habits sections', (

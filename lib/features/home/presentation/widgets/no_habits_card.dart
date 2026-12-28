@@ -16,7 +16,6 @@ class NoHabitsCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
@@ -32,11 +31,11 @@ class NoHabitsCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           const Text(
-            "Your habits will appear here. Begin with one small thing you'd like to do consistently.",
+            'Add one small thing you want to do regularly.',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: AppColors.textSecondary,
-              fontSize: 13,
+              fontSize: 14,
               height: 1.5,
             ),
           ),
@@ -46,7 +45,6 @@ class NoHabitsCard extends StatelessWidget {
               onPressed: onAddHabit,
               icon: const Icon(Icons.add_rounded, size: 18),
               label: const Text('Add your first habit'),
-              style: TextButton.styleFrom(foregroundColor: AppColors.primary),
             ),
           ],
         ],

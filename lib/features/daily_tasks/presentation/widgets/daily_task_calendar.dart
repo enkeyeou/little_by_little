@@ -149,7 +149,7 @@ class _DailyTaskCalendarState extends State<DailyTaskCalendar> {
                                 day,
                                 style: const TextStyle(
                                   color: AppColors.textSecondary,
-                                  fontSize: 10,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -186,7 +186,7 @@ class _DailyTaskCalendarState extends State<DailyTaskCalendar> {
                     CalendarDates.weekdayAbbreviations[index].toUpperCase(),
                     style: const TextStyle(
                       color: AppColors.textSecondary,
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

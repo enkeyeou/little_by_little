@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
 import '../../domain/models/daily_task.dart';
 import '../../domain/models/tag.dart';
 import '../../domain/overdue_tasks.dart';
@@ -232,13 +231,8 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Daily Tasks',
+                  'Tasks',
                   style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'One step at a time. One task at a time.',
-                  style: TextStyle(color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: 20),
                 _buildViewToggle(),
