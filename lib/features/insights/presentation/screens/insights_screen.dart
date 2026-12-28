@@ -79,11 +79,6 @@ class _InsightsScreenState extends State<InsightsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Insights', style: Theme.of(context).textTheme.headlineMedium),
-            const SizedBox(height: 6),
-            Text(
-              'How your small steps add up.',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
             const SizedBox(height: 24),
             if (widget.habits.isEmpty)
               _buildEmptyState()
@@ -107,7 +102,6 @@ class _InsightsScreenState extends State<InsightsScreen> {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
       ),
       child: const Column(
         children: [
@@ -127,7 +121,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(
               color: AppColors.textSecondary,
-              fontSize: 13,
+              fontSize: 14,
               height: 1.5,
             ),
           ),
@@ -203,7 +197,6 @@ class _InsightsScreenState extends State<InsightsScreen> {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.border),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -234,7 +227,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   'day or on set days.',
                   style: TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 13,
+                    fontSize: 14,
                     height: 1.5,
                   ),
                 ),

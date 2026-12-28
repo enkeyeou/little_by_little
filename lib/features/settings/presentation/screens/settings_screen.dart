@@ -158,18 +158,55 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _card({required List<Widget> children}) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
-      ),
+  /// A titled group of rows.
+  Widget _section(String title, List<Widget> children, {String? note}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: children,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 8),
+            child: Text(
+              title,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          Material(
+            color: AppColors.surface,
+            clipBehavior: Clip.antiAlias,
+            borderRadius: BorderRadius.circular(14),
+            child: Column(children: children),
+          ),
+          if (note != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+              child: Text(
+                note,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _row(IconData icon, String label, VoidCallback? onTap) {
+    return ListTile(
+      enabled: onTap != null,
+      onTap: onTap,
+      leading: Icon(icon, size: 22, color: AppColors.primary),
+      title: Text(label),
+      trailing: const Icon(
+        Icons.chevron_right_rounded,
+        color: AppColors.textMuted,
       ),
     );
   }
@@ -183,163 +220,53 @@ class _SettingsScreenState extends State<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Settings', style: Theme.of(context).textTheme.headlineMedium),
-            const SizedBox(height: 6),
-            Text(
-              'Your data stays on this device.',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
             const SizedBox(height: 24),
-            if (widget.onManageTags != null) ...[
-              _card(
-                children: [
-                  const Text(
-                    'Tags',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Create, rename and recolor the tags you use to organise '
-                    'your daily tasks.',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 13,
-                      height: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: widget.onManageTags,
-                      icon: const Icon(Icons.sell_outlined, size: 18),
-                      label: const Text('Manage tags'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-            ],
-            if (widget.onShowArchived != null) ...[
-              _card(
-                children: [
-                  const Text(
-                    'Archived habits',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'See habits you have put away, and bring them back.',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 13,
-                      height: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: widget.onShowArchived,
-                      icon: const Icon(Icons.inventory_2_outlined, size: 18),
-                      label: const Text('View archived'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-            ],
-            _card(
-              children: [
-                const Text(
-                  'Backup',
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
+            if (widget.onManageTags != null)
+              _section('Tags', [
+                _row(Icons.sell_outlined, 'Manage tags', widget.onManageTags),
+              ]),
+            if (widget.onShowArchived != null)
+              _section('Habits', [
+                _row(
+                  Icons.inventory_2_outlined,
+                  'View archived',
+                  widget.onShowArchived,
                 ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Little by Little keeps everything on your phone, so a '
-                  'backup protects your habits and history if you ever '
-                  'switch devices or reinstall.',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 13,
-                    height: 1.5,
-                  ),
+              ]),
+            _section(
+              'Backup',
+              [
+                _row(
+                  Icons.save_alt_rounded,
+                  'Save to file',
+                  _busy ? null : _saveBackupFile,
                 ),
-                const SizedBox(height: 18),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: _busy ? null : _saveBackupFile,
-                    icon: const Icon(Icons.save_alt_rounded, size: 18),
-                    label: const Text('Save to file'),
-                  ),
+                _row(
+                  Icons.folder_open_rounded,
+                  'Restore from file',
+                  _busy ? null : _restoreFromFile,
                 ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: _busy ? null : _restoreFromFile,
-                    icon: const Icon(Icons.folder_open_rounded, size: 18),
-                    label: const Text('Restore from file'),
-                  ),
+                _row(
+                  Icons.copy_rounded,
+                  'Copy backup',
+                  _busy ? null : _copyBackup,
                 ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: _busy ? null : _copyBackup,
-                    icon: const Icon(Icons.copy_rounded, size: 18),
-                    label: const Text('Copy backup'),
-                  ),
+                _row(
+                  Icons.restore_rounded,
+                  'Restore from clipboard',
+                  _busy ? null : _restoreFromClipboard,
                 ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: _busy ? null : _restoreFromClipboard,
-                    icon: const Icon(Icons.restore_rounded, size: 18),
-                    label: const Text('Restore from clipboard'),
-                  ),
-                ),
-                if (_busy) ...[
-                  const SizedBox(height: 16),
-                  const LinearProgressIndicator(minHeight: 3),
-                ],
+                if (_busy) const LinearProgressIndicator(minHeight: 3),
               ],
+              note:
+                  'Your data stays on this device. Back it up before you '
+                  'switch phones or reinstall.',
             ),
-            const SizedBox(height: 16),
-            _card(
-              children: [
-                const Text(
-                  'About',
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Little by Little. Small steps still count.',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 13,
-                    height: 1.5,
-                  ),
-                ),
-              ],
+            const Center(
+              child: Text(
+                'Little by Little. Small steps still count.',
+                style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+              ),
             ),
           ],
         ),

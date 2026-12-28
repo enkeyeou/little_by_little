@@ -45,12 +45,7 @@ class HistoryDayCard extends StatelessWidget {
         color: allDone
             ? AppColors.primary.withValues(alpha: 0.06)
             : AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: allDone
-              ? AppColors.primary.withValues(alpha: 0.35)
-              : AppColors.border,
-        ),
+        borderRadius: BorderRadius.circular(14),
       ),
       // Lets the rows below show a tap ripple on top of the card colour.
       child: Material(
@@ -67,7 +62,7 @@ class HistoryDayCard extends StatelessWidget {
                       describeDay(day, today: today),
                       style: const TextStyle(
                         color: AppColors.textPrimary,
-                        fontSize: 15,
+                        fontSize: 16,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -86,7 +81,7 @@ class HistoryDayCard extends StatelessWidget {
                       color: allDone
                           ? AppColors.primary
                           : AppColors.textSecondary,
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
